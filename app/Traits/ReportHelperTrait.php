@@ -262,15 +262,17 @@ trait ReportHelperTrait
     }
 
     public function getTermId($schoolId) {
-        if (session()->has('term_id')) {
+        if (!is_null(session('term_id'))) {
             return session('term_id');
-        }else{
-            return TermMaster::where('school_id', $schoolId)
+        }
+        if (!is_null(session('camp_id'))) {
+            return session('camp_id');
+        }
+        return TermMaster::where('school_id', $schoolId)
             ->where('is_active', 1)
             ->whereDate('term_start_date', '<=', today())
             ->whereDate('term_end_date', '>=', today())
             ->value('id');
-        }
     }
 
 

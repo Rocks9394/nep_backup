@@ -132,6 +132,19 @@
                         </div>
                     </div>
                     --}}
+                    <!-- assessments for fitness camp -->
+                    <div class="col-auto">
+                        <div class="select-camp">
+                            <select name="camp" id="camp" class="form-control camp-select">
+                                <option value="0" selected>School Test</option>
+                                @foreach($camps as $camp)
+                                    <option value="{{ $camp->id }}">
+                                        {{ $camp->camp_name }} | {{ $camp->venue }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
 
                     <div class="col-auto">
                         <div class="btn-group toggle-btns" role="group" aria-label="Test Status Toggle">
@@ -362,7 +375,7 @@
     </div>
 
 </div>
-<script>
+<!-- <script>
     window.addEventListener('pageshow', function (event) {
         localStorage.removeItem('selected_class');
     });
@@ -439,6 +452,141 @@
                 this.classList.add('active');
             });
         });
+    });
+</script> -->
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const campSelect = document.getElementById('camp');
+        const termSelect = document.getElementById('term');
+
+        const statusButtons = document.querySelectorAll('.toggle-btns button[data-value]');
+        const campStorageKey = 'selected_camp';
+        const statusStorageKey = 'testStatus';
+        localStorage.removeItem('selected_class');
+
+        function saveTerm(termId = null, campId = null) {
+
+            fetch("{{ route('save.term.session') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}",
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    term_id: termId,
+                    camp_id: campId
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Unable to save selection.');
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Selection saved:', data);
+            })
+            .catch(error => {
+                console.error('Save error:', error);
+            });
+        }
+        if (termSelect) {
+            let previousValue = termSelect.value;
+            termSelect.addEventListener('change', function () {
+                const selectedValue = this.value;
+                const termText = this.options[
+                    this.selectedIndex
+                ].text;
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Confirmation!',
+                    html: `Would you like to proceed with the test for
+                        <strong>${termText}</strong>?`,
+                    showCancelButton: true,
+                    allowOutsideClick: false,
+                    confirmButtonText: 'Yes, proceed.',
+                    cancelButtonText: 'Cancel'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        saveTerm(selectedValue, null);
+                        previousValue = selectedValue;
+                        Swal.fire({
+                            icon: 'success',
+                            html: `You are going to take test for
+                                <strong>${termText}</strong>.`,
+                            showConfirmButton: true,
+                            allowOutsideClick: false
+                        });
+                    } else {
+                        termSelect.value = previousValue;
+                    }
+                });
+            });
+        }
+        if (campSelect) {
+            const savedCamp = localStorage.getItem(campStorageKey);
+            // Restore previously selected camp
+            if (
+                savedCamp !== null &&
+                Array.from(campSelect.options).some(
+                    option => option.value === savedCamp
+                )
+            ) {
+                campSelect.value = savedCamp;
+            }
+            // Save selected camp
+            campSelect.addEventListener('change', function () {
+                const selectedCamp = this.value;
+                localStorage.setItem(
+                    campStorageKey,
+                    selectedCamp
+                );
+                saveTerm(null, selectedCamp);
+            });
+        }
+
+        let savedStatus = localStorage.getItem(statusStorageKey);
+        if (!['all', 'remaining'].includes(savedStatus)) {
+            savedStatus = 'remaining';
+            localStorage.setItem(
+                statusStorageKey,
+                savedStatus
+            );
+
+        }
+        // Set active button
+        function updateStatus(selectedValue) {
+            statusButtons.forEach(button => {
+                button.classList.toggle(
+                    'active',
+                    button.dataset.value === selectedValue
+                );
+            });
+        }
+
+        updateStatus(savedStatus);
+        // Button click events
+        statusButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const selectedValue = this.dataset.value;
+                localStorage.setItem(
+                    statusStorageKey,
+                    selectedValue
+                );
+                updateStatus(selectedValue);
+                console.log('Selected status:', selectedValue);
+
+            });
+        });
+    });
+
+    window.addEventListener('pageshow', function () {
+
+        localStorage.removeItem('selected_class');
+
     });
 </script>
 

@@ -152,8 +152,13 @@ class AssessorAppController extends Controller
 			return view('assessor.alltests', compact('title', 'juniorData', 'cbseData', 'juniorData1', 'seniorData', 'terms', 'selectedTerm','cwsnCategory'))->with('warning', 'Some features may not work properly!');
 		}
 
+		$camps = DB::table('fitness_camps')
+		->join('school_fitness_camp_mappings', 'school_fitness_camp_mappings.camp_id', '=', 'fitness_camps.id')
+		->where('school_fitness_camp_mappings.school_id', $SchoolId)
+		->where('fitness_camps.end_date', '>', now() )->get();
+
 		
-		return view('assessor.alltests', compact('title', 'juniorData', 'cbseData', 'juniorData1', 'seniorData', 'terms', 'selectedTerm','cwsnCategory'));
+		return view('assessor.alltests', compact('title', 'juniorData', 'cbseData', 'juniorData1', 'seniorData', 'terms', 'selectedTerm','cwsnCategory', 'camps'));
 	
 	}
 	
@@ -1124,8 +1129,7 @@ class AssessorAppController extends Controller
 	
 	
 	public function getStudentsRoll(Request $request) {
-
-
+		
 		$userId = Auth::id();
 
 		if(Session::get('SelectSchoolId')) {
@@ -1148,13 +1152,14 @@ class AssessorAppController extends Controller
 		$testStatus = $request->test_status;
 		$skillReportId = $request->skillReportId;
 		$testType = $request->testType;
+		$selected_camp = $request->selected_camp;
 
 	    if (!$classCustom) {
 	        return response()->json([]);
 	    }
 
 		$termMasterId =  $this->getTermId($SchoolId);
-		// echo"<pre>";print_r($termMasterId);exit();
+		// echo"<pre>";print_r($selected_camp);exit();
 
 	    [$customClassId, $classId, $sectionId] = explode('-', $classCustom, 3);
 		$year = date('Y');
@@ -1163,14 +1168,23 @@ class AssessorAppController extends Controller
 			? $year . '-' . ($year + 1)
 			: ($year - 1) . '-' . $year;
 
-
-		$getData =  DB::table('students')
-				->where('school_id', (string) $SchoolId)
-				->where('academic_year', $academicYear)
-				->where('status','active')
-				->where('class_id', $classId)
-				->where('custom_class_id', $customClassId)
-				->where('section_id', $sectionId);
+		if($selected_camp != '0'){
+			$getData =  DB::table('students')
+			->join('student_fitness_camp_mappings', 'student_fitness_camp_mappings.student_id', '=', 'students.id')
+				->where('students.academic_year', $academicYear)
+				->where('students.status','active')
+				->where('students.class_id', $classId)
+				->where('students.section_id', $sectionId)
+				->where('student_fitness_camp_mappings.camp_id', $selected_camp);
+		}else{
+			$getData =  DB::table('students')
+					->where('school_id', (string) $SchoolId)
+					->where('academic_year', $academicYear)
+					->where('status','active')
+					->where('class_id', $classId)
+					->where('custom_class_id', $customClassId)
+					->where('section_id', $sectionId);
+		}
 
 
 		if($testType == 'cwsnlist'){
@@ -1256,145 +1270,6 @@ class AssessorAppController extends Controller
 	    return response()->json($students);
 	}
 	
-
-	public function getStudentsRoll_bk(Request $request) {
-
-
-		$userId = Auth::id();
-
-		if (Session::has('SelectSchoolId')) {
-            $SchoolId = Session::get('SelectSchoolId');
-        } else {
-            $SchoolId = DB::table('school_trainers')
-			->join('schools', 'schools.id', '=', 'school_trainers.school_id')
-			->where('school_trainers.trainer_id', $userId)
-			->where('school_trainers.status', 1)
-			->value('schools.id');
-        }
-
-	    $school = School::find($SchoolId);
-		
-
-	    $query = $request->get('query');
-	    $classCustom = $request->get('class_id'); 
-
-		$testStatus = $request->test_status;
-		$skillReportId = $request->skillReportId;
-		$testType = $request->testType;
-
-	    if (!$classCustom) {
-	        return response()->json([]);
-	    }
-
-		$termMasterId =  $this->getTermId($SchoolId);
-	    [$customClassId, $classId, $sectionId] = explode('-', $classCustom);
-
-		$year = date('Y');
-		$month = date('m');
-		$academicYear = ($month >= 4)
-			? $year . '-' . ($year + 1)
-			: ($year - 1) . '-' . $year;
-
-		$getData =  DB::table('students')
-				->where('school_code', $school->school_code)
-				->where('academic_year', $academicYear)
-				->where('class_id', $classId)
-				->where('custom_class_id', $customClassId)
-				->where('section_id', $sectionId)
-				->where('status','active');
-
-		if($testType == 'cwsnlist'){
-			$getData->where('students.is_pwd', '1')
-			->join('student_rpwd_mapping', 'students.id', '=', 'student_rpwd_mapping.student_id')
-	        ->join('pwd_types', 'student_rpwd_mapping.pwd_type_id', '=', 'pwd_types.id');
-
-	        // ->join('pwd_category_test_mapping', 'pwd_types.pwd_cat_id', '=', 'pwd_category_test_mapping.pwd_category_id');
-	        // ->where('pwd_types.pwd_cat_id', $cwsn_type);
-		}
-
-
-		$select = [
-	        'students.id',
-	        'students.rollno',
-	        'students.student_name',
-	        'students.user_id',
-	    ];
-
-	    if ($testType === 'cwsnlist') {
-	        $select[] = 'students.is_pwd';
-	        $select[] = 'pwd_types.disability_type';
-	    }
-
-
-		if ($testStatus == "all" && $testType != "cwsnlist") {
-
-			$students = $getData
-			->when((int) $classId >= 5, function ($query) {
-		  
-		            $query->where('students.is_pwd', '0');
-		        })
-			->select($select)->orderBy('rollno', 'asc')->get();
-
-			//$students = $getData->select($select)->distinct()->orderBy('students.rollno', 'asc')->get();
-
-		} else if ($testStatus == "remaining" && $testType == "allFmsTest") {
-			
-			$students = $getData->whereNotExists(function ($query) use ($skillReportId,$termMasterId) {
-					$query->select(DB::raw(1))
-						->from('skillreport_skilltype_termtype_mapping as mapping')
-						->whereRaw('mapping.student_id = students.id')
-						->where('mapping.skill_report_id', '=', $skillReportId)
-						->where('mapping.term_master_id', '=', $termMasterId);
-				})
-				// ->select('students.id', 'students.rollno', 'students.student_name', 'students.user_id')
-				->select($select)->distinct()
-				->orderBy('students.rollno', 'asc')->get();
-
-		} else if ($testStatus == "remaining" && $testType == "cwsnlist") {
- 
-			$categoryId = (int) $request->input('cwsn_type');
-			$students = $getData->whereNotExists(function ($query) use ($termMasterId, $categoryId ) {
-		        $query->select(DB::raw(1))
-		            ->from('SeniorTestResults as mapping')
-		            ->join('skill_reports', 'skill_reports.id', '=', 'mapping.TestTypeID')
-		            ->join('TestTypeMaster', 'TestTypeMaster.TestTypeID', '=', 'skill_reports.TestTypeMasterID')
-		            ->where('TestTypeMaster.TestCategoryID', '=', $categoryId)
-		            ->whereRaw('mapping.StudentID = students.id')
-		            ->where('mapping.TermId', '=', $termMasterId);
-		    })
-		    ->select($select)
-		    ->distinct()
-		    ->orderBy('students.rollno', 'asc')
-		    ->get();
-
-
-		} else if ($testStatus == "all" && $testType == "cwsnlist") {
-
-			$students = $getData->select($select)->distinct()->orderBy('students.rollno', 'asc')->get();
-
-		} else {
-			
-			$students = $getData
-				->when((int) $classId >= 5, function ($query) {
-		            $query->where('students.is_pwd', '0');
-		        })
-			->whereNotExists(function ($query) use ($skillReportId,$termMasterId) {
-				$query->select(DB::raw(1))
-					->from('SeniorTestResults as mapping')
-					->whereRaw('mapping.StudentID = students.id')
-					->where('mapping.TestTypeID', '=', $skillReportId)
-					->where('mapping.TermId', '=', $termMasterId);
-			})
-			->select($select)->distinct()
-			->orderBy('students.rollno', 'asc')
-			->get();
-		}
-
-			
-	    return response()->json($students);
-	}
-
-
 	public function fetchStudentDetail(Request $request) {
 		
 		$classId = $request->class_id;

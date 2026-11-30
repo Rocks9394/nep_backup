@@ -40,6 +40,7 @@ use App\Models\Sstudent;
 use Illuminate\Http\Request;
 
 use App\Http\Controllers\CwsnController;
+use App\Http\Controllers\FitnessCampController;
 
 
 use App\Services\EmailVerification\EmailVerificationService;
@@ -470,7 +471,8 @@ Route::prefix('school')->group(function(){
 
 
 	Route::get('test-relay-auth', [SchoolRecordController::class,'DOTNETREPORT'])->name('test.relay.auth');
-
+	
+	Route::post('export-users', [SchoolRecordController::class, 'exportSchoolUsers'])->name('export.school.users');
 
 	Route::get('get-student-according-class', [SchoolRecordController::class, 'getStudentAccordingToClass'])->name('get.student.according.class'); 
 	Route::get('school-fms-skills-report', [SchoolRecordController::class,'SchoolFMSskillReport'])->name('school.fms.skills.reports');
@@ -554,6 +556,7 @@ Route::get('customlogin', [App\Http\Controllers\Auth\LoginController::class, 'sh
 // save term in session 
 Route::post('/save-term-session', function (Illuminate\Http\Request $request) {
     session(['term_id' => $request->term_id]);
+    session(['camp_id' => $request->camp_id]);
     return response()->json(['success' => true]);
 })->name('save.term.session');
 
@@ -800,5 +803,19 @@ Route::get('/test-risk-analyzer', function (RiskAnalyzer $riskAnalyzer) {
     ]);
 });
 
+Route::prefix('fitness-camp')->group(function () {
+    Route::get('/', [FitnessCampController::class, 'index'])->name('fitness.camp');
+    Route::post('register-camp', [FitnessCampController::class, 'campRegistration'])->name('register.camp');
+	Route::get('student-registeration/{token}', [FitnessCampController::class, 'studentRegistration'])->name('student.camp.registration');
+
+	Route::get('search-schools', [FitnessCampController::class, 'searchSchools'])->name('fitness.camp.search-schools');
+    Route::get('search-students', [FitnessCampController::class, 'searchCampStudents'])->name('fitness.camp.search-students');
+    Route::get('student/{studentId}', [FitnessCampController::class, 'getCampStudent'])->name('fitness.camp.student');
+    Route::post('register-student', [FitnessCampController::class, 'registerCampStudent'])->name('fitness.camp.register-student');
+    Route::post('add-school', [FitnessCampController::class, 'addSchool'])->name('fitness.camp.add-school');
+    Route::get('school-classes/{schoolId}', [FitnessCampController::class, 'getSchoolClasses'])->name('fitness.camp.school-classes');
+    Route::get('school-sections/{schoolId}/{customClassId}', [FitnessCampController::class, 'getSchoolSections'])->name('fitness.camp.school-sections');
+
+});
 
 URL::forceScheme('https');

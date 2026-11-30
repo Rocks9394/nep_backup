@@ -318,7 +318,6 @@ function openFastAPIScreen() {
 
     let skillReportId = $("input[name='skillReportId']").val();
     if(skillReportId != 33){
-         console.log('skillReportId' + skillReportId)
         $('.anthropometric_id').css('display','none')
     }
 
@@ -487,6 +486,7 @@ function openFastAPIScreen() {
             let skillReportId = $("input[name='skillReportId']").val();
             let testType = $('#student_id').data('test-type');
             const testStatus = localStorage.getItem("testStatus");
+            const selected_camp = localStorage.getItem("selected_camp");
             let cwsn_type = $('#cwsn_type').val();
 
             $('#student_name').text('Student Name');
@@ -508,7 +508,7 @@ function openFastAPIScreen() {
             studentDropdown.innerHTML = '<option value="">Loading...</option>';
 
             if (classCustom) {
-                fetch(`{{ route('studentRollNo.autocomplete') }}?class_id=${classCustom}&test_status=${testStatus}&skillReportId=${skillReportId}&testType=${testType}&cwsn_type=${cwsn_type}&query=`)
+                fetch(`{{ route('studentRollNo.autocomplete') }}?class_id=${classCustom}&test_status=${testStatus}&skillReportId=${skillReportId}&testType=${testType}&cwsn_type=${cwsn_type}&selected_camp=${selected_camp}&query=`)
                     .then(response => response.json())
                     .then(data => {
                         studentDropdown.innerHTML = '';

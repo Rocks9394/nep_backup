@@ -1445,7 +1445,7 @@
         const tooltip = document.getElementById("mapTooltip");
 		if (!tooltip) return;
        
-        const FitnessMapUrl = "https://nep.goforfit.in/api/states-fitness-data";
+        const FitnessMapUrl = "https://nep.localhost/api/states-fitness-data";
         const localStorageKey = "FitnessMapData";
 
         // Try to get data from localStorage first

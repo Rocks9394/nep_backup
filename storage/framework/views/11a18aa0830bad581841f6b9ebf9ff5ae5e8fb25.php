@@ -1,0 +1,1 @@
+<?php /**PATH /var/www/nep/resources/views/school/mgstd.blade.php ENDPATH**/ ?>
