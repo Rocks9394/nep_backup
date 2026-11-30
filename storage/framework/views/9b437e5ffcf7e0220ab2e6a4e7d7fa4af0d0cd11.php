@@ -1,1 +1,0 @@
-<?php /**PATH /var/www/nep/resources/views/chapter.blade.php ENDPATH**/ ?>

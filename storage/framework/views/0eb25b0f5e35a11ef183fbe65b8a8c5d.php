@@ -1,0 +1,1 @@
+ <?php /**PATH /var/www/staging-nep/resources/views/homepages/sop.blade.php ENDPATH**/ ?>

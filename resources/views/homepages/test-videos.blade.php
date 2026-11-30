@@ -144,54 +144,125 @@
                         </div>
 
                         <!-- Senior Tab -->
-                        <div id="senior" class="tab-pane fade">
-                            <div class="row">
-                                @foreach ($seniorVideos as $videoGroup)
-                                    <div class="col-12 col-md-6">
-                                        <div class="know-more-banner p-3 play-card mb-3">
-                                            <div class="test-all-banner-col">
-                                                <div class="banner-bg-col d-flex justify-content-between align-items-start">
-                                                    
-                                                    {{-- Left Side: Skill Name and Language Links --}}
-                                                    <div class="banner-text-col d-flex flex-column">
-                                                        <div class="test-name mb-2">
-                                                            <h4 class="mb-2">{{ $videoGroup['videos']->first()->skill_name }}</h4>
+                        <div id="senior" class="tab-pane mt-0 fade">
+                            @php
+                                $generalVideos = collect($seniorVideos)->filter(fn($group) => ($group['is_rpwd'] ?? 0) == 0);
+                                $cwsnVideos = collect($seniorVideos)->filter(fn($group) => ($group['is_rpwd'] ?? 0) == 1);
+                            @endphp
 
-                                                            {{-- Language Links with YouTube icon --}}
-                                                            <div class="d-flex flex-wrap">
-                                                                @foreach ($videoGroup['videos'] as $video)
-                                                                    <div class="language mr-3 mb-2 d-flex align-items-center">
-                                                                        <i class="fa fa-youtube-play mr-2" style="color:red; font-size: 20px;"></i>
-                                                                        <a class="text-primary open-modal-btn"
-                                                                        data-toggle="modal"
-                                                                        data-target="#playModal2"
-                                                                        data-skill-id="{{ $video->skill_id }}"
-                                                                        data-skill-name="{{ $video->skill_name }}"
-                                                                        data-lang="{{ strtolower($video->type_video) }}"
-                                                                        data-video-url="{{ $video->video_url }}"
-                                                                        data-video-type="{{ $video->type_video }}">
-                                                                        {{ ucfirst(strtolower($video->type_video)) }}
-                                                                        </a>
+                            {{-- General Section --}}
+                            @if ($generalVideos->isNotEmpty())
+                            <h5 class="mb-4 font-weight-bold" style="text-align: center; margin-top: -23px;">General Category Assessment Test</h5>
+                                <div class="row">
+                                    @foreach ($generalVideos as $videoGroup)
+                                        @php $firstVideo = $videoGroup['videos']->first(); @endphp
+                                        @if ($firstVideo)
+                                            <div class="col-12 col-md-6">
+                                                <div class="know-more-banner p-3 play-card mb-3">
+                                                    <div class="test-all-banner-col">
+                                                        <div class="banner-bg-col d-flex justify-content-between align-items-start">
+                                                            
+                                                            {{-- Left Side: Skill Name and Language Links --}}
+                                                            <div class="banner-text-col d-flex flex-column">
+                                                                <div class="test-name mb-2">
+                                                                    <h4 class="mb-2">{{ $firstVideo->skill_name }}</h4>
+
+                                                                    {{-- Language Links with YouTube icon --}}
+                                                                    <div class="d-flex flex-wrap">
+                                                                        @foreach ($videoGroup['videos'] as $video)
+                                                                            <div class="language mr-3 mb-2 d-flex align-items-center">
+                                                                                <i class="fa fa-youtube-play mr-2" style="color:red; font-size: 20px;"></i>
+                                                                                <a href="javascript:void(0);"
+                                                                                   class="text-primary open-modal-btn"
+                                                                                   data-toggle="modal"
+                                                                                   data-target="#playModal2"
+                                                                                   data-skill-id="{{ $video->skill_id }}"
+                                                                                   data-skill-name="{{ $video->skill_name }}"
+                                                                                   data-lang="{{ strtolower($video->type_video) }}"
+                                                                                   data-video-url="{{ $video->video_url }}"
+                                                                                   data-video-type="{{ $video->type_video }}">
+                                                                                    {{ ucfirst(strtolower($video->type_video)) }}
+                                                                                </a>
+                                                                            </div>
+                                                                        @endforeach
                                                                     </div>
-                                                                @endforeach
+                                                                </div>
                                                             </div>
+
+                                                            {{-- Right Side: Icon --}}
+                                                            @if (!empty($firstVideo->icons))
+                                                                <div class="test-icon">
+                                                                    <img src="{{ asset('uploads/BatteryOfTests/' . $firstVideo->icons) }}" 
+                                                                         alt="{{ $firstVideo->skill_name }}"
+                                                                         style="height: 70px;">
+                                                                </div>
+                                                            @endif
+
                                                         </div>
                                                     </div>
-
-                                                    {{-- Right Side: Icon --}}
-                                                    <div class="test-icon">
-                                                        <img src="{{ asset('public/icons/BatteryOfTests/' . $videoGroup['videos']->first()->icons) }}" 
-                                                            alt="icon"
-                                                            style="height: 70px;">
-                                                    </div>
-
                                                 </div>
                                             </div>
-                                        </div>
-                                    </div>
-                                @endforeach
+                                        @endif
+                                    @endforeach
+                                </div>
+                            @endif
 
-                            </div>
+                            {{-- CWSN Test Section --}}
+                            @if ($cwsnVideos->isNotEmpty())
+                                <h5 class="mt-3 mb-4 font-weight-bold" style="text-align: center;">CWSN Category Assessment Test</h5>
+                                <div class="row">
+                                    @foreach ($cwsnVideos as $videoGroup)
+                                        @php $firstVideo = $videoGroup['videos']->first(); @endphp
+                                        @if ($firstVideo)
+                                            <div class="col-12 col-md-6">
+                                                <div class="know-more-banner p-3 play-card mb-3">
+                                                    <div class="test-all-banner-col">
+                                                        <div class="banner-bg-col d-flex justify-content-between align-items-start">
+                                                            
+                                                            {{-- Left Side: Skill Name and Language Links --}}
+                                                            <div class="banner-text-col d-flex flex-column">
+                                                                <div class="test-name mb-2">
+                                                                    <h4 class="mb-2">{{ $firstVideo->skill_name }}</h4>
+
+                                                                    {{-- Language Links with YouTube icon --}}
+                                                                    <div class="d-flex flex-wrap">
+                                                                        @foreach ($videoGroup['videos'] as $video)
+                                                                            <div class="language mr-3 mb-2 d-flex align-items-center">
+                                                                                <i class="fa fa-youtube-play mr-2" style="color:red; font-size: 20px;"></i>
+                                                                                <a href="javascript:void(0);"
+                                                                                   class="text-primary open-modal-btn"
+                                                                                   data-toggle="modal"
+                                                                                   data-target="#playModal2"
+                                                                                   data-skill-id="{{ $video->skill_id }}"
+                                                                                   data-skill-name="{{ $video->skill_name }}"
+                                                                                   data-lang="{{ strtolower($video->type_video) }}"
+                                                                                   data-video-url="{{ $video->video_url }}"
+                                                                                   data-video-type="{{ $video->type_video }}">
+                                                                                    {{ ucfirst(strtolower($video->type_video)) }}
+                                                                                </a>
+                                                                            </div>
+                                                                        @endforeach
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            {{-- Right Side: Icon --}}
+                                                            @if (!empty($firstVideo->icons))
+                                                                <div class="test-icon">
+                                                                    <img src="{{ asset('uploads/BatteryOfTests/' . $firstVideo->icons) }}" 
+                                                                         alt="{{ $firstVideo->skill_name }}"
+                                                                         style="height: 70px;">
+                                                                </div>
+                                                            @endif
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
 
                     </div>

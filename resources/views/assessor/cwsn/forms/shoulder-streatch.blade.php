@@ -70,6 +70,9 @@
             </div>
         </div>
     </div>
+	
+	<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openFastAPIScreen()" style="color: white; font-weight: bold;">  Switch to AI 
+	</button>
 
     <x-reset-submit-btn :id="$TestTypeId"/>
 </form>
@@ -140,6 +143,84 @@ $(document).ready(function() {
     });
 
 });
+</script>
+
+
+<!---change the detail----->
+
+<script>
+var dynamic_id = "submit_{{ $TestTypeId }}";
+console.log("dynamic_id", dynamic_id);
+
+window.addEventListener("message", (event) => {
+    // 1. Security check: only accept from your company domain
+    if (!event.origin.includes("goforfit.in")) return;
+
+    const data = event.data;
+	
+	console.log("----check the logs value by bhawani---");
+	console.log(data);
+
+    // 2. Check if the message is from our AI sync
+    if (data && data.type === "AI_SYNC_DATA") {
+        console.log("Wingspan AI data received:", data);
+
+        // Extract wingspan value (handles both wingspanScore and direct scalar)
+        const LeftArmScore = data.shoulderStretchLeft;
+		const RightArmScore = data.shoulderStretchRight;
+		
+		
+				// Left Shoulder
+		if (LeftArmScore == 1) {
+			document.getElementById('left_pass').checked = true;
+			document.getElementById('left_pass').parentElement.classList.add('active');
+		} else {
+			document.getElementById('left_fail').checked = true;
+			document.getElementById('left_fail').parentElement.classList.add('active');
+		}
+
+		// Right Shoulder
+		if (RightArmScore == 1) {
+			document.getElementById('right_pass').checked = true;
+			document.getElementById('right_pass').parentElement.classList.add('active');
+		} else {
+			document.getElementById('right_fail').checked = true;
+			document.getElementById('right_fail').parentElement.classList.add('active');
+		}
+		
+		
+
+        // 3. Fill the Wingspan input field using ID: wingspan_height_id
+        /*const inputElem = document.getElementById('wingspan_height_id');
+        if (score && inputElem) {
+            inputElem.value = score;
+        }*/
+		
+		// 3. Fill the Isometric span field using ID: stopwatch_display
+		const inputElem = document.getElementById('score_left');
+
+		if (LeftArmScore && inputElem) {
+		  inputElem.value = LeftArmScore;
+		}
+		
+		const inputElemRight = document.getElementById('score_right');
+
+		if (RightArmScore && inputElemRight) {
+		  inputElemRight.value = RightArmScore;
+		}
+
+        // 4. Reveal and Enable the Save / Submit button if hidden
+        const saveBtn = document.getElementById(dynamic_id) || document.querySelector('button[type="submit"]');
+        if (saveBtn) {
+            saveBtn.classList.remove("hide");
+            saveBtn.style.pointerEvents = "auto";
+            saveBtn.style.opacity = "1";
+        }
+
+        alert("AI Results Received! Isometric updated to " + score + " cm");
+    }
+}, false);
+
 </script>
 
 @endsection

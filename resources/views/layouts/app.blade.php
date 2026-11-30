@@ -89,7 +89,7 @@
   <div class="navbar-collapse" id="navbarSupportedContent">
     <ul class="navbar-nav mr-auto">
       <li class="nav-item">
-        <a class="nav-link" href="{{ route('admin.activities.index')}}">Activities  </a>
+        <a class="nav-link" href="{{-- route('admin.activities.index') --}}">Activities  </a>
       </li>
       
       <li class="nav-item">
@@ -97,8 +97,8 @@
           Academics
         </a>
         <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-          <a class="dropdown-item" href="{{ route('admin.concepts.index') }}">Concepts</a>
-          <a class="dropdown-item" href="{{ route('admin.chapters.index') }}">Chapter</a>
+          <a class="dropdown-item" href="{{-- route('admin.concepts.index') --}}">Concepts</a>
+          <a class="dropdown-item" href="{{-- route('admin.chapters.index') --}}">Chapter</a>
         </div>
       </li> 
 	  

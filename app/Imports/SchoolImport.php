@@ -27,7 +27,7 @@ class SchoolImport implements ToCollection, withHeadingRow
 		$this->chainopts = $chainopts;
 	}
 	
-	public function collection (Collection $rows)
+	public function collection (Collection $rows) : void
 	{
 		
 		$rows->each(function($row, $key){

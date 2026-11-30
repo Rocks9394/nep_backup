@@ -47,7 +47,7 @@ class ImportFitnessTestData implements ToCollection, WithHeadingRow, WithChunkRe
         return 3;
     }
 
-    public function collection(Collection $rows)
+    public function collection(Collection $rows) : void
     {
         try {
             $studentIds = $rows->pluck('student_id')->filter()->map(fn($v) => trim((string)$v))->unique()->toArray();

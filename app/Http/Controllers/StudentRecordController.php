@@ -50,13 +50,7 @@ class StudentRecordController extends Controller
 		$title = 'Dashboard';
 		return view('parent.index', compact('title', 'countFMS','stdInfo'));
 	}
-	
-	public function dashboard()
-	{
-		
-		$title = 'Student-Dashboard';
-		return view('parent.dashboard', compact('title'));
-	}
+
 
 	public function skillReport(Request $request) {
 		
@@ -250,69 +244,6 @@ class StudentRecordController extends Controller
 	    $title = 'Daily Tracker';
     	return view('parent.dailytracker2', compact('title', 'dailyReportCard', 'SessionAndTerm'));	
 	}
-
-
-
-
-	/* for testing purpose only */
-	public function skillReportTest(Request $request) {
-				
-		$UserData = Auth::guard('sstudent')->user();
-		$school_id = Auth::guard('sstudent')->user()->school_id;
-		$SessionAndTerm = TermMaster::where('school_id', $school_id)->where('is_active',1)->select('id','term_name','academic_year')->get();
-
-		$dailyReportCard['studentProfile'] = [
-			'name' => $UserData->student_name, 
-			'class' => Helper::className($UserData->class_id),
-			'section' => $UserData->section_id,
-			'rollno' => $UserData->rollno, 
-			'dob' => $UserData->dob,
-			'gender' => $UserData->gender
-		];
-
-
-		$formatReportData = function($reportData) use (&$dailyReportCard) {
-
-			foreach($reportData as $key => $data){
-				$dailyReportCard['reportCardDetails'][$data->name][] = [
-					'date'  => $data->date,
-					'period' => $data->period,
-					'activity'  => $data->activity,
-					'activity_id' => $data->activity_id,
-					'skillsport'  => $data->skillsport,
-					'techniques'  => $data->techniques,
-					'image' => $data->image,
-					'level' => $data->level, 
-					'level_name'  => $data->level_name,				
-				];
-			}
-		};
-
-		if($request->ajax()){
-
-
-			//echo "string"; exit();
-
-			$termId = $request->post('session_term_id');
-			$reportCardDetail = DB::select('CALL getStudentsReportTermWize(?, ?)', [$UserData->id, $termId]);			
-			$formatReportData($reportCardDetail);
-			$html = view('parent.partials.daily_tracker_details', compact('dailyReportCard'))->render();
-	        return response()->json(['html' => $html]);
-		}
-
-		$termId = TermMaster::where('school_id', $school_id)->where('is_active', 1)->whereDate('term_start_date', '<=', today())
-				->whereDate('term_end_date', '>=', today())->value('id');
-		$reportCardDetail = DB::select('CALL getStudentsReportTermWize(?, ?)', [$UserData->id, $termId]);
-		$formatReportData($reportCardDetail);
-
-		
-		$title = 'Daily Tracker'; 
-		return view('parent.dailytracker2', compact('title','dailyReportCard','SessionAndTerm'));
-
-	}
-
-
-
 
 
 	public function createloginpage()

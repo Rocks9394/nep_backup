@@ -25,6 +25,7 @@ use App\Models\Sstudent;
 use App\Models\ScustomClass;
 use App\Models\Region;
 use App\Models\Board;
+use App\Models\StudentImportLog;
 use Session;
 use Illuminate\Support\Facades\Cookie;
 use App\Models\SkillReportSkillTypeTermTypeMapping;
@@ -62,6 +63,7 @@ use App\Exports\TrainerCredentials;
 use App\Models\DashboardModule;
 use App\Services\DataTableListService;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Helpers\AuditHelper;
 
 class SchoolRecordController extends Controller
 {
@@ -71,157 +73,9 @@ class SchoolRecordController extends Controller
 	{
         $this->middleware('auth:web');
     }
-	
-	public function SchoolDashboardGraph(){
-
-		$title = 'Dashboard Graph';
-
-		$user   = Auth::user();
-		$userId = $user->id;
-		$roleId = $user->role_id;
-
-		if ($roleId != 4) {
-			die('--you dont have access for this panel--');
-		}
-
-		$schoolId = DB::table('school_reference')
-			->where('school_user_id', $userId)
-			->where('status', 1)
-			->value('school_id');
-
-		$studentsCount = DB::table('students')
-			->where('school_id', $schoolId)
-			->where('status', 'active')
-			->count();
-
-		$baseQuery = DB::table('SeniorTestResults as str')
-			->join('students as s', 's.id', '=', 'str.StudentID')
-			->join('schools', 'schools.id', '=', 'str.SchoolID')
-			->join('class as c', 'c.id', '=', 's.class_id')
-			->join('term_masters as tm', 'tm.school_id', '=', 'str.SchoolID')
-			->where('str.SchoolID', $schoolId)
-			->whereDate('tm.term_start_date', '<=', now())
-			->whereDate('tm.term_end_date', '>=', now());
-
-		$fitness = (clone $baseQuery)
-			->select('str.level', DB::raw('COUNT(*) as total'))
-			->whereBetween('c.id', [4, 12])
-			->whereRaw("str.level REGEXP '^L[0-8]+$'")
-			->whereIn('str.TestTypeID', [16,17,19,20,21,22,23])
-			->groupBy('str.level')
-			->orderByRaw("CAST(SUBSTRING(str.level, 2) AS UNSIGNED)")
-			->get();
-		
-		$FitnessMap = DB::table('SeniorTestResults as str')
-			->join('students as s', 's.id', '=', 'str.StudentID')
-			->join('schools', 'schools.id', '=', 'str.SchoolID')
-			->join('term_masters as tm', 'tm.school_id', '=', 'str.SchoolID')
-			->whereDate('tm.term_start_date', '<=', now())
-			->whereDate('tm.term_end_date', '>=', now())
-			->where('str.TestTypeID', 18)
-			->groupBy('schools.state')
-			->select(
-				'schools.state as name',
-				DB::raw('COUNT(DISTINCT schools.id) as schools'),
-				DB::raw('COUNT(DISTINCT CASE WHEN s.class_id BETWEEN 1 AND 12 THEN s.id END) as students'),
-				DB::raw("COUNT(DISTINCT CASE WHEN str.level = 'UW' THEN str.StudentID END) as UW"),
-				DB::raw("COUNT(DISTINCT CASE WHEN str.level = 'N' THEN str.StudentID END) as N"),
-				DB::raw("COUNT(DISTINCT CASE WHEN str.level = 'OW' THEN str.StudentID END) as OW"),
-				DB::raw("COUNT(DISTINCT CASE WHEN str.level = 'OB' THEN str.StudentID END) as OB")
-			)
-			->orderBy('schools.state')
-			->get();
-			
-		// echo "<pre>"; print_r($FitnessMap);exit();
-
-		$letnenlevels = $fitness->pluck('level');
-		$letnentotals = $fitness->pluck('total')->map(fn($v) => (int)$v);
-
-		$health = (clone $baseQuery)
-			->select('str.level', DB::raw('COUNT(*) as total'))
-			->whereIn('str.level', ['UW', 'N', 'OW', 'OB'])
-			->groupBy('str.level')
-			->orderByRaw("FIELD(str.level, 'UW','N','OW','OB')")
-			->get();
-
-		$healthLevels = $health->pluck('level');
-		$healthTotals = $health->pluck('total')->map(fn($v) => (int)$v);
-
-		$ranked_schoolsFitness = (clone $baseQuery)
-			->select(DB::raw('COUNT(str.StudentID) as total'))
-			->whereRaw("str.level REGEXP '^L[0-8]+$'")
-			->groupBy('str.level')
-			->orderByRaw("CAST(SUBSTRING(str.level, 2) AS UNSIGNED)")
-			->pluck('total');
-
-		$healthRankData = (clone $baseQuery)
-
-			->select(DB::raw('COUNT(str.StudentID) as total'))
-			->whereIn('str.level', ['UW','N','OW','OB'])
-			->groupBy('str.level')
-			->orderByRaw("FIELD(str.level, 'UW','N','OW','OB')")
-			->pluck('total');
-
-		$data = (clone $baseQuery)
-			->join('skill_reports as sr', 'sr.id', '=', 'str.TestTypeID')
-			->select('sr.skill_name', 'str.level', DB::raw('COUNT(*) as total'))
-			->whereBetween('c.id', [4, 12])
-			->whereIn('str.TestTypeID', [16,17,19,20,21,22,23])
-			->whereNotNull('str.level')
-			->whereNotIn('str.level', ['', 'N.A.'])
-			->whereRaw("str.level REGEXP '^L[0-8]+$'")
-			->groupBy('sr.skill_name', 'str.level')
-			->orderBy('sr.skill_name')
-			->orderByRaw("CAST(SUBSTRING(str.level, 2) AS UNSIGNED)")
-			->get();
-
-		// Prepare matrix
-		$skills = [];
-		$levels = [];
-		$matrix = [];
-
-		foreach ($data as $row) {
-			$skills[$row->skill_name] = true;
-			$levels[$row->level] = true;
-			$matrix[$row->skill_name][$row->level] = (int)$row->total;
-		}
-
-		$categories = array_keys($skills);
-
-		$levelNames = array_keys($levels);
-		usort($levelNames, fn($a, $b) => (int)substr($a,1) <=> (int)substr($b,1));
-
-		$levelColors = [
-			'L0'=>'#01160a','L1'=>'#fe4a5d','L2'=>'#ffaa62','L3'=>'#ffd26e',
-			'L4'=>'#74c4d6','L5'=>'#a3d55f','L6'=>'#6bc04b','L7'=>'#00953b','L8'=>'#01160a'
-		];
-
-		$chartSeries = [];
-		foreach ($levelNames as $level) {
-			$chartSeries[] = [
-				'name'  => $level,
-				'data'  => array_map(fn($skill) => $matrix[$skill][$level] ?? 0, $categories),
-				'color' => $levelColors[$level] ?? '#000'
-			];
-		}
-
-		return view('school.graph-dashboard', compact(
-			'title',
-			'letnenlevels',
-			'letnentotals',
-			'ranked_schoolsFitness',
-			'healthLevels',
-			'healthTotals',
-			'healthRankData',
-			'categories',
-			'chartSeries',
-			'FitnessMap'
-		));
-	}
 
 
-    public function SchoolDashboard() 
-	{
+    public function SchoolDashboard()  {
 		
 		$dates = Helper::LastTwoDates();
 		#echo "<pre>";
@@ -253,7 +107,8 @@ class SchoolRecordController extends Controller
 			->join('students', 'students.school_id', '=' , 'schools.id') 
 			->select('schools.id as schools_id', 'students.id as student_id', 'students.gender', 'students.class_id' ,'students.section_id')
 			->where('schools.id', $schoolId)
-			->where('students.status','<>','transfer')
+			// ->where('students.status','<>','transfer')
+			->where('academic_year', '2026-2027')
 			->get();
 
 
@@ -863,53 +718,6 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
     }
     
 
-    public function skillreport() {
-
-    	$school = School::find(2823);
-    	
-    	$classList = DB::table('schools')
-    	->select('schools.id as school_id','schools.school_name','custom_classes.id as custom_class_id','custom_classes.section','class.name')
-    	->join('custom_classes','custom_classes.school_id','schools.id')
-    	->join('class','class.id', 'custom_classes.class_id')
-    	->where('schools.id' , 2823)->get();
-
-
-	    $students = DB::table('schools')
-	    ->select(
-	        'schools.id as school_id',
-	        'students.id as student_id',
-	        'students.student_name',
-	        'students.custom_class_id',
-	        'students.dob',
-	        'students.gender',
-	        'students.rollno',
-	        'custom_classes.section',
-	        'class.name as class',
-	        DB::raw("GROUP_CONCAT(DISTINCT reports.level ORDER BY reports.level SEPARATOR ', ') as levels"),
-	        DB::raw("COUNT(reports.id) as completedActivites"),
-	        DB::raw("SUM(CASE WHEN reports.level = 0 THEN 1 ELSE 0 END) as absent"),
-	        DB::raw("SUM(CASE WHEN reports.level <> 0 THEN 1 ELSE 0 END) as present")
-	    )
-	    ->from('schools')
-	    ->join('students', 'students.school_id', '=', 'schools.id')
-	    ->join('reports', 'reports.student_id', '=', 'students.id')
-	    ->join('custom_classes', 'custom_classes.id', '=', 'students.custom_class_id')
-	    ->join('class', 'class.id', '=', 'custom_classes.class_id')
-	    ->where('schools.id', 2823)
-	    ->groupBy('school_id', 'students.rollno','students.id', 'student_name', 'custom_class_id', 'dob', 'gender', 'section', 'class')
-	    ->orderBy('students.id')
-	    ->get();
-
-	  
-	    $title = 'Skills-Report';
-    	return view('school.skillreports', compact('title','students','classList'));
-    }
-
-
-
-
-
-
     /**
      * 16-03-2026
      * Manage students.
@@ -1258,7 +1066,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		$anthropometricData = DB::table('anthropometric_table')->orderBy('id')->get()->groupBy('anthropometric_type');
 		
 
-        $logs = \App\Models\StudentImportLog::with('user')
+        $logs = StudentImportLog::with('user')
         ->where('user_id', Auth::id())->where('is_active', 'active')
         ->orderBy('created_at', 'desc')
         ->get();
@@ -1270,6 +1078,23 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		return view('school.managestudent', compact('title','studentsDetails','studentsDetails1','classes','check','classList','logs', 'promotionLog', 'data','pwdDetails','emailGroups','hasPreviousYearData', 'anthropometricData'));
 	} 	
 
+
+
+	// trainers credentials 19-11-2025
+
+	public function exportSchoolUsers(Request $request) {
+
+	    $schoolUserIds = $request->input('school_user_ids', []);
+	    if(empty($schoolUserIds)) {
+	        return response()->json(['message' => 'No users selected'], 400);
+	    }
+
+	    $timestamp = Carbon::now()->format('Ymd_His');
+		if($request->role=='trainer'){
+			$fileName = "trainers-credential_{$timestamp}.xlsx";
+			return Excel::download(new TrainerCredentials($schoolUserIds), $fileName);
+		}
+	}
 		// for age validation
     private function isValidAge($class, $age){
 
@@ -2405,9 +2230,14 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 	        DB::table('student_import_status')->where('school_id', $schoolId)->update(['status' => 'idle']);
 	    }
 
+		// DB::table('payment_details')
+		// ->where('school_code', $request->school_code)
+		// ->where('academic_year',$academicYear)
+		// ->update([
+		// 	'is_synced' => '0'
+		// ]);
+
 	    try{
-
-
 			$validator = Validator::make($request->all(), [
 		    	// 'classnomenclature' => 'required',
 		        'upload_student_profile' => ['required','file','mimes:xls,xlsx','max:3000',new ExcelHeaderValidation,
@@ -2423,7 +2253,11 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		                            return;
 		                        }
 
-		                        $excelReader->listWorksheetInfo($realPath);
+		                        $worksheets = $excelReader->listWorksheetInfo($realPath);
+		                        if (count($worksheets) > 1) {
+		                            $fail('The Excel file must contain only one worksheet. Please remove the additional sheets and upload it again.');
+		                            return;
+		                        }
 
 		                    } catch (\Throwable $ex) {
 
@@ -2457,9 +2291,16 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
 	            foreach ($validator->errors()->getMessages() as $field => $validationErrors) {
 			        foreach ((array)$validationErrors as $validationError) {
-			            $errorContent .= '<li>'.$validationError.'</li>';		   
+			            $errorContent .= '<li>'.$validationError.'</li>';		            
+			            // Set dynamic title based on error type
+			            // if (str_contains($validationError, 'file name')) {
+			            //     $dynamicTitle = 'Filename Mismatch';
+			            // } else
+
 			            if (str_contains($validationError, 'headers')) {
 			                $dynamicTitle = 'Template Format Error';
+			            } elseif (str_contains($validationError, 'worksheet')) {
+			                $dynamicTitle = 'Invalid Workbook';
 			            } elseif (str_contains($validationError, 'size')) {
 			                $dynamicTitle = 'File Too Large';
 			            }elseif (str_contains($validationError, 'corrupted') || str_contains($validationError, 'layout')) {
@@ -2494,12 +2335,10 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			$excelDuplicates = 0;
 			$uniqueInExcel = [];
 			$excelDuplicatesData = [];
-
 			$invalidRows = [];		    
 			$validRows = [];
 
 			foreach ($sheetData as $index => $row) {
-		
 		    	$errors = [];
 
 		    	/* Check for empty rows */
@@ -2519,11 +2358,17 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 					continue;
 				}
 
-
 				/* Check Missing School Code and Admission number */
 		    	$schoolCode = strtoupper(trim($row['school_code'] ?? ''));
 				$admissionNo = strtoupper(trim($row['admissionnumber'] ?? ''));	
 
+				if (empty($schoolCode)) {
+			        $invalidRows[] = array_merge($row, [
+			            'Row'   => $index + 1,
+			            'Error' => 'School Code is missing.',
+			        ]);
+			        continue;
+			    }
 				if (empty($admissionNo)) {
 			        $invalidRows[] = array_merge($row, [
 			            'Row'   => $index + 2,
@@ -2540,15 +2385,11 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			            'Row' => $index + 2,
 			            'Error' => 'Duplicate admission number with same school code found in Excel.',
 			        ]);
-
 			        continue;
-
 		        } else {
 		            $seenCombos[$combo] = true;
 		            $uniqueInExcel[] = $row;
 		        }
-
-
 
 		        /* Validate School Code */
 		        $school_code = trim($row['school_code'] ?? null);
@@ -2560,7 +2401,6 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				    $errors[] = "School code should not contain whitespace";
 				}
 
-
 		        /* Validate Admission Number */
 			    $admissionnumber = trim($row['admissionnumber'] ?? null);
 			    if (empty($admissionnumber)) {
@@ -2569,24 +2409,23 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			        $errors[] = "Admission number can only contain letters, numbers, /, -, or \\ characters.";
 			    }
 		       
-
 			    /* Validate Name */
 			    $name = trim($row['name'] ?? null);			   
 			    if (empty($name)) {
 				    $errors[] = "Student Name is missing.";
-				} else if (!preg_match('/^[a-zA-Z][a-zA-Z\s.\']*$/u', $name)) {
+				} else if (!preg_match('/^[a-zA-Z]+(?:[ .\'][a-zA-Z]+)*$/u', $name)) {
 				    $errors[] = "Name should contain only letters, spaces, dots and apostrophes, and should not start with whitespace.";
 				} else if (mb_strlen($row['name']) > 100) {
 				    $errors[] = "Name should not exceed 100 characters and should not contain leading or trailing white spaces.";
 				}
 
 			    /* Validate Class */
-			    $validClasses = ['Pre Nursery','Nursery','LKG','UKG','KG','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+			    $validRomanClasses = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 			    $class = trim($row['class'] ?? null);
 			    if (empty($class)) {
 				    $errors[] = "Class is missing.";
-				}else if (!in_array($class, $validClasses)) {
-			        $errors[] = "Class must be in required format only. Found: '{$class}'.";
+				}else if (!in_array($class, $validRomanClasses)) {
+			        $errors[] = "Class should must be a capital Roman numeral between I and XII only. Found: '{$class}'.";
 			    }
 
 			    /* Validate Gender */
@@ -2614,40 +2453,76 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			        $errors[] = "Roll no. should be numeric value only";
 			    }
 
-			    /* Validate Date of Birth */		
-			    $dateValue = trim($row['dob_ddmmyyyy'] ?? null);
-				$validDate = null;
+			    /* Validate Date of Birth */				
+				$dateValue = preg_replace('/[\s\x{00A0}]+/u', '', (string) $row['dob_ddmmyyyy'] ?? '');
 
-				if (empty($dateValue)) {
-			    	$errors[] = "Date of Birth is missing.";
-				}else if (is_numeric($dateValue)) {
-			        $carbonDate = Carbon::instance(Date::excelToDateTimeObject($dateValue));
-			        $validDate = $carbonDate->format('d/m/Y');
-			    } elseif (preg_match('/^\d{2}[\/\-]\d{2}[\/\-]\d{4}$/', $dateValue)) {				        
-			        $dateValue = str_replace('-', '/', $dateValue);
-			        $carbonDate = Carbon::createFromFormat('d/m/Y', $dateValue);
-			        if ($carbonDate && $carbonDate->format('d/m/Y') === $dateValue) {
-			            $validDate = $dateValue;
-			        }
-			    }
+		
+				if ($dateValue === '') {
+				    $errors[] = "Date of Birth is missing.";
+				} elseif (is_numeric($dateValue)) {
 
-			    if (!$validDate) {
-			        $errors[] = "Invalid date format: $dateValue";
-			    }
+				    try {
+				        $carbonDate = Carbon::create(1899, 12, 30, 0, 0, 0)->addDays((int) round((float) $dateValue));
+					    $validDate = $carbonDate->format('d-m-Y');
+					    $dbDate = $carbonDate->format('Y-m-d');
+					    \Log::debug('DOB serial converted', ['raw' => $dateValue, 'validDate' => $validDate, 'dbDate' => $dbDate]);
+				    } catch (\Throwable $e) {
+				        $errors[] = "Invalid Date of Birth '{$dateValue}'. Only DD-MM-YYYY or DD/MM/YYYY format is allowed.";
+				    }
+				} elseif (preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', $dateValue)) {
+				    try {
+				        $carbonDate = Carbon::createFromFormat('!d/m/Y', $dateValue);
+				        if ($carbonDate && $carbonDate->format('d/m/Y') === $dateValue) {
+				            $validDate = $carbonDate->format('d/m/Y');
+				            $dbDate = $carbonDate->format('Y-m-d');
+				        } else {
+				            $errors[] = "Invalid Date of Birth '{$dateValue}'. Only DD-MM-YYYY or DD/MM/YYYY format is allowed.";
+				        }
+				    } catch (\Throwable $e) {
+				        $errors[] = "Invalid Date of Birth '{$dateValue}'. Only DD-MM-YYYY or DD/MM/YYYY format is allowed.";
+				    }
+				} elseif (preg_match('/^(\d{2})-(\d{2})-(\d{4})$/', $dateValue)) {
+				    try {
+				        $carbonDate = Carbon::createFromFormat('!d-m-Y', $dateValue);
+				        if ($carbonDate && $carbonDate->format('d-m-Y') === $dateValue) {
+				            $validDate = $carbonDate->format('d-m-Y');
+				            $dbDate = $carbonDate->format('Y-m-d');
+				        } else {
+				            $errors[] = "Invalid Date of Birth '{$dateValue}'. Only DD-MM-YYYY or DD/MM/YYYY format is allowed.";
+				        }
+				    } catch (\Throwable $e) {
+				        $errors[] = "Invalid Date of Birth '{$dateValue}'. Only DD-MM-YYYY or DD/MM/YYYY format is allowed.";
+				    }
+				} else {
+				    $errors[] = "Invalid Date of Birth '{$dateValue}'. Only DD-MM-YYYY or DD/MM/YYYY format is allowed.";
+				}
 
-			    /* Validate Email */
-			    $email = trim($row['email'] ?? null);
-			    if (empty($email)) {
-			        $errors[] = "Email is missing.";
-			    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-			        $errors[] = "Invalid Email format '{$email}'. Please enter a valid email like example@domain.com.";
-			    }
 
 
-			    /* Validate PWD */
+				$email = trim($row['email'] ?? null);
+				if (empty($email)) {
+					$errors[] = "Email is missing.";
+				} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+					$errors[] = "Invalid Email format '{$email}'. Please enter a valid email like example@domain.com.";
+				} else {
+					// Extract domain
+					$domain = strtolower(substr(strrchr($email, '@'), 1));
+					// Check MX record
+					if (!checkdnsrr($domain, 'MX')) {
+						$errors[] = "Invalid email domain '{$domain}'. The domain does not have a valid mail server.";
+					}
+				}
+
+			    /* Validate CWSN */
 			    $is_pwd = trim($row['cwsn'] ?? null);
 			    if (!in_array($is_pwd, ['YES', 'NO'], true)) {
 					$errors[] = "Invalid 'cwsn' value '{$is_pwd}'. Allowed values: NO (Normal), YES (Person with disabilities).";
+				}
+
+			    /* Validate ApaarId */
+			    $apaarId = trim($row['apaarid'] ?? null);
+			    if ($apaarId !== '' && !preg_match('/^\d{12}$/', $apaarId)) {
+					$errors[] = "Invalid 'apaarid'. Leave Apaar Id blank or fill exactly 12 digits.";
 				}
 
 			    if (!empty($errors)) {
@@ -2658,13 +2533,12 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			    } else {
 			        $validRows[] = $row;
 			    }
-
 		    }
-
 
 		    // 2. Check which unique records exist in database
 		    $dbDuplicates = [];
-		    $chunkSize = 1000; // Process in chunks for memory efficiency
+		    $paidDuplicates = [];
+		    $chunkSize = 1000;
 
 		    foreach(array_chunk($uniqueInExcel, $chunkSize) as $chunk){
 
@@ -2674,24 +2548,63 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				        'school_code' => strtoupper(trim($row['school_code'])),
 				    ];
 				}, $chunk);
-		        
+
+		        /*
+		        $alreadyPaid= DB::table('students')
+		        ->where('school_id', (string) $schoolId)
+		        ->where('academic_year', '2026-2027')
+				->where('paymentStatus', 'paid')
+		        ->where(function ($query) use ($conditions) {
+				    foreach ($conditions as $condition) {
+				        $query->orWhere(function ($subQuery) use ($condition) {
+				            $subQuery->where('school_code', $condition['school_code'])
+				                     ->where('student_uid', $condition['student_uid']);
+				        });
+				    }
+				})
+	            ->get(['school_code', 'student_uid as admissionnumber','student_name as name', 'gender','class_id as class', 'section_id as section','email_id as email','dob as dob_ddmmyyyy','rollno as roll_no']);
+	            */
+
+
 				$existing = DB::table('students')
 		        ->where('school_id', (string) $schoolId)
 		        ->where('academic_year', '2026-2027')
-		        ->where(function($query) use ($conditions) {
-	                foreach ($conditions as $condition) {
-	                    $query->orWhere([
-	                        ['school_code', $condition['school_code']],
-	                        ['student_uid', $condition['student_uid']]
-	                    ]);
-	                }
-	            })
+		        ->where(function ($query) use ($conditions) {
+				    foreach ($conditions as $condition) {
+				        $query->orWhere(function ($subQuery) use ($condition) {
+				            $subQuery->where('school_code', $condition['school_code'])
+				                     ->where('student_uid', $condition['student_uid']);
+				        });
+				    }
+				})
 	            ->get(['school_code', 'student_uid as admissionnumber','student_name as name', 'gender','class_id as class', 'section_id as section','email_id as email','dob as dob_ddmmyyyy','rollno as roll_no']);
 
 	            $dbDuplicates = array_merge($dbDuplicates, $existing->toArray());
+	            // $paidDuplicates = array_merge($paidDuplicates, $alreadyPaid->toArray());
 		    }
 
 		    $newRecordsCount = count($uniqueInExcel) - count($dbDuplicates);
+
+		    /*
+			if(count($paidDuplicates) > 0){
+				
+				$timestamp = now()->format('YmdHis');
+				$duplicateFilename = "duplicate_records/{$loggedInSchoolCode}_{$timestamp}.json";
+				Storage::disk('local')->put($duplicateFilename, json_encode($paidDuplicates));
+				Session::put('duplicate_records_file', $duplicateFilename);
+
+				$confirmButtonText = "OK";
+				$buttonClass = 'btn-cancel';
+				$summary = '<p>The Excel file contains details of '.$totalRecords.' students. Payment for '.count($paidDuplicates).' of these students has already been made through the Career Portal for your school.
+				<br><strong>Therefore, overwriting the data for these students will not be possible. </strong> <br><a href="'.route('downloadDuplicates').'"> click to view</a></p>';
+				return response()->json([
+					'error' => 'error',
+					'icon' => 'info',
+					'title' => 'Invalid Data Found',
+					'summary' => $summary
+				]);
+			}
+			*/
 
 		    /* Check for the same class */
 		    $sameClassStudents = [];
@@ -2717,7 +2630,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			    $admissionNo = strtoupper(trim($row['admissionnumber']));
 			    $section = strtoupper(trim($row['section'] ?? ''));
 			    $uploadedClass = trim($row['class']);
-			    $newClassId = $this->getClassId($uploadedClass);
+			    $newClassId = $this->romanToNumber($uploadedClass);
 
 			    $oldStudent = $previousStudents[$admissionNo] ?? null;
 
@@ -2919,6 +2832,8 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				    'started_at' => now(),
 				]);
 
+				AuditHelper::log('upload_activity', $action);
+
 				ProcessStudentImport::dispatch($schoolId, $action, $userId, $storedPath, $uploadLog->id)->onQueue('upload_test');
 
 				DB::table('school_password_jobs')->updateOrInsert(
@@ -2949,6 +2864,8 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				    'is_active'  => 'active',
 				    'started_at' => now(),
 				]);
+
+				AuditHelper::log('upload_activity', $action);
 
 				ProcessStudentImport::dispatch($schoolId, $action, $userId, $storedPath, $uploadLog->id)->onQueue('upload_test');
 				DB::table('school_password_jobs')->updateOrInsert(
@@ -2992,7 +2909,8 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 	    }*/
     }
 
-    protected function getClassId($roman) {
+
+    protected function romanToNumber($roman) {
 
 	    $map = [
 	        'I'   			=> 1,
@@ -3016,6 +2934,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
 	    return $map[trim($roman)] ?? null;
 	}
+
 
 	public function downloadUploadedFile($logId) {
 
@@ -4193,107 +4112,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
     }
 
 
-	public function schoolUsers(){
-		$title = "School Users";
-
-		$state_list  = State::orderBy('name', 'asc')->get();   
-        $cities = District::orderBy('name', 'asc')->get(['id', 'name']);
-		return view('school.manageSchoolUsers',compact('title', 'state_list'));
-	}
-
-	public function addSchoolUsers(Request $request){
-
-		$parent = Auth::user()->id;
-
-		$state = State::where('id', $request->state)->first();          
-        $district = District::where('id', $request->district)->first();
-
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'gender' => 'required|in:Male,Female,Transgender',
-            'qualification' => 'required|string|max:255',
-            'email' => 'required|email',
-            'mobile' => 'required|digits:10',
-            'state' => 'required|integer|exists:states,id',
-            'district' => 'required|integer|exists:districts,id',
-            'city' => 'required|string|max:255',
-            'block' => 'required|string|max:255',
-            'address' => 'required|string|max:500',
-            'dob' => 'required', 'date',
-        ]);
-
-		if ($validator->fails()) {
-			return response()->json([
-				'message' => 'Validation failed.',
-				'errors'  => $validator->errors()
-			], 422);
-		}
-		
-		$school_id = DB::table('school_reference')->where('school_user_id', $parent)->value('school_id');
-		$schoolData = DB::table('schools')
-		->select('school_name',
-			'school_code',	
-		)->where('id',$school_id)->first();
-
-		$password = 'GFFS@'.$schoolData->school_code;
-
-		$existEmail = DB::table('users')->where('email', $request->email)->exists();
-	    if ($existEmail) {
-	        return response()->json(['message' => 'Email id already registered'], 409);
-	    }
-
-		$user_id = DB::table('users')->insertGetId([
-			'name'     => $request->name,
-			'email'    => $request->email,
-			'phone'    => $request->mobile,
-			'position' => 'VICE PRINCIPAL',
-			'userid'    => $request->email,
-			'password' => Hash::make($password),
-			'role_id'  => 8,
-			'status'   => 1,
-		]);
-
-		if($user_id) {
-			$usermeta = new Usermeta();
-			$usermeta->user_id = $user_id;
-			$usermeta->state = $state->name;
-			$usermeta->state_id = $state->id;
-			$usermeta->district = $district->name;
-			$usermeta->district_id = $district->id;
-			$usermeta->city = $request->city;
-			$usermeta->school_name = $schoolData->school_name;
-			$usermeta->school_id = $school_id;
-			$usermeta->created_by = Auth::user()->id ?? null;
-			$usermeta->class = null;
-			$usermeta->subject = null;
-			$usermeta->qualification = $request->qualification;
-			$usermeta->dob = $request->dob;
-			$usermeta->achievement = $request->achievement ?? null;
-			$usermeta->gender = $request->gender;    
-			$usermeta->save();
-		}
-
-	    DB::table('school_reference')->insert([
-	        'school_user_id' => $user_id,
-	        'school_id' => $school_id,
-	        'status' => 1,
-	        'created_at' => now(),
-	        'updated_at' => now(),
-	    ]);
-
-        // $school_user->save();
-        $serial = str_pad($user_id, 6, '0', STR_PAD_LEFT);
-        $self_registrationId = 'GFFSU' . $serial;
-       	DB::table('users')
-		->where('id', $user_id)
-		->update(['self_registrationId' => $self_registrationId]);
-
-		return response()->json(['message' => 'School user added successfully!'], 200);
-		
-	}
-
-
-
+	
 	/**
 	 * Date : 23-10-2025
 	 * Function: Create School's users.
@@ -4561,8 +4380,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			? $year . '-' . ($year + 1)
 			: ($year - 1) . '-' . $year;
 		
-	    if ($request->ajax()) {	    
-
+	    if ($request->ajax()) {
 
 	        $query = DB::table('students as s')
 	            ->leftJoin('class as c', 's.class_id', '=', 'c.id')
@@ -4621,6 +4439,8 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 	                $query->where('sms.sports_id', $sportsId);
 	            }
 	        }
+
+	     
 	        $filters = [
 	            'class_id' => function ($query, $value) {
 	                list($class_id, $section_id) = array_pad(explode('-', $value), 2, null);

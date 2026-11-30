@@ -121,9 +121,6 @@ $(function () {
                 //const isDisabled =['processing', 'requested', 'sent', 'failed'].includes(row.email_status) || ['requested', 'processing'].includes(row.report_status) || ['Incomplete'].includes(row.test_status) || row.status == 'transfer';
                 const isDisabled =['processing', 'requested'].includes(row.email_status) || ['requested', 'processing'].includes(row.report_status) || ['Incomplete'].includes(row.test_status) || row.status == 'transfer';
                 let disabled = isDisabled ? 'disabled' : '';
-                if(row.is_pwd == 1 && row.status == 'active'){
-                    disabled = '';
-                }
                 return `<input type="checkbox" class="row-checkbox" id="${row.test_status}" value="${data}" ${checked} ${disabled}/>`;
             }
         },

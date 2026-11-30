@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Carbon\Carbon;
+use \Illuminate\Support\Enumerable;
 
 class ExportImproperData implements FromCollection, WithHeadings, WithEvents , WithColumnFormatting
 {
@@ -21,14 +22,13 @@ class ExportImproperData implements FromCollection, WithHeadings, WithEvents , W
         return 'A1';
     }
 
-    public function __construct($data, $action) {
+    public function __construct($data, $action)  {
 
         $this->data = $data;
         $this->action = $action;
     }
 
-    public function collection()  {
-        //return collect($this->data);
+    public function collection() : Enumerable {
 
         return collect($this->data)->map(function($item) {
             return [

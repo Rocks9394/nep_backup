@@ -60,7 +60,7 @@ class MergeClassSectionPdfJob implements ShouldQueue
 
         // Get student PDFs (relative paths)
         $files = collect($disk->files($baseRelativePath))
-            ->filter(fn ($file) => str_starts_with(basename($file), 'student_'))
+            ->filter(fn ($file) => str_starts_with(basename($file), 'Fitness_Report_'))
             ->sort()
             ->values();
 

@@ -9,15 +9,22 @@ use App\Models\Concept;
 use App\Models\Sclass;
 use DB;
 
+use Illuminate\Support\Facades\Auth;
+
 class HomeController extends Controller
 {
    
-    public function __construct()
-    {
+    public function __construct() {
+
         $this->middleware('auth:admin');
     }
     
-    public function index(){
+    public function index(){	
+    	
+    	if (Auth::guard('admin')->check() && Auth::guard('admin')->user()->role_id != 1) {
+		    Auth::guard('admin')->logout();
+		   return redirect()->route('admin.login');		
+		}
 
         $excludedSchools = ['AK001'];
 
@@ -128,6 +135,7 @@ class HomeController extends Controller
 			];
 		}
 
+		
         return view('admin.home', [
             'regSchools' => $regSchools,
             'regTrainers' => $regTrainers,

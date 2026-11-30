@@ -13,6 +13,10 @@ use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+
 class ExportStudentProfile implements
     FromQuery,
     WithHeadings,
@@ -35,7 +39,7 @@ class ExportStudentProfile implements
     }
 
 
-    public function query() {
+    public function query() : QueryBuilder|Builder|Relation {
         $query = Sstudent::query()
             ->with([
                 'classData:id,nomenclature,section'

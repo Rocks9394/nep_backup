@@ -50,7 +50,15 @@
                 <span id="best_score" style="display:none"><b>Best Score:</b> <span id="final_result_id"></span></span>
             </div>
         </div>
+		
+		
+		
+		
+		
     </div>
+	
+	
+	<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openFastAPIScreen()" style="color: white; font-weight: bold;">  Switch to AI </button>
 
     <x-reset-submit-btn :id="$TestTypeId"/>
 </form>

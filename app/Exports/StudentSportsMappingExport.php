@@ -8,6 +8,7 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use \Illuminate\Support\Enumerable;
 
 class StudentSportsMappingExport implements FromCollection, WithHeadings, WithEvents, ShouldAutoSize
 {
@@ -22,8 +23,8 @@ class StudentSportsMappingExport implements FromCollection, WithHeadings, WithEv
         $this->schoolName = $schoolName;
     }
 
-    public function collection()
-    {
+    public function collection() : Enumerable  {
+        
         $schoolId = $this->schoolId;
 
         $query = DB::table('students as s')

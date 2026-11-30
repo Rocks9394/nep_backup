@@ -49,7 +49,7 @@ class ReportController extends Controller {
         $this->middleware('auth:web')->except(['downloadFitnessReport','ViewFitnessReport', 'ViewCWSNFitnessReport', 'downloadCWSNFitnessReport','cwsnTestSummary']);
         $this->higherClasses = [4, 5, 6, 7, 8, 9, 10, 11, 12];
         $this->cwsnClasses = [5, 6, 7, 8, 9, 10, 11, 12];
-        $this->lowerClass = [1, 2, 3];
+        $this->lowerClass = [1, 2, 3, 14, 17, 18, 22, 23];
     }
 
    
@@ -263,7 +263,13 @@ class ReportController extends Controller {
 			    'section_id' => 'section_id',
 			    'gender' => 'gender'
 			])
-
+			->addCustomColumn('student_name', function($row) {
+				if($row->is_pwd == 1){
+					return $row->student_name . ' <span style="color:white; background:#e74c3c; padding:2px 6px; border-radius:4px; font-size:10px;">CWSN</span>';
+				} else {
+					return $row->student_name;
+				}
+			})
             ->addCustomColumn('testStatus', function ($row) {
                 $status = $row->test_status ?? 'Incomplete';
                 if ($status === 'Completed') {
@@ -276,7 +282,7 @@ class ReportController extends Controller {
 				if($row->is_pwd === '1' && $row->class_id >= 5){
 					$url = route('cwsn.reports.view', ['id' => $encryptedId, 'term_id' => $TermMasterId]);
 				}else{
-					$url = route('reports.view', ['id' => $encryptedId, 'term_id' => $TermMasterId]);
+					$url = route('reports.view.test', ['id' => $encryptedId, 'term_id' => $TermMasterId]);
 				}
 				
                 return '<a href="' . $url . '" class="btn-link mr-1" target="_blank">View</a>';
@@ -293,6 +299,14 @@ class ReportController extends Controller {
                 return '<a type="button" href="' . $url . '" class="btn btn-primary btn-sm text-light w-40"	>
                 <i class="fa-solid fa-download"></i> </a>';
             })
+
+            // ->addCustomColumn('downloadCbseReport', function ($row) use($TermMasterId) {
+            //     $encryptedId = Crypt::encryptString($row->id);
+			// 	$url = route('reports.cbse', ['id' => $encryptedId, 'term_id' => $TermMasterId]);
+				
+            //     return '<a type="button" href="' . $url . '" class="btn btn-primary btn-sm text-light w-40"	>
+            //     <i class="fa-solid fa-download"></i> </a>';
+            // })
 
             ->render($request);
 	    }
@@ -557,7 +571,8 @@ class ReportController extends Controller {
         }
 
 		$filename = 'Fitness_Report_Cards-'.date('d-m-Y_H-i-s').'.pdf';
-		return $pdf->download($filename);
+		return $pdf->stream($filename);
+		// return $pdf->download($filename);
     }
 
 
@@ -580,10 +595,10 @@ class ReportController extends Controller {
                 ], 400);
             }
 
-			$reportType = $request->input('reportType');
-            $studentIds = $request->input('student_ids', []);
-            $termIds = $request->input('termIds', []);
-            $termId  = $termIds[0] ?? null;
+			$studentIds = $request->input('student_ids', []);
+			$termDetails = $request->input('termId');
+			$action = $request->input('action');
+			list($academicYear, $termId) = explode('|', $termDetails);
 
 
             if (empty($studentIds)) {
@@ -608,9 +623,11 @@ class ReportController extends Controller {
 			            'requested_at' => now(),
 			        ]
 			    );
-			}			
+			}
 
-            GenerateSchoolReportsMasterJob::dispatch($schoolId, $studentIds, $report_batch->id, $termId, $reportType)->onQueue('report_generation');
+
+            // GenerateSchoolReportsMasterJob::dispatch($schoolId, $studentIds, $report_batch->id, $termId, $reportType)->onQueue('report_generation');
+            GenerateSchoolReportsMasterJob::dispatch($schoolId, $studentIds, $termId, $report_batch->id, $action)->onQueue('report_generation');
             return response()->json([
                 'status' => 'queued',
                 'message' => 'Your report card request has been submitted and is being processed. Please return to this page later. Once the report is ready, it will appear under Available Downloads.'
@@ -795,6 +812,13 @@ class ReportController extends Controller {
 		        ->where('s.school_code', $school->school_code)
 				->where('s.academic_year', $academicYear)    
 				->whereNotIn('s.status', ['transfer', 'deactivated'])    
+				->where(function ($query) {
+					$query->where('class.id', '=', 4)
+						->orWhere(function ($q) {
+							$q->where('class.id', '>', 4)
+								->where('s.is_pwd', '!=', '1');
+						});
+				})
 			    ->whereIn('class.id', $higherClass)							
 				->orderBy('class.id')
 				->orderBy('custom_classes.section')
@@ -895,7 +919,7 @@ class ReportController extends Controller {
 	
 	        $flattenedList = $studentlist->map(function ($item) use ($role_id, $TermMasterId) {
 				$id  = Crypt::encryptString($item->id);
-           		$view_link = route('reports.view', ['id' => $id, 'term_id' => $TermMasterId]);
+           		$view_link = route('reports.view.test', ['id' => $id, 'term_id' => $TermMasterId]);
 
 	        	// $view_link = route('reports.view', ['id' => Crypt::encryptString($item->id)]);
 
@@ -948,225 +972,6 @@ class ReportController extends Controller {
        	$title = 'Fitness Test Status (Class 4 to 12)';
         return view('reports.summary.higherclass', compact('title','classList','ajaxUrl','terms','TermMasterId'));
     }
-
-    public function HigherClassTestSummary_bk(Request $request)  {
-
-        $userId = Auth::user()->id;
-      	$role_id =  \Auth::user()->role_id;
-
-        if($role_id == 3){
-
-        	if(Session::get('SelectSchoolId')) {
-				$schoolId = Session::get('SelectSchoolId');
-			}else{
-				$schoolId = DB::table('school_trainers')->where('trainer_id',$userId)->where('status', 1)->value('school_id');
-			}
-        }
-
-        if($role_id == 4 || $role_id == 2){
-        	$schoolId = DB::table('school_reference')->where('school_user_id',$userId)->where('status', 1)->value('school_id');
-        	// $ajaxUrl = route('higherclass.status');
-        }
-
-		$TermMasterId = $this->getTermId($schoolId);
-
-		$TermIds = $this->getCurrentAndPreviousTermIds($schoolId, (int) $TermMasterId);
-		
-		$terms = TermMaster::whereIn('id', $TermIds)->get();
-		
-        $ajaxUrl = route('trainer.higherclass.status');
-
-        $school = School::find($schoolId);
-		$higherClass = $this->higherClasses;
-
-		$classList = $school->getClasses
-			->filter(function ($class) use ($higherClass) {
-		        return in_array($class->class_id, $higherClass);
-		    })
-			->map(function ($class) {
-	        $originalClass = Sclass::where('id', $class->class_id)
-	            ->orderBy('orders')
-	            ->first();
-
-	        $class->name = !empty($class->nomenclature)
-	            ? $class->nomenclature
-	            : ($originalClass ? $originalClass->name : null);
-
-	        return $class;
-	    });
-
-		$classList->prepend((object)[
-	        'class_id' => '',
-	        'name' => 'All Class',
-	        'section' => ''
-	    ]);
-
-
-
-        if ($request->ajax()) {
-
-            $start = $request->input('start', 0);
-            $length = $request->input('length', 100);
-			if ($request->input('term')) {
-		        $selectedTerm = $request->input('term');
-		        if (!empty($selectedTerm)) {
-					$TermMasterId = $selectedTerm;
-		        }
-		    }
-		
-            $query = DB::table('students as s')
-		        ->leftJoin('SeniorTestResultsSummary as r', function ($join) use ($TermMasterId) {
-					$join->on('s.id', '=', 'r.student_id')
-						->where('r.term_id', '=', $TermMasterId);
-					})
-		        ->leftJoin('class', 's.class_id', '=', 'class.id')
-				->leftJoin('custom_classes', 's.custom_class_id', '=', 'custom_classes.id')
-			        ->select( 's.id', 's.dob', 's.student_name', 's.rollno' ,'r.sit_and_reach', 'r.run_600m', 'r.pushups', 'r.dash_50m',  'r.curlup',  'r.bmi', 'r.height', 'r.weight', 's.class_id','s.section_id',
-			             DB::raw("CASE 
-							WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
-							THEN custom_classes.nomenclature 
-							ELSE class.name 
-						 END AS display_classname"),
-					'custom_classes.section'
-	            )
-			    ->whereIn('class.id', $higherClass)		
-				// ->where('s.status', 'active')   
-				->where('s.status','!=', 'transfer')   
-		        ->where('s.school_code', $school->school_code)
-				->orderBy('s.class_id')
-				->orderBy('s.section_id');
-		      
-
-			if ($request->input('class')) {
-		        $classFilter = $request->input('class');
-
-		        list($class_id, $section_id) = explode('-', $classFilter, 2);
-		        if (!empty($class_id)) {
-		            $query->where('s.class_id', $class_id);
-		        }
-		        if (!empty($section_id)) {
-		            $query->where('s.section_id', $section_id);
-		        }
-		    }
-
-
-		    $status = $request->input('status');
-			$tests  = $request->input('test', []);
-		    $allTests = ['sit_and_reach','run_600m','pushups','dash_50m','curlup','bmi','flamingo','plate_tapping'];
-
-		    if (!empty($request->status) && !empty($tests)) {
-	            if (in_array('all', $tests)) {
-	                $tests = $allTests;
-	            }
-
-	            $query->where(function ($q) use ($tests, $request) {
-	                if ($request->status === 'complete') {
-	                    foreach ($tests as $test) {
-	                        $q->whereNotNull("r.$test");
-	                    }
-	                } elseif ($request->status === 'incomplete') {
-	                    foreach ($tests as $test) {
-	                        $q->orWhereNull("r.$test");
-	                    }
-	                }
-	            });
-	        }
-
-	        $searchValue = $request->input('search.value');
-	        if (!empty($searchValue)) {
-			    $query->where(function ($q) use ($searchValue) {
-			        $q->orWhere('s.student_name', 'LIKE', "%{$searchValue}%")
-			          ->orWhere('s.rollno', 'LIKE', "%{$searchValue}%");
-			    });
-			}
-
-
-	        if ($request->has('order')) {
-	            $order = $request->order[0];
-	            $colIndex = $order['column'];
-	            $direction = $order['dir']; // asc | desc
-	            $colName = $request->columns[$colIndex]['data'];
-
-	            $sortableColumns = [
-	                'class_name'     => DB::raw("display_classname"),
-	                'student_name'   => 's.student_name',
-	                'rollno'		 => 's.rollno',
-					'age'   		 => 's.dob',
-	                'sit_and_reach'  => 'r.sit_and_reach',
-	                'run_600m'       => 'r.run_600m',
-	                'pushups'        => 'r.pushups',
-	                'dash_50m'       => 'r.dash_50m',
-	                'curlup'         => 'r.curlup',
-	                'bmi'            => 'r.bmi',
-	                'height'         => 'r.height',
-	                'weight'         => 'r.weight',
-	            ];
-
-	            if (array_key_exists($colName, $sortableColumns)) {
-	                $query->orderBy($sortableColumns[$colName], $direction);
-	            }
-	        }
-
-            $recordsTotal = $query->count();
-        	$draw = intval($request->input('draw'));
-			$recordsFiltered = (clone $query)->count();
-        	$studentlist = $query->skip($start)
-            ->take($length == -1 ? $recordsTotal : $length)->get();
-	
-	        $flattenedList = $studentlist->map(function ($item) use ($role_id, $TermMasterId) {
-
-	        	$view_link = route('reports.view.test', ['id' => Crypt::encryptString($item->id), 'term_id' => $TermMasterId]);
-
-				$age = \Carbon\Carbon::parse($item->dob)->age;
-				$isValid = $this->isValidAge($item->class_id, $age);
-
-				$studentAge = $isValid ? $age : $age;
-
-	            return [
-	                'id' => $item->id,
-	                'student_name' => $item->student_name,					
-					'age'			=> $studentAge,
-					'invalid_age' => $isValid ? 0 : 1, 
-	           		'class_name' => $item->display_classname.'-'. $item->section,
-	           		'rollno' => $item->rollno ?? 'N.A.',
-	                'sit_and_reach' => isset($item->sit_and_reach) ? (int)$item->sit_and_reach / 10 : '---',
-	                'run_600m' => is_numeric($item->run_600m)
-									? sprintf(
-										'%02d:%02d.%02d',
-										floor((int)$item->run_600m / 60000),
-										floor(((int)$item->run_600m % 60000) / 1000),
-										floor(((int)$item->run_600m % 1000) / 10)
-									)
-									: '---',
-	                'pushups' => isset($item->pushups) ? (int)$item->pushups : '---',
-	                'dash_50m' => is_numeric($item->dash_50m)
-									? sprintf(
-										'%02d:%02d.%02d',
-										floor((int)$item->dash_50m / 60000),
-										floor(((int)$item->dash_50m % 60000) / 1000),
-										floor(((int)$item->dash_50m % 1000) / 10)
-									)
-									: '---',
-	                'curlup' => isset($item->curlup) ? (int)$item->curlup : '---',
-	                'bmi' => $item->bmi ?? '---',
-	                'height' => $item->height ?? '---',
-	                'weight' => $item->weight ?? '---',	                
-	                'view_link' => $view_link,
-	            ];
-	        });
-
-            return response()->json([
-	            'draw' => intval($draw),
-	            'recordsTotal' => $recordsTotal,
-	            'recordsFiltered' => $recordsFiltered,
-	            'data' => $flattenedList
-	        ]);
-        }
-
-       	$title = 'Fitness Test Summary (Class 4 to 12)';
-        return view('reports.summary.higherclass', compact('title','classList','ajaxUrl','terms','TermMasterId'));
-    }
-
 
 	/**
 	 * Date : 15-10-2026
@@ -1391,7 +1196,7 @@ class ReportController extends Controller {
 	                : route('reports.view', ['id' => Crypt::encryptString($item->id)]);*/
 	            
 				$id  = Crypt::encryptString($item->id);
-           		$view_link = route('reports.view', ['id' => $id, 'term_id' => $TermMasterId]);
+           		$view_link = route('reports.view.test', ['id' => $id, 'term_id' => $TermMasterId]);
 				
 				$age = \Carbon\Carbon::parse($item->dob)->age;
 
@@ -1454,300 +1259,6 @@ class ReportController extends Controller {
 	    $title = 'Fitness Test Status (Class 1 to 3)';
 	    return view('reports.summary.lowerclass', compact('title', 'classList', 'ajaxUrl','terms','TermMasterId'));
 	}
-
-    public function LowerClassTestSummary_bk(Request $request) {
-
-	    $userId  = Auth::user()->id;
-	    $role_id = Auth::user()->role_id;
-
-
-	    if ($role_id == 3) {
-
-	    	if(Session::get('SelectSchoolId')) {
-				$schoolId = Session::get('SelectSchoolId');
-			}else{
-				$schoolId = DB::table('school_trainers')->where('trainer_id',$userId)->where('status', 1)->value('school_id');
-			}
-	        //$ajaxUrl = route('trainer.lowerclass.status');
-	    } elseif ($role_id == 4 || $role_id == 2) {
-	        $schoolId = DB::table('school_reference')->where('school_user_id', $userId)->where('status', 1)->value('school_id');
-	       // $ajaxUrl = route('lowerclass.status');
-	    }
-
-		$TermMasterId = $this->getTermId($schoolId);
-
-		$TermIds = $this->getCurrentAndPreviousTermIds($schoolId, (int) $TermMasterId);
-		
-		$terms = TermMaster::whereIn('id', $TermIds)->get();
-		
-
-	    $ajaxUrl = route('trainer.lowerclass.status');
-
-
-	    $school = School::find($schoolId);
-	    $lowerClass = $this->lowerClass;
-
-
-	    $classList = DB::table('custom_classes as cc')
-        ->leftJoin('class as c', 'c.id', '=', 'cc.class_id')
-        ->where('cc.school_id', $schoolId)
-        ->whereIn('cc.class_id', $lowerClass)
-        ->select(
-            'cc.class_id',
-            DB::raw("CASE 
-                WHEN cc.nomenclature IS NOT NULL AND cc.nomenclature <> '' 
-                THEN cc.nomenclature 
-                ELSE c.name 
-             END as name"),
-            'cc.section'
-        )
-        ->orderBy('c.orders')
-        ->get();
-
-	    $classList->prepend((object)[
-	        'class_id' => '',
-	        'name'     => 'All Class',
-	        'section'  => ''
-	    ]);
-
-	    if ($request->ajax()) {
-	        $start  = $request->input('start', 0);
-	        $length = $request->input('length', 100);
-	        $draw   = intval($request->input('draw'));
-
-			if ($request->input('term')) {
-		        $selectedTerm = $request->input('term');
-		        if (!empty($selectedTerm)) {
-		            $TermMasterId = $selectedTerm;
-		        }
-		    }
-
-
-	        $query = DB::table('students as s')
-	            ->leftJoin('LowerTestResultsSummary as r', function ($join) use ($TermMasterId) {
-					$join->on('s.id', '=', 'r.student_id')
-						->where('r.term_id', '=', $TermMasterId);
-				})
-	            ->leftJoin('class', 's.class_id', '=', 'class.id')
-	            ->leftJoin('custom_classes', 's.custom_class_id', '=', 'custom_classes.id')
-	            ->where('s.school_code', $school->school_code)
-				
-				->where('s.status','!=', 'transfer')
-	            
-	            ->whereIn('class.id', $lowerClass)
-	            ->select(
-	                's.id',
-					's.dob',
-	                's.student_name','s.rollno',
-	                's.class_id',
-	                's.section_id',
-	                'r.running', 'r.hopping', 'r.jumping_landing', 'r.one_foot_balance',
-	                'r.skipping', 'r.dodging', 'r.beam_walk', 'r.catching_receiving_bounce',
-	                'r.catching_small_ball', 'r.under_arm_throw', 'r.over_arm_throw',
-	                'r.striking_drop_hit', 'r.dribbling_hands', 'r.dribbling_feet',
-	                'r.kicking_ball', 'r.flamingo_balance', 'r.plate_tapping',
-	                'r.bmi', 'r.height', 'r.weight',
-	                DB::raw("CASE 
-	                            WHEN custom_classes.nomenclature IS NOT NULL 
-	                                 AND custom_classes.nomenclature <> '' 
-	                            THEN custom_classes.nomenclature 
-	                            ELSE class.name 
-	                         END AS display_classname"),
-	                'custom_classes.section'
-	            )
-				->orderBy('s.class_id')
-				->orderBy('s.section_id');
-
-	        if ($request->filled('class')) {
-	            [$class_id, $section_id] = explode('-', $request->input('class'));
-	            if (!empty($class_id)) {
-	                $query->where('s.class_id', $class_id);
-	            }
-	            if (!empty($section_id)) {
-	                $query->where('s.section_id', $section_id);
-	            }
-	        }
-
-
-	        $tests      = $request->input('test', []);
-	        $status     = $request->input('status');
-	        $allTests   = [
-	            'running', 'hopping', 'jumping_landing', 'one_foot_balance', 'skipping',
-	            'dodging', 'beam_walk', 'catching_receiving_bounce', 'catching_small_ball',
-	            'under_arm_throw', 'over_arm_throw', 'striking_drop_hit', 'dribbling_hands',
-	            'dribbling_feet', 'kicking_ball', 'flamingo_balance', 'plate_tapping', 'bmi'
-	        ];
-
-	        $applicableTestsByClass = [
-				14 => ['running', 'jumping_landing', 'one_foot_balance', 'catching_receiving_bounce', 'beam_walk'],
-				18 => ['running', 'one_foot_balance', 'beam_walk'],
-				22 => ['running', 'jumping_landing', 'hopping', 'catching_receiving_bounce', 'dribbling_hands', 'one_foot_balance', 'beam_walk'],
-				23 => ['running', 'jumping_landing', 'hopping', 'catching_receiving_bounce', 'dribbling_hands', 'kicking_ball', 'skipping', 'under_arm_throw', 'one_foot_balance', 'beam_walk'],
-			];
-
-
-	        if (!empty($status) && !empty($tests)) {
-
-				if (in_array('all', $tests)) {
-					$tests = $allTests;
-				}
-
-				$query->where(function ($q) use ($tests, $status, $applicableTestsByClass) {
-
-					$q->where(function ($q2) use ($tests, $status, $applicableTestsByClass) {
-
-						$q2->whereNotIn('s.class_id', [14, 18, 22, 23])
-						->where(function ($q3) use ($tests, $status) {
-								foreach ($tests as $test) {
-									$status === 'complete'
-										? $q3->whereNotNull("r.$test")
-										: $q3->orWhereNull("r.$test");
-								}
-						});
-					});
-
-					foreach ($applicableTestsByClass as $classId => $applicableTests) {
-
-						$filteredTests = array_intersect($tests, $applicableTests);
-
-						if (empty($filteredTests)) {
-							continue;
-						}
-
-						$q->orWhere(function ($q2) use ($classId, $filteredTests, $status) {
-							$q2->where('s.class_id', $classId)
-							->where(function ($q3) use ($filteredTests, $status) {
-									foreach ($filteredTests as $test) {
-										$status === 'complete'
-											? $q3->whereNotNull("r.$test")
-											: $q3->orWhereNull("r.$test");
-									}
-							});
-						});
-					}
-				});
-			}
-
-	        $searchValue = $request->input('search.value');
-	        if (!empty($searchValue)) {
-			    $query->where(function ($q) use ($searchValue) {
-			        $q->orWhere('s.student_name', 'LIKE', "%{$searchValue}%")
-			          ->orWhere('s.rollno', 'LIKE', "%{$searchValue}%");
-			    });
-			}
-
-
-	        $columns = [
-	            0 => 'display_classname',
-	            1=>  's.rollno',
-	            2 => 's.student_name',
-	            3 => 'r.running',
-	            4 => 'r.hopping',
-	            5 => 'r.jumping_landing',
-	            6 => 'r.skipping',
-	            7 => 'r.dodging',
-	            8 => 'r.one_foot_balance',
-	            9 => 'r.beam_walk',
-	            10 => 'r.catching_receiving_bounce',
-	            11 => 'r.catching_small_ball',
-	            12 => 'r.under_arm_throw',
-	            13 => 'r.over_arm_throw',
-	            14 => 'r.striking_drop_hit',
-	            15 => 'r.dribbling_hands',
-	            16 => 'r.dribbling_feet',
-	            17 => 'r.kicking_ball',
-	            18 => 'r.flamingo_balance',
-	            19 => 'r.plate_tapping',
-	            20 => 'r.bmi',
-	            21 => 'r.height',
-	            22 => 'r.weight',
-				23 => 's.dob'
-	        ];
-
-	        if ($request->has('order.0.column')) {
-	            $colIndex = $request->input('order.0.column');
-	            $colDir   = $request->input('order.0.dir');
-
-	            if (isset($columns[$colIndex])) {
-	                $query->orderBy($columns[$colIndex], $colDir);
-	            }
-	        } else {
-	            $query->orderBy('s.student_name', 'asc');
-	        }
-
-	        $recordsTotal = DB::table('students as s')
-	            ->where('s.school_code', $school->school_code)
-	            ->whereIn('s.class_id', $lowerClass)
-	            ->count();
-
-	        $draw = intval($request->input('draw'));
-			$recordsFiltered = (clone $query)->count();
-	        $studentlist = $query->skip($start)->take($length == -1 ? $recordsTotal : $length)->get();
-
-	        $flattenedList = $studentlist->map(function ($item) use ($role_id, $TermMasterId) {
-				
-				$view_link = route('reports.view.test', ['id' => Crypt::encryptString($item->id), 'term_id' => $TermMasterId]);
-				
-				$age = \Carbon\Carbon::parse($item->dob)->age;
-
-				$isValid = $this->isValidAge($item->class_id, $age);
-
-				$studentAge = $isValid ? $age : $age;
-
-	            return [
-	                'id'            => $item->id,
-	                'student_name'  => $item->student_name,
-					'age'			=> $studentAge,
-					'invalid_age' => $isValid ? 0 : 1, 
-	                'class_name'    => $item->display_classname . '-' . $item->section,
-	                'rollno'        => $item->rollno ?? 'N.A.',
-	                'running'       => $item->running ?? '---',
-	                'hopping'       => $item->hopping ?? '---',
-	                'jumping_landing' => $item->jumping_landing ?? '---',
-	                'one_foot_balance' => $item->one_foot_balance ?? '---',
-	                'skipping'      => $item->skipping ?? '---',
-	                'dodging'       => $item->dodging ?? '---',
-	                'beam_walk'     => $item->beam_walk ?? '---',
-	                'catching_receiving_bounce' => $item->catching_receiving_bounce ?? '---',
-	                'catching_small_ball' => $item->catching_small_ball ?? '---',
-	                'under_arm_throw' => $item->under_arm_throw ?? '---',
-	                'over_arm_throw'  => $item->over_arm_throw ?? '---',
-	                'striking_drop_hit' => $item->striking_drop_hit ?? '---',
-	                'dribbling_hands' => $item->dribbling_hands ?? '---',
-	                'dribbling_feet'  => $item->dribbling_feet ?? '---',
-	                'kicking_ball'    => $item->kicking_ball ?? '---',
-	                'flamingo_balance' => !isset($item->flamingo_balance) 
-											? '---' 
-											: ((int)$item->flamingo_balance === 1000 
-												? 'Disqualified' 
-												: (int)$item->flamingo_balance),
-	                'plate_tapping'   => is_numeric($item->plate_tapping)
-										? sprintf(
-											'%02d:%02d.%02d',
-											floor((int)$item->plate_tapping / 60000),
-											floor(((int)$item->plate_tapping % 60000) / 1000),
-											floor(((int)$item->plate_tapping % 1000) / 10)
-										)
-										: '---',
-	                'bmi'             => $item->bmi ?? '---',
-	                'height'          => $item->height ?? '---',
-	                'weight'          => $item->weight ?? '---',
-	                'view_link'       => $view_link,
-	            ];
-	        });
-
-	        return response()->json([
-	            'draw'            => $draw,
-	            'recordsTotal'    => $recordsTotal,
-	            'recordsFiltered' => $recordsFiltered,
-	            'data'            => $flattenedList
-	        ]);
-	    }
-
-	    $title = 'Fitness Test Summary (Class 1 to 3)';
-	    return view('reports.summary.lowerclass', compact('title', 'classList', 'ajaxUrl','terms','TermMasterId'));
-	}
-
 
 	// for cbse report card 
 	
@@ -1857,6 +1368,7 @@ class ReportController extends Controller {
 
 	public function SkillReports(Request $request, DataTableListService $dataTable) {
 
+
 		$title   = 'Skill Report';
 	    $userId  = Auth::id();
 
@@ -1872,6 +1384,7 @@ class ReportController extends Controller {
 
 		// Cache::forget("school_terms_{$schoolId}");
         // Cache::forget("school_current_term_{$schoolId}");
+
         $cacheKey = "school_current_term_{$schoolId}";
         $terms = Cache::remember($cacheKey,  60, function () use ($schoolId) {
 		        return TermMaster::where('school_id', $schoolId)
@@ -1880,11 +1393,12 @@ class ReportController extends Controller {
 		    }
 		);
 
+
 		$current_term_id = collect($terms)
 	    ->first(function ($term) {
 	        return today()->between(
-	            \Carbon\Carbon::parse($term->term_start_date),
-	            \Carbon\Carbon::parse($term->term_end_date)
+	            \Carbon\Carbon::parse($term->term_start_date ?? ''),
+	            \Carbon\Carbon::parse($term->term_end_date ?? '')
 	        );
 	    })['id'] ?? null;
 	    
@@ -2165,86 +1679,6 @@ class ReportController extends Controller {
 
 	}
 
-
-	public function downloadFitnessReport_bk($id = null, $term_id = null) {
-
-		if($id){
-			$studentId = Crypt::decryptString($id);
-		}else{
-			$studentId = Auth::guard('sstudent')->user()->id;
-		}
-        
-        $studentsData = $this->getStudentData($studentId);
-        if (!$studentsData) return null;
-
-      
-        if (!empty($term_id)) {
-	        $TermMasterId = $this->getCurrentAndPreviousTermIds($studentsData->schools_id, (int) $term_id);
-	    } else {
-	        $selectedTermId = $this->getTermId($studentsData->schools_id);
-
-			$TermMasterId = $this->getCurrentAndPreviousTermIds($studentsData->schools_id, (int) $selectedTermId);
-	    }
-
-	    $currentTermId  = $TermMasterId[0] ?? null;
-		$previousTermId = $TermMasterId[1] ?? null;
-
-
-        $dob = \Carbon\Carbon::parse($studentsData->dob);
-        $studentAge = $dob->age;
-        $studentGender = strtolower($studentsData->gender) === 'male' ? 'Boys' : 'Girls';
-        $ageGender = $studentAge . strtolower(substr($studentsData->gender,0,1));
-
-        $reportData = $this->getReportData($studentId, $TermMasterId);
-        $mappedReport = $this->mapReportData($reportData, $studentAge, $studentGender, $ageGender);
-        $groupedReport = $mappedReport->groupBy('Category')
-	    ->map(function ($items) use ($currentTermId, $previousTermId) {
-	        return $items
-	            ->filter(fn ($row) =>
-	                in_array((int) $row['TermId'], [$currentTermId, $previousTermId])
-	            )
-	            ->groupBy(fn ($row) =>
-	                (int) $row['TermId'] === (int) $currentTermId
-	                    ? 'Current_Term'
-	                    : 'Previous_Term'
-	            );
-	    });
-		$firstName = strtolower(trim(explode(' ', $studentsData->student_name)[0]));
-        $plainPassword = $firstName . '@' . trim($studentsData->admissionnumber);
-        $isLetterHead = true;
-
-        $getBmiBenchmark = $this->getBmiBenchmark($ageGender);
-		$helper = new \App\Helpers\Helper();
-
-        if (in_array($studentsData->class_id, [4,5,6,7,8,9,10,11,12])) {
-            [$orderedReportData, $getFitnessBenchmark] = $this->getSeniorReportData($studentId, $studentAge, $studentGender, $groupedReport );
-			$bmiRecord = $orderedReportData['Body Composition (BMI)']['Current_Term'][0] ?? null;
-			$result = $helper->getBmiMessage($bmiRecord, $ageGender);
-            // $pdf = Pdf::loadView('reports.fitness.pdf.senior-report', compact(
-            //     'studentsData','orderedReportData','getFitnessBenchmark','getBmiBenchmark'
-            // ));
-			$pdf = Pdf::loadView('reports.fitness.pdf.one-page-senior-f365', compact(
-                    'studentsData','orderedReportData','getFitnessBenchmark','getBmiBenchmark','isLetterHead','plainPassword','result'
-                ));
-        } else {
-
-            [$orderedReportData, $FmsReportData, $getFitnessBenchmark] = $this->getJuniorReportData( $studentsData->class_id,
-                $studentId, $studentAge, $studentGender, $groupedReport, $TermMasterId 
-            );
-			$bmiRecord = $orderedReportData['Body Composition (BMI)']['Current_Term'][0] ?? null;
-			$result = $helper->getBmiMessage($bmiRecord, $ageGender);
-            // $pdf = Pdf::loadView('reports.fitness.pdf.junior-report', compact(
-            //     'studentsData','orderedReportData','FmsReportData','getFitnessBenchmark','getBmiBenchmark'
-            // ));
-			$pdf = Pdf::loadView('reports.fitness.pdf.one-page-junior-f365', compact(
-                'studentsData','orderedReportData','FmsReportData','getFitnessBenchmark','getBmiBenchmark','isLetterHead','plainPassword','result'
-            ));
-        }
-
-		$filename = 'Fitness_Report_Cards-'.date('d-m-Y_H-i-s').'.pdf';
-		return $pdf->stream($filename);
-		return $pdf->download($filename);
-    }
 
 	/*
 	* CWSN Test Summary
@@ -2646,435 +2080,6 @@ class ReportController extends Controller {
         return view('reports.summary.cwsn-summary', compact('title','classList','ajaxUrl','terms','TermMasterId'));
     }
 
-	public function cwsnTestSummary_bk(Request $request)  {
-
-        $userId = Auth::user()->id;
-      	$role_id =  \Auth::user()->role_id;
-        if($role_id == 3){
-
-        	if(Session::get('SelectSchoolId')) {
-				$schoolId = Session::get('SelectSchoolId');
-			}else{
-				$schoolId = DB::table('school_trainers')
-				->join('schools','schools.id','=','school_trainers.school_id')
-				->where('school_trainers.trainer_id',$userId)->where('school_trainers.status', 1)->value('school_trainers.school_id');
-			}
-        }else{
-			$schoolId = DB::table('school_reference')->where('school_user_id',$userId)->where('status', 1)->value('school_id');
-		}
-
-		$TermMasterId = $this->getTermId($schoolId);
-
-		$TermIds = $this->getCurrentAndPreviousTermIds($schoolId, (int) $TermMasterId);
-		
-		$terms = TermMaster::whereIn('id', $TermIds)->get();
-		
-        $ajaxUrl = route('trainer.cwsn.status');
-
-        $school = School::find($schoolId);
-
-		$cwsnClassess = [5, 6, 7, 8, 9, 10, 11, 12];
-		$classList = $school->getClasses
-			->filter(function ($class) use ($cwsnClassess) {
-		        return in_array($class->class_id, $cwsnClassess);
-		    })
-			->map(function ($class) {
-	        $originalClass = Sclass::where('id', $class->class_id)
-	            ->orderBy('orders')
-	            ->first();
-
-	        $class->name = !empty($class->nomenclature)
-	            ? $class->nomenclature
-	            : ($originalClass ? $originalClass->name : null);
-
-	        return $class;
-	    });
-
-		$classList->prepend((object)[
-	        'class_id' => '',
-	        'name' => 'All Class',
-	        'section' => ''
-	    ]);
-
-        if ($request->ajax()) {
-
-            $start = $request->input('start', 0);
-            $length = $request->input('length', 100);
-
-			$year = date('Y');
-			$month = date('m');
-			$academicYear = ($month >= 4)
-				? $year . '-' . ($year + 1)
-				: ($year - 1) . '-' . $year;
-
-			if ($request->input('term')) {
-		        $termDetails = $request->input('term');
-				list($academicYear, $selectedTerm) = explode('|', $termDetails);
-		        if (!empty($selectedTerm)) {
-					$TermMasterId = $selectedTerm;
-		        }
-		    }
-			
-		
-            $query = DB::table('students as s')
-				->leftJoin('student_rpwd_mapping', 'student_rpwd_mapping.student_id', '=', 's.id' )
-		        ->leftJoin('CwsnTestResultSummary as r', function($join) use ($TermMasterId) {
-					$join->on('s.id', '=', 'r.student_id')
-						->where('r.term_id', '=', $TermMasterId);
-				})
-				->leftJoin('TestResultAdditionalData','TestResultAdditionalData.StudentId' ,'=', 'r.student_id')
-		        ->leftJoin('class', 's.class_id', '=', 'class.id')
-				->leftJoin('custom_classes', 's.custom_class_id', '=', 'custom_classes.id')
-			        ->select( 
-					's.id',
-					's.student_name',					
-					's.class_id',
-					's.section_id',
-					's.rollno',
-					's.dob',
-					's.is_pwd',
-					'student_rpwd_mapping.pwd_type_id',
-					'r.20m_pacer as twenty_m_pacer',
-					'r.15m_pacer as fifteen_m_pacer',
-					'r.1mile_run_walk as oneMile_run_walk',
-					'r.shoulder_stretch', 
-					'r.sit_and_reach', 
-					'r.modified_apley_test', 
-					'r.curlup', 
-					'r.modified_curlup', 
-					'r.dumbbell_press', 
-					'r.pullup', 
-					'r.pushup', 
-					'r.seated_pushup', 
-					'r.trunk_lift', 
-					'r.Isometric_pushup', 
-					'r.reverse_curl', 
-					'r.modified_pullup', 
-					'r.40m_push_walk as push_walk',  
-					'r.cwsn_bmi',
-					'r.height',
-					'r.weight',
-			             DB::raw("CASE 
-							WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
-							THEN custom_classes.nomenclature 
-							ELSE class.name 
-						 END AS display_classname"),
-				    'TestResultAdditionalData.TimeTaken',
-					'custom_classes.section'
-	            )
-		        ->where('s.school_code', $school->school_code)
-				->where('s.academic_year', $academicYear)    
-				->where('s.status','!=', 'transfer')    
-				->where('s.is_pwd', '1')    
-			    ->whereIn('class.id', $cwsnClassess)							
-				->orderBy('class.id')
-				->orderBy('custom_classes.section')
-				->orderBy('s.rollno');	
-		      
-				// echo"<pre>";print_r($$query->get());exit();
-
-			if ($request->input('class')) {
-		        $classFilter = $request->input('class');
-
-		        list($class_id, $section_id) = explode('-', $classFilter, 2);
-		        if (!empty($class_id)) {
-		            $query->where('s.class_id', $class_id);
-		        }
-		        if (!empty($section_id)) {
-		            $query->where('s.section_id', $section_id);
-		        }
-		    }
-
-
-		    $status = $request->input('status');
-			$tests  = $request->input('test', []);
-
-			$testColumnMap = [
-				'twenty_m_pacer'      => '20m_pacer',
-				'fifteen_m_pacer'     => '15m_pacer',
-				'oneMile_run_walk'    => '1mile_run_walk',
-				'shoulder_stretch'    => 'shoulder_stretch',
-				'sit_and_reach'       => 'sit_and_reach',
-				'modified_apley_test' => 'modified_apley_test',
-				'curlup'              => 'curlup',
-				'modified_curlup'     => 'modified_curlup',
-				'dumbbell_press'      => 'dumbbell_press',
-				'pullup'              => 'pullup',
-				'pushup'              => 'pushup',
-				'seated_pushup'       => 'seated_pushup',
-				'trunk_lift'          => 'trunk_lift',
-				'Isometric_pushup'    => 'Isometric_pushup',
-				'reverse_curl'        => 'reverse_curl',
-				'modified_pullup'     => 'modified_pullup',
-				'push_walk'           => '40m_push_walk',
-				'cwsn_bmi'            => 'cwsn_bmi',
-				'height'              => 'height',
-				'weight'              => 'weight',
-			];
-
-			// if (in_array($status, ['complete', 'incomplete'])) {
-
-			// 	$dbTests = [];
-
-			// 	foreach ($tests as $test) {
-			// 		if (isset($testColumnMap[$test])) {
-			// 			$dbTests[] = $testColumnMap[$test];
-			// 		}
-			// 	}
-			// 	if (empty($dbTests)) {
-			// 		$dbTests = array_values($testColumnMap);
-			// 	}
-
-			// 	if ($status === 'complete') {
-			// 		$query->where(function ($q) use ($dbTests) {
-
-			// 			foreach ($dbTests as $column) {
-			// 				$q->whereNotNull("r.$column")
-			// 				->where("r.$column", '<>', '');
-			// 			}
-
-			// 		});
-
-			// 	} else {
-			// 		$query->where(function ($q) use ($dbTests) {
-			// 			foreach ($dbTests as $column) {
-			// 				$q->orWhereNull("r.$column")
-			// 				->orWhere("r.$column", '');
-			// 			}
-
-			// 		});
-			// 	}
-			// }
-
-			if (in_array($status, ['complete', 'incomplete'])) {
-				$dbTests = [];
-				foreach ($tests as $test) {
-					if (isset($testColumnMap[$test])) {
-						$dbTests[] = $testColumnMap[$test];
-					}
-				}
-				if (empty($dbTests)) {
-					$dbTests = array_values($testColumnMap);
-				}
-
-				$dbTests = array_unique($dbTests);
-				$requiredBmiTests = [
-					'cwsn_bmi',
-					'height',
-					'weight'
-				];
-
-				$additionalTests = array_values(
-					array_diff($dbTests, $requiredBmiTests)
-				);
-
-				if ($status === 'complete') {
-
-					$query->where(function ($q) use ($additionalTests) {
-						$q->whereNotNull('r.cwsn_bmi')
-						->where('r.cwsn_bmi', '<>', '');
-
-						$q->whereNotNull('r.height')
-						->where('r.height', '<>', '');
-
-						$q->whereNotNull('r.weight')
-						->where('r.weight', '<>', '');
-
-						if (count($additionalTests) >= 3) {
-							$q->where(function ($subQuery) use ($additionalTests) {
-								$validExpression = collect($additionalTests)
-									->map(function ($column) {
-										return "CASE
-													WHEN r.`$column` IS NOT NULL
-														AND r.`$column` <> ''
-													THEN 1
-													ELSE 0
-												END";
-									})
-									->implode(' + ');
-
-								$subQuery->whereRaw(
-									"($validExpression) >= 3"
-								);
-							});
-						} else {
-							$q->whereRaw('1 = 0');
-						}
-					});
-
-				} else {
-					$query->where(function ($q) use ($additionalTests) {
-
-						// BMI missing
-						$q->whereNull('r.cwsn_bmi')
-						->orWhere('r.cwsn_bmi', '');
-
-						// Height missing
-						$q->orWhereNull('r.height')
-						->orWhere('r.height', '');
-
-						// Weight missing
-						$q->orWhereNull('r.weight')
-						->orWhere('r.weight', '');
-
-						if (count($additionalTests) >= 3) {
-
-							$validExpression = collect($additionalTests)
-								->map(function ($column) {
-									return "CASE
-												WHEN r.`$column` IS NOT NULL
-													AND r.`$column` <> ''
-												THEN 1
-												ELSE 0
-											END";
-								})
-								->implode(' + ');
-
-							$q->orWhereRaw(
-								"($validExpression) < 3"
-							);
-
-						} else {
-							$q->orWhereRaw('1 = 1');
-						}
-					});
-				}
-			}
-
-	        $searchValue = $request->input('search.value');
-	        if (!empty($searchValue)) {
-			    $query->where(function ($q) use ($searchValue) {
-			        $q->orWhere('s.student_name', 'LIKE', "%{$searchValue}%")
-			          ->orWhere('s.rollno', 'LIKE', "%{$searchValue}%");
-			    });
-			}
-
-
-	        if ($request->has('order')) {
-	            $order = $request->order[0];
-	            $colIndex = $order['column'];
-	            $direction = $order['dir']; // asc | desc
-	            $colName = $request->columns[$colIndex]['data'];
-
-	            $sortableColumns = [
-	                'class_name'     => DB::raw("display_classname"),
-					'rollno'   		 => 's.rollno',
-	                'student_name'   => 's.student_name',
-					'age'   		 => 's.dob',
-	                '20m_pacer'          => 'r.20m_pacer',
-					'15m_pacer'          => 'r.15m_pacer',
-					'1mile_run_walk'     => 'r.1mile_run_walk',
-					'shoulder_stretch'   => 'r.shoulder_stretch',
-					'sit_and_reach'      => 'r.sit_and_reach',
-					'modified_apley_test'=> 'r.modified_apley_test',
-					'curlup'             => 'r.curlup',
-					'modified_curlup'    => 'r.modified_curlup',
-					'dumbbell_press'     => 'r.dumbbell_press',
-					'pullup'             => 'r.pullup',
-					'pushup'             => 'r.pushup',
-					'seated_pushup'      => 'r.seated_pushup',
-					'trunk_lift'         => 'r.trunk_lift',
-					'Isometric_pushup'   => 'r.Isometric_pushup',
-					'reverse_curl'       => 'r.reverse_curl',
-					'modified_pullup'    => 'r.modified_pullup',
-					'40m_push_walk'      => 'r.40m_push_walk',
-					'cwsn_bmi'           => 'r.cwsn_bmi',
-					'height'             => 'r.height',
-					'weight'             => 'r.weight',
-
-	            ];
-
-	            if (array_key_exists($colName, $sortableColumns)) {
-	                $query->orderBy($sortableColumns[$colName], $direction);
-	            }
-	        }
-
-            $recordsTotal = $query->count();
-        	$draw = intval($request->input('draw'));
-        	$studentlist = $query->skip($start)
-            ->take($length == -1 ? $recordsTotal : $length)->get();
-	
-	        $flattenedList = $studentlist->map(function ($item) use ($role_id, $TermMasterId) {
-				$id  = Crypt::encryptString($item->id);
-           		$view_link = route('cwsn.reports.view', ['id' => $id, 'term_id' => $TermMasterId]);
-
-	        	// $view_link = route('reports.view', ['id' => Crypt::encryptString($item->id)]);
-
-				$age = \Carbon\Carbon::parse($item->dob)->age;
-				$isValid = $this->isValidAge($item->class_id, $age);
-
-				$studentAge = $isValid ? $age : $age;
-
-				$oneMile_time_taken = is_numeric($item->TimeTaken) ? $item->TimeTaken	: '---';
-				$one_mile_score = is_numeric($item->oneMile_run_walk) ? $item->oneMile_run_walk	: '---';
-				if(in_array((int) $one_mile_score, [1000, 1001, 1002])){
-					$one_mile_score = 'Not Calculated';
-				}
-
-
-	            return [
-	                'id' => $item->id,
-	                'student_name' => $item->student_name,					
-					'age'			=> $studentAge,
-					'invalid_age' => $isValid ? 0 : 1, 
-					'pwd_type_id' => $item->pwd_type_id,
-	           		'class_name' => $item->display_classname.'-'. $item->section,
-	           		'rollno' => $item->rollno ?? 'N.A.',
-					'twenty_m_pacer' => isset($item->twenty_m_pacer) ? (int)$item->twenty_m_pacer : '---',
-					'fifteen_m_pacer' => isset($item->fifteen_m_pacer) ? (int)$item->fifteen_m_pacer : '---',
-
-
-					'oneMile_run_walk' => $one_mile_score,
-					'oneMile_time_taken' => $oneMile_time_taken,
-
-					'curlup' => isset($item->curlup) ? (int)$item->curlup : '---',
-	                'modified_curlup' => isset($item->modified_curlup) ? (int)$item->modified_curlup : '---',
-	                'pushup' => isset($item->pushup) ? (int)$item->pushup : '---',
-	                'modified_pullup' => isset($item->modified_pullup) ? (int)$item->modified_pullup : '---',
-	                'pullup' => isset($item->pullup) ? (int)$item->pullup : '---',
-	                'trunk_lift' => isset($item->trunk_lift) ? (int)$item->trunk_lift / 10 : '---',					
-	                'Isometric_pushup' => is_numeric($item->Isometric_pushup)
-											? sprintf(
-												'%02d:%02d.%02d',
-												floor((int)$item->Isometric_pushup / 60000),
-												floor(((int)$item->Isometric_pushup % 60000) / 1000),
-												floor(((int)$item->Isometric_pushup % 1000) / 10)
-											)
-											: '---',
-	                'seated_pushup' => is_numeric($item->seated_pushup)
-											? sprintf(
-												'%02d:%02d.%02d',
-												floor((int)$item->seated_pushup / 60000),
-												floor(((int)$item->seated_pushup % 60000) / 1000),
-												floor(((int)$item->seated_pushup % 1000) / 10)
-											)
-											: '---',
-	                'push_walk' => isset($item->push_walk) ? ((int)$item->push_walk === 1 ? 'Pass' : 'Fail') : '---',
-	                'reverse_curl' => isset($item->reverse_curl) ? ((int)$item->reverse_curl === 1 ? 'Pass' : 'Fail') : '---',
-	                'dumbbell_press' => isset($item->dumbbell_press) ? (int)$item->dumbbell_press : '---',
-	                'modified_apley_test' => isset($item->modified_apley_test) ? $item->modified_apley_test : '---',
-					'sit_and_reach' => isset($item->sit_and_reach) ? $item->sit_and_reach : '---',
-					'shoulder_stretch' => isset($item->shoulder_stretch) ? $item->shoulder_stretch : '---',
-	                'cwsn_bmi' => isset($item->cwsn_bmi) ? round((float)$item->cwsn_bmi, 2) : '---',
-	                'height' => $item->height ?? '---',
-	                'weight' => $item->weight ?? '---',	                
-	                'view_link' => $view_link,
-	            ];
-	        });
-
-            return response()->json([
-	            'draw' => intval($draw),
-	            'recordsTotal' => $recordsTotal,
-	            'recordsFiltered' => $recordsTotal,
-	            'data' => $flattenedList
-	        ]);
-        }
-
-
-       	$title = 'CWSN Test Status (Class 6 to 12)';
-        return view('reports.summary.cwsn-summary', compact('title','classList','ajaxUrl','terms','TermMasterId'));
-    }
-
 
 	public function ViewCWSNFitnessReport($id=null, $term_id=null)	 {
 		
@@ -3086,7 +2091,7 @@ class ReportController extends Controller {
 				$studentId = Auth::guard('sstudent')->user()->id;
 			}
 
-			$studentsData = $this->getCWSNStudentData($studentId);
+			$studentsData = $this->getStudentData($studentId);
 			$pwd_cat_id = $studentsData->pwd_cat_id;
 			
 			if (!empty($term_id)) {
@@ -3149,7 +2154,7 @@ class ReportController extends Controller {
 				$studentId = Auth::guard('sstudent')->user()->id;
 			}
 
-			$studentsData = $this->getCWSNStudentData($studentId);
+			$studentsData = $this->getStudentData($studentId);
 			$pwd_cat_id = $studentsData->pwd_cat_id;
 			
 			if (!empty($term_id)) {

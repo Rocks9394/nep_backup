@@ -340,7 +340,7 @@
                         <div class="col-12 col-md-6 col-lg-6 col-xl-4">
                             <div class="test-box">
                                 <div class="tests left-text">
-                                    <img src="{{ asset('uploads/icons/BatteryOfTests/' . $test->icons) }}" alt="logo" class="img-fluid img lazy-image" loading="lazy" />
+                                    <img src="{{ asset('uploads/BatteryOfTests/' . $test->icons) }}" alt="logo" class="img-fluid img lazy-image" loading="lazy" />
                                     <div class="left-text w-100">
                                         <h4>{{ $test->skill_name }}</h4>
                                         <div class="level-box">

@@ -27,7 +27,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/admin/dashboard';
+    //protected $redirectTo = '/admin/dashboard';
 
     /**
      * Create a new controller instance.
@@ -42,36 +42,31 @@ class LoginController extends Controller
 
 
     public function showLoginForm(){
+    
         return view('admin.login');
     }
 
-    public function logout(Request $request)
-    {
-		//die('----');
+    public function logout(Request $request) {
         $this->guard('admin')->logout();
-
         $request->session()->invalidate();
-
         return redirect()->route('admin.login');
     }
     
-    public function login(Request $request)
-    { 
+    public function login(Request $request) { 
+
         $this->validate($request, [
             'email'   => 'required|email',
             'password' => 'required|min:6'
         ]);
 
         if (Auth::guard('admin')->attempt(['email' => $request->email, 'password' => $request->password], $request->get('remember'))) {
-
-            return redirect()->intended('/admin/dashboard');
+            return redirect()->intended('admin');
         }
 
         return back()->with(['status' => 'success' , 'msg' => 'Invalid Credentials']);
     }
 	
-	 protected function guard()
-    {
+	protected function guard() {
         return Auth::guard('admin');
     }
 	

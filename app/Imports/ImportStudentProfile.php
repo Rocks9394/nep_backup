@@ -56,7 +56,7 @@ class ImportStudentProfile implements ToCollection, WithHeadingRow , WithChunkRe
     public function getSkippedCount() { return $this->skippedCount;}
 
 
-    public function collection(Collection $rows)  {
+    public function collection(Collection $rows) : void {
 
         try{
 

@@ -53,12 +53,12 @@ h5.card-title {
    <div class="row senior_card mt-4 mb-5">
 
       <div class="col-6 col-md-6 col-lg-4 mb-3" class="getactive"> 
-            <div class="card">
+            <div class="card" style="aspect-ratio:0">
               <div class="card-body p-0">
                 <h5 class="card-title mt-3">Total Students</h5>
                 <p class="card-text mt-2" style="font-weight:600;">
 				
-				<!--{{ route('schoolDashboardGraph') }}-->
+
 				<a href="javascript:void(0)">{{ $SchoolData['students']->count() }}</a></p>
 
                  <div class="students_count">
@@ -72,7 +72,7 @@ h5.card-title {
         </div>
 
         <div class="col-6 col-md-6 col-lg-4 mb-3" class="getactive"> 
-            <div class="card">
+            <div class="card" style="aspect-ratio:0">
               <div class="card-body p-0">
                 <h5 class="card-title mt-3">Active Sessions</h5>
                 <p class="card-text mt-2" style="font-weight:600;">{{ $SchoolData['activeSession']->count() }}</p>
@@ -84,7 +84,7 @@ h5.card-title {
         </div>
       
       <div class="col-12 col-md-12 col-lg-4 mb-3" class="getactive"> 
-            <div class="card">
+           <div class="card" style="aspect-ratio:0">
               <div class="card-body p-0"> 
                 <h5 class="card-title mt-3">P.E. And Activities</h5>
                 <p class="card-text mt-2" style="font-weight:600;">{{ $PEActivityCount->count() }}</p> 

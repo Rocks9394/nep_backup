@@ -111,7 +111,7 @@
         <div class="container d-flex justify-content-between w-100">
             <div class="ml-0 ml-sm-0">
             <!-- Left Logo -->
-            @php  $SchoolDetails = Helper::GetSchoolDetails();  @endphp
+            @php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  @endphp
 
             @if(!empty($SchoolDetails))
                 @if($SchoolDetails->logo)

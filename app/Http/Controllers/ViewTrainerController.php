@@ -41,20 +41,17 @@ class ViewTrainerController extends Controller
      * Show activities records of all the trainer in Veiw-Dart Module.
      * */
 	 
-	public function index(Request $request)	
-	{
-		
-		$title   	= 'View Dart';
+	public function index(Request $request)	{
+			
+
+ 		$title   	= 'View Dart';
 		$trainer_id = Auth::user()->id;
 		
-		if(!empty(Session::get('SelectSchoolId')))
-		{	
+		if(!empty(Session::get('SelectSchoolId'))) {	
 			$school_id = SchoolTrainer::where('trainer_id',$trainer_id)->where('school_id',Session::get('SelectSchoolId'))->value('school_id');
 		}else{
-			
 			$school_id = SchoolTrainer::where('trainer_id',$trainer_id)->value('school_id');	
 		}
-		
 		
 	
 		if(empty($school_id) || $school_id == '')

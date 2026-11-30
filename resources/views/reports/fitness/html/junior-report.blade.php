@@ -643,7 +643,7 @@
                                 <tr>
                                     <td style="border-bottom: 3px solid #E60A00;">
                                         <div style="background:#E60A00; float:left; display: inline-flex; align-items: center; color: #fff; font-size: 18px; font-weight: 600; height: 32px;">
-                                            <div style="float: left; padding: 1px 0px 0px 10px; margin-bottom: -3px;">Developmental Skills for {{ $studentsData->class }}-{{ $studentsData->section }}</div>
+                                            <div style="float: left; padding: 1px 0px 0px 10px; margin-bottom: -3px;">Developmental Skills for {{ $studentsData->display_classname }}-{{ $studentsData->section }}</div>
                                             <div style="float:left; transform: skew(26deg,0deg); display:inline-block; width: 20px; height: 32px; background: #E60A00; position: relative; right: -10px;"></div>
                                         </div>
                                     </td>

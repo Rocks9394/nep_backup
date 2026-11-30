@@ -1,0 +1,154 @@
+<?php $__env->startSection('title', 'Goforfit - Classes list'); ?>
+<?php $__env->startSection('content'); ?>
+<div class="content-wrapper" id="class-main">
+
+	<section class="content-header">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-12">
+					<h1 class="act-header">Classes</h1>					
+					 <a href="<?php echo e(route('admin.classes.create')); ?>" class="create-btn"> <input type="submit" value="Add" class="btn btn-sm btn-success "></a>
+				</div>
+			</div>
+		</div>
+    </section>
+	
+    <?php if($message = Session::get('success')): ?>
+        <div class="alert alert-success">
+            <p><?php echo e($message); ?></p>
+        </div>
+    <?php endif; ?>
+	
+	
+	<section class="content">
+		<div class="container-fluid">
+			<div class="row">
+			<div class="col-md-12">
+			<div class="card">
+			
+				<div class="card-header filter-head">  
+					<div class="row"> 
+						<div class="col-md-12">
+							<?php if($errors->any()): ?>
+								<div class="alert alert-danger alert-dismissible">
+									<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+										<?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+											<div><?php echo e($error); ?></div>
+										<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+									
+								</div>
+							<?php endif; ?>
+
+							<form class="form-inline fltr-row " type="get" action="<?php echo e(route('admin.classes.index')); ?>">				
+								
+								
+
+							   <?php if(!empty($_GET['name'])){ $name = $_GET['name'];}else{ $name='';  } ?> 
+								
+								<div class="fltr-srch form-group">                	 
+										<input type="search" name="name" value="<?=$name?>" id="name" class="form-control  fltr-txt-bx <?php $__errorArgs = ['name'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"  placeholder="Search Class" width="180px">
+										
+										<button type="submit" class="btn btn-primary btn-sm" name="search" value="Search"><i class="fa fa-search" aria-hidden="true"></i></button>
+								</div>
+									
+							</form>
+
+						
+							<div class="fltr-keys">
+							<?php 
+									if(!empty($_GET['name']) && $_GET['search']=='Search'){
+										echo 'Search by: '.' <span class="search-txt">'.$_GET['name'].'</span>';
+									}else if(!empty($_GET['search']) && $_GET['search']=='searchdata'){
+										$filtervar = 'Filter by:';
+										$filtervar .= '<ul>';
+											if(!empty($aclsname)){
+												$filtervar .= '<li class="act-cls"><span>'.$aclsname.'</span> </li>'; 
+											}
+										$filtervar .= '</ul>';
+										
+										echo $filtervar;
+										
+									}else{ } ?>
+							</div>
+						</div>
+					</div>				
+				</div>
+			
+			
+			
+			
+				<div class="row"> 
+					<div class="col-12 div-count">
+						<div class="fltr-count">Classes Found: <span class="no-counts"><?php echo e($count); ?><span></div>
+					</div>
+				</div>
+			
+				<div class="card-body table-responsive p-0">
+					<table class="table table-striped projects table-grid grid-4">
+						<thead>
+							<tr class="thead-dark">
+								<th scope="col">#</th>
+								<th scope="col">Class</th>
+								<th scope="col">Status</th>
+								<th scope="col">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php $i=0; ?>
+							<?php $__currentLoopData = $results; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $cls): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<tr>
+								<td><?php echo e(++$i); ?></td>                    
+								<td><?php echo e($cls->name); ?></td>                   
+								
+								 
+								<td> <?=(!empty($cls->status)&& $cls->status== 1 ? 'Active' : 'In Active');?> </td>
+								
+								<?php if(Auth::user()->role_id == '1' ): ?>					
+								<td>
+								 
+								  <a class="btn btn-info btn-xs edit-btn" title="Update" href="<?php echo e(route('admin.classes.edit', $cls->id)); ?>"> <i class="fas fa-pencil-alt"></i></a>
+								
+								<?php /*
+								<form action="{{ route('admin.classes.destroy', $cls->id) }}" method="POST">
+										  @csrf
+										  @method('DELETE')
+									   <button  class="btn btn-danger btn-xs delete-btn" type="submit" title="Delete" onclick="return confirm('Do you want to delete ?')" ><i class="fa fa-trash" aria-hidden="true" ></i></button>
+								</form> */ ?>
+									 
+								</td> 
+								<?php endif; ?>
+								
+								  
+							</tr>
+							<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+						</tbody>
+					</table>
+					
+					
+					<?php if(empty($count)): ?>
+							<div class="d-flex justify-content-center no-record"> No record found </div>
+					<?php endif; ?>
+					
+					<div class="d-flex justify-content-center">
+					   <?php echo e($results->appends(request()->query())->links()); ?>
+
+					</div>
+				</div>
+			</div>
+			</div>
+			</div>
+		</div>
+    </section>
+  
+    
+    
+  </div>
+<?php $__env->stopSection(); ?>
+<?php echo $__env->make('admin.layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /var/www/staging-nep/resources/views/admin/classes/index.blade.php ENDPATH**/ ?>

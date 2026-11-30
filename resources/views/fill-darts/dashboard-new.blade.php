@@ -23,6 +23,12 @@
     .stat-card.yellow { background: #ffcb08; }
     .stat-card.blue { background: #007ec6; }
     .stat-card.red { background: #ec0000; }
+    .student-breakdown {
+        display: block;
+        color: #fff;
+        font-size: 14px;
+        line-height: 1.1;
+    }
 
     .stat-content h3 {
         font-size: 32px;
@@ -705,7 +711,7 @@
             <div class="mobile-menu-content">
                 <div class="d-flex flex-column justify-content-md-center text-center">
             
-                @php  $getActiveTerm = Helper::getActiveTerm();  @endphp
+                @php  $getActiveTerm = \App\Helpers\Helper::getActiveTerm();  @endphp
 
                     
 	                    
@@ -967,11 +973,12 @@
             </div>
             <!-- CHARTS -->
 			<div class="row g-3 mb-4">
-				<div class="col-lg-3 col-6 mb-2">
+				<div class="col-lg-3 col-6">
 					<div class="stat-card blue">
                         <div class="stat-content">
                             <p>Registered Students</p>
                             <h3 class="counter" data-target="{{ $totalStudents }}">0</h3>
+                            <small class="student-breakdown">Normal: {{ $normalStudents }} | CWSN: {{ $cwsnStudents }}</small>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-users"></i>
@@ -1040,10 +1047,31 @@
                   </div>
                 </div>
             </div>
+            @if (count($categories) > 0)
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div id="skillChart" style="height: 500px;"></div>
+                        </div>
+                    </div>
+                </div>
+            @endif
             <div class="row g-3 mb-4">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div id="skillChart" style="height: 500px;"></div>
+                <div class="col-12">
+                    <div class="card shadow p-2">
+                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="ttl">CWSN Fitness Indicator</span>
+                            <select id="cwsnTestFilter" class="form-select form-select-sm" style="width: 240px;" aria-label="Select CWSN fitness test or all tests">
+                                <option value="all" selected>All Tests (Combined)</option>
+                                @foreach ($cwsnFitnessTests as $test)
+                                    <option value="{{ $test->id }}">{{ $test->skill_name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div id="cwsnFitnessStatus" class="small text-muted px-2 pt-2" role="status"></div>
+                        <div class="card-body p-2" style="height: 360px;">
+                            <canvas id="cwsnFitnessChart"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1264,10 +1292,16 @@
         const skillSeries     = @json($chartSeries);
         const levelNames = @json($levelNames);
         const matrix = @json($matrix); 
+        const nationalFitnessApiUrl = @json(route('api.national-fitness-data'));
+        const cwsnFitnessApiUrl = @json(route('api.cwsn-fitness-analytics'));
+        const academicYear = @json($academicYear);
+        const selectedTermId = @json($selectedTerm);
         const categories = @json($categories);
         const levelColors = @json($levelColors);
 
         let chart;
+        let nationalFitnessResponse = null;
+        let nationalFitnessRequestId = 0;
 
         function getData(selectedSkill = '') {
             const result = {};
@@ -1311,6 +1345,19 @@
             return result;
         }
 
+        function getNationalFitnessData(selectedSkill = '') {
+            if (
+                !nationalFitnessResponse ||
+                nationalFitnessResponse.academic_year !== academicYear ||
+                (nationalFitnessResponse.skill || '') !== selectedSkill ||
+                !nationalFitnessResponse.total_results
+            ) return null;
+
+            return levelNames.map(level =>
+                Number(nationalFitnessResponse.levels[level]?.percentage || 0)
+            );
+        }
+
         function renderChart(selectedSkill = '') {
             const dataByTerm = getData(selectedSkill);
             const ctx = document.getElementById('skillLevelChart');
@@ -1333,6 +1380,23 @@
                     })
                 };
             });
+            const nationalPercentages = getNationalFitnessData(selectedSkill);
+            if (nationalPercentages) {
+                datasets.push({
+                    label: 'National',
+                    type: 'line',
+                    data: nationalPercentages,
+                    borderColor: '#141352',
+                    backgroundColor: '#141352',
+                    borderWidth: 3,
+                    fill: false,
+                    tension: 0.4,
+                    pointStyle: 'circle',
+                    pointBorderColor: '#ffc300',
+                    pointRadius: 5,
+                    order: -1
+                });
+            }
 
             if (chart) {
                 chart.data.labels = levelNames;
@@ -1375,8 +1439,11 @@
 
                                 label: function(context) {
                                     const label = context.label;
-                                    const count = context.dataset.counts?.[context.dataIndex];
                                     const percent = context.parsed.y;
+                                    if (context.dataset.type === 'line') {
+                                        return `${label}: ${percent}%`;
+                                    }
+                                    const count = context.dataset.counts?.[context.dataIndex];
 
                                     return `${label}: ${count} Students (${percent}%)`;
                                 }
@@ -1387,18 +1454,190 @@
             });
         }
 
-        // Initial render
-        renderChart();
+        async function loadNationalFitnessData(selectedSkill = '') {
+            const requestId = ++nationalFitnessRequestId;
+            const params = new URLSearchParams({ academic_year: academicYear });
+            nationalFitnessResponse = null;
+            renderChart(selectedSkill);
 
-        // Filter change
-        document.getElementById('skillFilter').addEventListener('change', function () {
-            renderChart(this.value);
-        });
+            if (selectedSkill) {
+                params.set('skill', selectedSkill);
+            }
 
-        renderChart();
+            try {
+                const response = await fetch(`${nationalFitnessApiUrl}?${params.toString()}`, {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin'
+                });
+                if (!response.ok) {
+                    throw new Error(`National fitness API returned HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (requestId !== nationalFitnessRequestId) {
+                    return;
+                }
+                if (
+                    result.academic_year !== academicYear ||
+                    (result.skill || '') !== selectedSkill ||
+                    !result.levels
+                ) {
+                    throw new Error('National fitness API returned an invalid response');
+                }
+
+                if (!result.total_results) {
+                    console.warn('No national fitness results found for this selection.', {
+                        academicYear,
+                        selectedSkill
+                    });
+                    return;
+                }
+
+                nationalFitnessResponse = result;
+                renderChart(selectedSkill);
+            } catch (error) {
+                if (requestId !== nationalFitnessRequestId) {
+                    return;
+                }
+
+                console.error('Failed to load national fitness data:', error);
+            }
+        }
+
         document.getElementById('skillFilter').addEventListener('change', function () {
-            renderChart(this.value);
+            loadNationalFitnessData(this.value);
         });
+        loadNationalFitnessData();
+
+        const cwsnTestFilter = document.getElementById('cwsnTestFilter');
+        const cwsnFitnessStatus = document.getElementById('cwsnFitnessStatus');
+        const cwsnFitnessCanvas = document.getElementById('cwsnFitnessChart');
+        let cwsnFitnessChart;
+        let cwsnFitnessRequestId = 0;
+
+        function renderCwsnFitnessChart(result) {
+            const labels = result.categories;
+            const termSummaries = [
+                { label: 'Previous Term', summary: result.previous, shade: 'light' },
+                { label: 'Current Term', summary: result.current, shade: 'dark' },
+                { label: 'National', summary: result.national, line: true }
+            ];
+            const colors = {
+                NI: { light: '#f4c7ca', dark: '#e86d75' },
+                AFZ: { light: '#ffe6ad', dark: '#f4bd49' },
+                HFZ: { light: '#b8e3c5', dark: '#55ae73' }
+            };
+            const datasets = termSummaries.map(({ label, summary, shade, line }) => ({
+                label,
+                type: line ? 'line' : 'bar',
+                data: labels.map(category => Number(summary.categories[category]?.percentage || 0)),
+                counts: labels.map(category => Number(summary.categories[category]?.count || 0)),
+                backgroundColor: line
+                    ? '#141352'
+                    : labels.map(category => colors[category][shade]),
+                borderColor: line ? '#141352' : undefined,
+                borderWidth: line ? 3 : undefined,
+                pointStyle: line ? 'circle' : undefined,
+                pointBorderColor: line ? '#ffc300' : undefined,
+                pointRadius: line ? 5 : undefined,
+                fill: false,
+                tension: line ? 0.4 : undefined,
+                order: line ? -1 : 1
+            }));
+
+            if (cwsnFitnessChart) {
+                cwsnFitnessChart.data.labels = labels;
+                cwsnFitnessChart.data.datasets = datasets;
+                cwsnFitnessChart.update();
+                return;
+            }
+
+            cwsnFitnessChart = new Chart(cwsnFitnessCanvas, {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'CWSN fitness outcome' },
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Students (%)' },
+                            ticks: { callback: value => `${value}%` },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                label(context) {
+                                    const count = context.dataset.counts[context.dataIndex];
+                                    return `${context.label}: ${count} Students (${context.parsed.y}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadCwsnFitnessAnalytics() {
+            const testId = cwsnTestFilter.value;
+            if (!testId) {
+                cwsnFitnessStatus.textContent = 'No benchmark-supported CWSN fitness tests are configured.';
+                return;
+            }
+
+            const requestId = ++cwsnFitnessRequestId;
+            cwsnFitnessStatus.textContent = 'Loading CWSN fitness results...';
+
+            try {
+                const params = new URLSearchParams({
+                    term_id: String(selectedTermId),
+                    test_id: testId
+                });
+                const response = await fetch(`${cwsnFitnessApiUrl}?${params.toString()}`, {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin'
+                });
+                if (!response.ok) {
+                    throw new Error(`CWSN fitness API returned HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (requestId !== cwsnFitnessRequestId) {
+                    return;
+                }
+                if (
+                    String(result.test_id) !== String(testId) ||
+                    !Array.isArray(result.categories) ||
+                    !result.current?.categories ||
+                    !result.previous?.categories ||
+                    !result.national?.categories
+                ) {
+                    throw new Error('CWSN fitness API returned an invalid response');
+                }
+
+                renderCwsnFitnessChart(result);
+                cwsnFitnessStatus.textContent = result.current.total_results
+                    ? ''
+                    : 'No valid CWSN results are available for this selection in the selected term.';
+            } catch (error) {
+                if (requestId !== cwsnFitnessRequestId) {
+                    return;
+                }
+
+                console.error('Failed to load CWSN fitness analytics:', error);
+                cwsnFitnessStatus.textContent = 'Unable to load CWSN fitness analytics.';
+            }
+        }
+
+        cwsnTestFilter.addEventListener('change', loadCwsnFitnessAnalytics);
+        loadCwsnFitnessAnalytics();
 
 		// api data in high chart 
         const stateCodeMap = {
@@ -1445,7 +1684,7 @@
         const tooltip = document.getElementById("mapTooltip");
 		if (!tooltip) return;
        
-        const FitnessMapUrl = "https://nep.localhost/api/states-fitness-data";
+        const FitnessMapUrl = "https://nep.goforfit.in/api/states-fitness-data";
         const localStorageKey = "FitnessMapData";
 
         // Try to get data from localStorage first
@@ -2180,6 +2419,7 @@
         // School Health bar chart with bell curve 
 
         const healthData      = @json($healthData);  
+        const healthBreakdown = @json($healthBreakdown);
         const nationalPercent = getNationalPercentage(FitnessMap); 
         function getNationalPercentage(FitnessMap) {
             const overallHealthData = { UW: 0, N: 0, OW: 0, OB: 0 };
@@ -2204,7 +2444,9 @@
         const termPercent = {};
         termKeys.forEach(termKey => {
             const total = healthData[termKey].reduce((a,b) => a + b, 0);
-            termPercent[termKey] = healthData[termKey].map(val => (val / total * 100).toFixed(1));
+            termPercent[termKey] = healthData[termKey].map(val =>
+                total ? (val / total * 100).toFixed(1) : 0
+            );
         });
 
         const colorsLight = ['#b1dea1', '#82fcb9', '#ffe380', '#ff8080'];
@@ -2216,6 +2458,7 @@
                 data: termPercent[termKeys[1]],
                 backgroundColor: colorsLight,
                 rawCounts: healthData[termKeys[1]],
+                rawBreakdown: healthBreakdown[termKeys[1]],
                 order: 1
             },
             {
@@ -2223,6 +2466,7 @@
                 data: termPercent[termKeys[0]],
                 backgroundColor: colorsDark,
                 rawCounts: healthData[termKeys[0]],
+                rawBreakdown: healthBreakdown[termKeys[0]],
                 order: 5
             }
         ];
@@ -2281,8 +2525,16 @@
                                     return `${label}: ${percent}%`;
                                 }
                                 const count = context.dataset.rawCounts?.[context.dataIndex];
+                                const breakdown = context.dataset.rawBreakdown?.[label] || {};
+                                const tooltipLines = [
+                                    `${label}: ${count} Students (${percent}%)`,
+                                    `Normal: ${breakdown.normal || 0}, CWSN: ${breakdown.cwsn || 0}`
+                                ];
+                                if (breakdown.other) {
+                                    tooltipLines.push(`Unclassified: ${breakdown.other}`);
+                                }
 
-                                return `${label}: ${count} Students (${percent}%)`;
+                                return tooltipLines;
                             }
                         }
                     }

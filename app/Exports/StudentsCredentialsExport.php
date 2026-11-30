@@ -13,6 +13,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use \Illuminate\Support\Enumerable;
 use DB;
 
 class StudentsCredentialsExport extends DefaultValueBinder implements WithCustomValueBinder, FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnFormatting, WithColumnWidths
@@ -28,7 +29,7 @@ class StudentsCredentialsExport extends DefaultValueBinder implements WithCustom
         $this->sectionName = $sectionName;
     }
 
-    public function collection()
+    public function collection() : Enumerable
     {
         $query = DB::table('students')
             ->leftJoin('class', 'students.class_id', '=', 'class.id')
@@ -95,7 +96,7 @@ class StudentsCredentialsExport extends DefaultValueBinder implements WithCustom
             $plainPassword
         ];
     }
-    public function bindValue(\PhpOffice\PhpSpreadsheet\Cell\Cell $cell, $value)
+    public function bindValue(\PhpOffice\PhpSpreadsheet\Cell\Cell $cell, $value) : bool
     {
         if ($cell->getColumn() === 'E') {
             $cell->setValueExplicit($value, DataType::TYPE_STRING);
@@ -123,7 +124,7 @@ class StudentsCredentialsExport extends DefaultValueBinder implements WithCustom
         ];
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): ?array
     {
         return [
             1 => [

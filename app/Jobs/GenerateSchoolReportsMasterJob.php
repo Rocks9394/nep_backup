@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Bus\Batch;
+use App\Models\ReportBatch;
 use App\Jobs\GenerateClassSectionReportJob;
 use App\Jobs\MergeClassSectionPdfJob;
 
@@ -20,19 +21,19 @@ class GenerateSchoolReportsMasterJob implements ShouldQueue
 
     public int $schoolId;
     public array $studentIds;
-    public int $report_batch;
-    public int $termIds;
-    public $reportType;
+    public int $termId;
+    public ?int $report_batch = null;
+    public ?string $action = null;
 
     public $timeout = 3600;
     public $tries = 3;
 
-    public function __construct(int $schoolId, array $studentIds = [], $report_batch, int $termIds, $reportType) {
+    public function __construct(int $schoolId, array $studentIds = [], $termId, ?int $report_batch = null, ?string $action = null) {
         $this->schoolId = $schoolId;
         $this->studentIds = $studentIds;
+        $this->termId = $termId;
         $this->report_batch = $report_batch;
-        $this->termIds = $termIds;
-        $this->reportType = $reportType;
+        $this->action = $action;
     }
 
 
@@ -56,6 +57,15 @@ class GenerateSchoolReportsMasterJob implements ShouldQueue
             $classSections[$s->class_id][$s->section_id][] = $s->id;
         }
 
+        $totalStudents = $students->count();
+
+        ReportBatch::where('id', $this->report_batch)
+        ->update([
+            'total_students' => $totalStudents,
+            'completed_students' => 0,
+            'status' => 'in_progress',
+        ]);
+
 
         foreach ($classSections as $classId => $sections) {
             foreach ($sections as $sectionId => $studentIds) {
@@ -65,17 +75,11 @@ class GenerateSchoolReportsMasterJob implements ShouldQueue
                     $sectionId,
                     $studentIds,
                     $this->report_batch,
-                    $this->termIds,
-                    $this->reportType
+                    $this->termId,
+                    $this->action
                 )->onQueue('report_generation');
             }
         }
-
-        \App\Models\ReportBatch::where('id', $this->report_batch)
-        ->update([
-            'total_students' => count($students),
-            'status' => 'in_progress',
-        ]);
 
     }
 

@@ -9,7 +9,7 @@ use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
-
+use \Illuminate\Support\Enumerable;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -68,8 +68,8 @@ class TestScoreTemplete implements
         }
     }
 
-    public function collection()
-    {
+    public function collection() : Enumerable {
+        
         $query = DB::table('students')
             ->leftJoin('class', 'students.class_id', '=', 'class.id')
             ->leftJoin('custom_classes', 'students.custom_class_id', '=', 'custom_classes.id')

@@ -145,12 +145,4 @@ class PEActivityController extends Controller
     }
 
 
-
-
-
-    public function getactiveTest($value='') {
-		$title = 'Get Active';
-		return view('fill-darts.sports.getactive', compact('title'));
-	}
-
 }

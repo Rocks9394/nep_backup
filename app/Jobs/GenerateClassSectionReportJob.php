@@ -27,22 +27,22 @@ class GenerateClassSectionReportJob implements ShouldQueue
     public int $classId;
     public string $section;
     public array $studentIds;
-    public int $report_batch;
-    public int $termIds;
-    public string $reportType;
+    public ?int $report_batch;
+    public int $termId;
+    public ?string $action;
     public $timeout = 1800;
     public $tries = 3;
 
     
-    public function __construct(int $schoolId, int $classId, string $section, array $studentIds, int $report_batch, int $termIds, string $reportType) {
+    public function __construct(int $schoolId, int $classId, string $section, array $studentIds, ?int $report_batch = null, int $termId, ?string $action = null) {
 
         $this->schoolId = $schoolId;
         $this->classId = $classId;
         $this->section = $section;
         $this->studentIds = $studentIds;
         $this->report_batch = $report_batch;
-        $this->termIds = $termIds;
-        $this->reportType = $reportType;
+        $this->termId = $termId;
+        $this->action = $action;
     }
 
     public function handle() {
@@ -56,9 +56,9 @@ class GenerateClassSectionReportJob implements ShouldQueue
                     $this->classId,
                     $this->section,
                     (int) $studentId,
+                    $this->termId,
                     $this->report_batch,
-                    $this->termIds,
-                    $this->reportType
+                    $this->action
                 );
             }
         }

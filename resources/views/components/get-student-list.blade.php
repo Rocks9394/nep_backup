@@ -268,6 +268,14 @@ function openFastAPIScreen() {
 	if(exerciseTitle === "Alternative Hand Wall Toss Test")
 		exerciseTitle = "wall_toss";
 	
+	// CWSN: the website's "Pull-up" is the app's full-hang Pull-Up
+	// (full_pull_up); its "Modified Pull-Up" is the app's pull_up.
+	if(exerciseTitle === "Pull-up")
+		exerciseTitle = "full_pull_up";
+	
+	if(exerciseTitle === "Modified Pull-Up")
+		exerciseTitle = "pull_up";
+	
 	if(exerciseTitle === "Modified Push Ups")
 	{	
 			exerciseTitle = "Modified Push Ups";
@@ -318,6 +326,7 @@ function openFastAPIScreen() {
 
     let skillReportId = $("input[name='skillReportId']").val();
     if(skillReportId != 33){
+         console.log('skillReportId' + skillReportId)
         $('.anthropometric_id').css('display','none')
     }
 
@@ -486,7 +495,6 @@ function openFastAPIScreen() {
             let skillReportId = $("input[name='skillReportId']").val();
             let testType = $('#student_id').data('test-type');
             const testStatus = localStorage.getItem("testStatus");
-            const selected_camp = localStorage.getItem("selected_camp");
             let cwsn_type = $('#cwsn_type').val();
 
             $('#student_name').text('Student Name');
@@ -508,7 +516,7 @@ function openFastAPIScreen() {
             studentDropdown.innerHTML = '<option value="">Loading...</option>';
 
             if (classCustom) {
-                fetch(`{{ route('studentRollNo.autocomplete') }}?class_id=${classCustom}&test_status=${testStatus}&skillReportId=${skillReportId}&testType=${testType}&cwsn_type=${cwsn_type}&selected_camp=${selected_camp}&query=`)
+                fetch(`{{ route('studentRollNo.autocomplete') }}?class_id=${classCustom}&test_status=${testStatus}&skillReportId=${skillReportId}&testType=${testType}&cwsn_type=${cwsn_type}&query=`)
                     .then(response => response.json())
                     .then(data => {
                         studentDropdown.innerHTML = '';

@@ -104,7 +104,7 @@ class ActivityController extends Controller
 		
 	}
 	public function index(Request $request){
-		//die('------');
+
 		$classes  = Sclass::orderBy('orders', 'ASC')->get();
 		$teaching  = Teachingthrough::all();
 		$subjects  = DB::table('subject')->orderBy('name', 'ASC')->get();

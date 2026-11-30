@@ -22,50 +22,45 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller{
-	public function __construct()
-    {
-       // $this->middleware('auth');
+
+	public function __construct() {   	
+
+       $this->middleware('auth');
     }
 	
-    public function index(Request $request)
-	{
-		if(!empty(Auth::User()->role_id))
-				{
-					$data = Auth::User();
-					if($data->role_id == 3 || $data->role_id == 4)
-					return redirect()->route('filldart.dashboard');
+    public function index(Request $request) {
 
-				}elseif(!empty(Auth::guard('sstudent')->user()))
-				{    
-					return redirect()->route('student.dashboard');
-				}else
-				{
-					#return redirect()->route('login');
-				}
-		
-		
-				
-		
+    
+		if(!empty(Auth::User()->role_id)){
+
+			$data = Auth::User();
+			if($data->role_id == 3 || $data->role_id == 4)
+			return redirect()->route('filldart.dashboard');
+
+		} else if(!empty(Auth::guard('sstudent')->user())) {
+
+			return redirect()->route('student.dashboard');
+		} else 	{
+			#return redirect()->route('login');
+		}
+
+		if(!empty($request->cookie('user_type')) && $request->cookie('user_type')!='') {
+			 $user_type = $request->cookie('user_type');
+			 if($user_type == "Parent")
+			 {
+				return redirect()->route('student.dashboard');  
+			 }
+			 if($user_type == "Trainer")
+			 {
+				return redirect()->route('filldart.dashboard');
+			 }
+			 if($user_type == "School")
+			 {
+				return redirect()->route('schoolDashboard');
+			 }
+
+		}
 			
-		
-			if(!empty($request->cookie('user_type')) && $request->cookie('user_type')!='')
-			{
-				 $user_type = $request->cookie('user_type');
-				 if($user_type == "Parent")
-				 {
-					return redirect()->route('student.dashboard');  
-				 }
-				 if($user_type == "Trainer")
-				 {
-					return redirect()->route('filldart.dashboard');
-				 }
-				 if($user_type == "School")
-				 {
-					return redirect()->route('schoolDashboard');
-				 }
-
-			}
-		
         $title='All Activities';		
 		$classes  = Sclass::orderBY('orders','ASC')->get();			
 		$skillareas = Skill::orderBY('name','ASC')->get();
@@ -119,7 +114,9 @@ class HomeController extends Controller{
 		
 		return view('sport',compact('title','posts','count','classes','skillareas','sportskills','techniques'));
 		
-	}		
+	}	
+
+
 	
     public function academic(Request $request){	
 	    //dd($request);die;	 

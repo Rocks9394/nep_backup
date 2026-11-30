@@ -17,6 +17,14 @@ body {
   justify-content: center;
   align-items: top;
 }
+
+main.__main {
+    display: flex;
+    justify-content: center; /* Centers horizontally */
+    align-items: center;     /* Centers vertically */
+    height: 85vh;
+}
+
 .__main {
   width: 100%;
   max-width: 400px;

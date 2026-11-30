@@ -126,7 +126,12 @@
                         <li class="nav-item dropdown avtar">
                             <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ route('filldart.dashboard') }}" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                <img src="{{ asset('resources/images/avtar.png') }}" class="d-inline-block align-top" height="32" alt="avtar">
+                                 @if(auth()->guard('web')->check() && Auth::user()->profile_picture)
+                                    <img src="{{ asset('assets/uploads/profilePictures/users/' .Auth::user()->profile_picture) }}" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
+                                @else
+                                <img src="{{ asset('assets/imgs/icard/boy.png') }}" class="d-inline-block align-top" height="32" alt="avtar">
+                                
+                                @endif
                                 @if(auth()->guard('web')->check())
                                     <span class="d-md-block d-none">
                                 {{ Auth::user()->name }}
@@ -140,7 +145,7 @@
                             </a>
                             <div class="dropdown-menu user-menu" aria-labelledby="navbarDropdown">
                                 @if(auth()->guard('web')->check())
-                                    <a class="dropdown-item" href="{{ url('editprofile/' . Auth::user()->id) }}">
+                                    <a class="dropdown-item" href="{{ url('editprofile') }}">
                                         {{ __('Edit Profile') }}
                                     </a>
                                 @elseif(auth()->guard('sstudent')->check())

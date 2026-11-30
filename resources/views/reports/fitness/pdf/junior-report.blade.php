@@ -652,7 +652,7 @@
                                                             <span style="font-weight:bold;">Note :</span>
                                                             No Fitness Benchmarks available for a
                                                             {{ $age }}-year-old {{ $gender }} in
-                                                            {{ $studentsData->class }}
+                                                            {{ $studentsData->display_classname }}
                                                         </p>
                                                     </td>
                                                 </tr>
@@ -811,7 +811,7 @@
                         <td style="border-bottom: 3px solid #E60A00;">
                             <div style="align-items: center; color: #fff; font-size: 18px; font-weight: 600; overflow:hidden; height: 32px;">
                                 <div style="float:left; padding: 1px 0px 3px 10px; background: #E60A00; margin-bottom: 0px;">
-                                    Developmental Skills for {{ $studentsData->class }}-{{ $studentsData->section }}</div>
+                                    Developmental Skills for {{ $studentsData->display_classname }}-{{ $studentsData->section }}</div>
                                 <div style="text-align:right; float:left;"><img src="{{ public_path('assets/reports/heading-band-corder.jpg') }}" alt="" style="width: 39px; position:relative; top:0px;"></div>
                             </div>
                         </td>

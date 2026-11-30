@@ -9,6 +9,7 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use Illuminate\Support\Collection;
 use Auth;
 use Illuminate\Support\Facades\DB;
+use \Illuminate\Support\Enumerable;
 
 class TrainerCredentials implements FromCollection, WithHeadings, WithEvents
 {
@@ -19,7 +20,7 @@ class TrainerCredentials implements FromCollection, WithHeadings, WithEvents
         $this->TrainerIds = $TrainerIds;
     }
 
-    public function collection()
+    public function collection() : Enumerable
     {
         $users = DB::table('users')
             ->whereIn('id', $this->TrainerIds)

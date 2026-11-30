@@ -296,7 +296,7 @@
                                 <tr>
                                     <td style="border-bottom: 3px solid #E60A00;">
                                         <div style="background:#E60A00; float:left; display: inline-flex; align-items: center; color: #fff; font-size: 18px; font-weight: 600; height: 32px;">
-                                            <div style="float: left; padding: 1px 0px 0px 10px; margin-bottom: -3px;">Physical Fitness Assessment for {{ $studentsData->class }}-{{ $studentsData->section }}</div>
+                                            <div style="float: left; padding: 1px 0px 0px 10px; margin-bottom: -3px;">Physical Fitness Assessment for {{ $studentsData->display_classname }}-{{ $studentsData->section }}</div>
                                             <div style="float:left; transform: skew(26deg,0deg); display:inline-block; width: 20px; height: 32px; background: #E60A00; position: relative; right: -10px;"></div>
                                         </div>
                                     </td>
@@ -828,7 +828,7 @@
                                             @empty
                                                  <tr>                                                  
                                                     <td style="padding: 4px;" colspan="8"> 
-                                                       <p style="text-align:center;"> <span style="padding: 4px; font-weight: bold; color: #000;">Note : </span> No Fitness Benchmarks available for a {{ $age }}-year-old {{ $gender }} in {{ $studentsData->class }} </p>
+                                                       <p style="text-align:center;"> <span style="padding: 4px; font-weight: bold; color: #000;">Note : </span> No Fitness Benchmarks available for a {{ $age }}-year-old {{ $gender }} in {{ $studentsData->display_classname }} </p>
                                                     </td>
                                                     
                                                  </tr>                                                 

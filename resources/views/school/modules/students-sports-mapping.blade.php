@@ -30,12 +30,23 @@
        			:pageLength="100"                
                 :enable-class-filter="false"
                 :enable-class-section-filter="true"
-                :enable-sports-filter="true"
+                :enable-sports-filter="false"
+                :enable-test-status-filter="true"
                 :export-buttons="[
                     [   
                         'type' => 'custom', 'text' => 'Students Sport Mapping', 'action' => 'ExportStudentSportsMapping'
                     ]
                 ]"
+
+
+                :enable-export-buttons="false"
+                :enableLengthMenu="true" 
+                :enable-school-terms-filter="false"
+                
+                :enable-student-category-filter="false"
+                :enable-status-filter="false"
+                :selectedStatus="'active'"
+                searchPlaceholder="Students Name"
             >
             </x-data-listing-component>
         </div>

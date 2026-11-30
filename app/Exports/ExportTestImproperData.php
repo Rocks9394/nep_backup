@@ -10,6 +10,7 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use \Illuminate\Support\Enumerable;
 
 class ExportTestImproperData implements 
     FromCollection,
@@ -47,7 +48,7 @@ class ExportTestImproperData implements
     }
 
 
-    public function collection()
+    public function collection() : Enumerable
     {
         return $this->data->map(function ($row) {
             return collect($this->headings)->map(fn ($key) => $row[$key] ?? '');

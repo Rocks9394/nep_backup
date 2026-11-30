@@ -34,6 +34,11 @@
                 </div>
             @endif
         </div>
+		
+			<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openFastAPIScreen()" style="color: white; font-weight: bold;">  Switch to AI 
+			</button>
+		
+		
     </div> 
     @php $id = "pushups"; @endphp
     <x-reset-submit-btn :id="$TestTypeId"/>
@@ -316,4 +321,64 @@ $(document).ready(function() {
     }
 });
 </script>
+
+
+<!---change the detail----->
+
+
+<script>
+var dynamic_id = "submit_{{ $TestTypeId }}";
+console.log("dynamic_id", dynamic_id);
+var  titleDynamic = "{{ $title }}";
+
+window.addEventListener("message", (event) => {
+    // 1. Security check: only accept from your company domain
+    if (!event.origin.includes("goforfit.in")) return;
+
+    const data = event.data;
+	
+	console.log("----check the logs value by bhawani---");
+	console.log(data);
+
+    // 2. Check if the message is from our AI sync
+    if (data && data.type === "AI_SYNC_DATA") {
+        console.log("Wingspan AI data received:", data);
+
+        // Extract wingspan value (handles both wingspanScore and direct scalar)
+        const score = data.fullPullUpScore || data.pullUpScore || data.value;
+
+        // 3. Fill the Wingspan input field using ID: wingspan_height_id
+        /*const inputElem = document.getElementById('wingspan_height_id');
+        if (score && inputElem) {
+            inputElem.value = score;
+        }*/
+		
+		// 3. Fill the Isometric span field using ID: stopwatch_display
+		const inputElem = document.getElementById('pushUpCount');
+
+		if (score && inputElem) {
+		  inputElem.value = score;
+		}
+
+        // 4. Reveal and Enable the Save / Submit button if hidden
+        const saveBtn = document.getElementById(dynamic_id) || document.querySelector('button[type="submit"]');
+        if (saveBtn) {
+            saveBtn.classList.remove("hide");
+            saveBtn.style.pointerEvents = "auto";
+            saveBtn.style.opacity = "1";
+        }
+		
+		
+		if(titleDynamic == "Modified Pull-Up")
+		{
+         alert("AI Results Received! Modified Pull-Up updated to " + score + "count");
+		}else
+		{
+			alert("AI Results Received! Pull UP updated to " + score + "count");
+		}
+    }
+}, false);
+
+</script>
+
 @endsection

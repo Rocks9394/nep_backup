@@ -57,13 +57,15 @@ class GeneralController extends Controller
 
 		$videoData = DB::table('fitness_test_videos')
 			->join('skill_reports', 'skill_reports.TestTypeMasterID', '=', 'fitness_test_videos.testType_id')
+			->join('TestTypeMaster','TestTypeMaster.TestTypeId', '=', 'skill_reports.TestTypeMasterID' )
 			->select(
 				'skill_reports.id as skill_id',
 				'skill_reports.skill_name',
 				'skill_reports.icons',
 				'fitness_test_videos.testType_id',
 				'fitness_test_videos.type_video',
-				'fitness_test_videos.video_url'
+				'fitness_test_videos.video_url',
+				'TestTypeMaster.is_rpwd'
 			)
 			->get();
 
@@ -78,9 +80,10 @@ class GeneralController extends Controller
 		$juniorVideos = collect();
 		$seniorVideos = collect();
 		
-
 		foreach ($groupedVideos as $skillId => $videos) {
+			$is_rpwd = $videos->pluck('is_rpwd')->first();
 			$icons = $videos->pluck('icons')->unique()->toArray();
+
 			if ($skillId <= 18) {
 				$juniorVideos->push([
 					'skill_id' => $skillId,
@@ -91,57 +94,43 @@ class GeneralController extends Controller
 			if($skillId >= 18 ){
 				$seniorVideos->push([
 					'skill_id' => $skillId,
+					'is_rpwd' => $is_rpwd,
 					'videos' => $videos,
-					'icons' => $icons 
+					'icons' => $icons,
 				]);
 			}
 		}
 		// dd($juniorVideos);
 
+		
+// echo "<pre>"; print_r($seniorVideos); exit();
 		return view('homepages.test-videos', compact('title', 'juniorVideos', 'seniorVideos', 'videoData'));
 	}
 
-	public function index(Request $request)
-	{
+	public function index(Request $request) {
+			
+		if(!empty($request->cookie('user_type')) && $request->cookie('user_type')!='')
+		{
+			 $user_type = $request->cookie('user_type');
+			 if($user_type == "Parent")
+			 {
+				return redirect()->route('student.dashboard');  
+			 }
+			 if($user_type == "Trainer")
+			 {
+				return redirect()->route('filldart.dashboard');
+			 }
+			 if($user_type == "School")
+			 {
+				return redirect()->route('schoolDashboard');
+			 }
+		}
 		
+		if(!empty($request->cookie('redirectionRole')) && $request->cookie('redirectionRole')!='')	{
+			 $redirectionRole = $request->cookie('redirectionRole');
+			  return redirect()->route($redirectionRole);  
+		}
 			
-			if(!empty($request->cookie('user_type')) && $request->cookie('user_type')!='')
-			{
-				 $user_type = $request->cookie('user_type');
-				 if($user_type == "Parent")
-				 {
-					return redirect()->route('student.dashboard');  
-				 }
-				 if($user_type == "Trainer")
-				 {
-					return redirect()->route('filldart.dashboard');
-				 }
-				 if($user_type == "School")
-				 {
-					return redirect()->route('schoolDashboard');
-				 }
-				
-
-			}
-			
-			if(!empty($request->cookie('redirectionRole')) && $request->cookie('redirectionRole')!='')
-			{
-				 $redirectionRole = $request->cookie('redirectionRole');
-				  return redirect()->route($redirectionRole);  
-			}
-
-
-		   //die('---change the detail----');
-			/*
-				$sports= Class_SkillArea_Sports::
-				leftJoin('sports','sports.id','=','class_skillarea_sports.sports_id')
-				->leftJoin('class','class.id','=','class_skillarea_sports.class_id')
-				->select(['sports.name','class_skillarea_sports.sports_id as sportsid','class_skillarea_sports.class_id as classid','class.name as classname'])
-				->whereIn('class_skillarea_sports.class_id',[6,7,8])
-				->get();
-				dd($sports);
-				*/
-				
 		return view('index');
 	}
 	

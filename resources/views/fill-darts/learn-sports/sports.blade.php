@@ -257,6 +257,7 @@
                                                 <img class="card-img-left" src="{{ $video->thumbnail_url }}" alt="Card image cap">
                                                 <span class="card-body">
                                                    <h6 class="card-title">{{ $video->topic }}</h6>
+
                                                 </span>
                                              </span>
                                           </a>

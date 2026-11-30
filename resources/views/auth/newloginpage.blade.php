@@ -31,7 +31,7 @@
 
         body {
             font-family: 'Inter', sans-serif;
-             min-height: 100vh;
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -376,13 +376,12 @@
             font-weight: 700;
             color: var(--brand-primary);
             margin-bottom: 0.4rem;
-             text-align: center;
+            text-align: center;
         }
         .form-header p {
             color: #5f5f7a;
             font-size: 0.95rem;
-             text-align: center;
-
+            text-align: center;
         }
         .form-header p a {
             color: var(--brand-accent);
@@ -407,7 +406,8 @@
         .input-group .input-icon {
             position: relative;
         }
-        .input-group .input-icon i {
+        /* Only the LEFT decorative icons (not the eye inside the button) */
+        .input-group .input-icon > i {
             position: absolute;
             left: 1rem;
             top: 50%;
@@ -416,6 +416,7 @@
             font-size: 1.1rem;
             z-index: 2;
             transition: color 0.2s;
+            pointer-events: none;
         }
         .input-group input,
         .input-group select {
@@ -432,6 +433,11 @@
             color: var(--brand-primary);
             appearance: none;
             -webkit-appearance: none;
+        }
+        /* Extra right padding so text doesn't go under the eye icon */
+        .input-group input[type="password"],
+        .input-group input.has-toggle {
+            padding-right: 3rem;
         }
         .input-group select {
             cursor: pointer;
@@ -450,7 +456,7 @@
         }
         .input-group .toggle-password {
             position: absolute;
-            right: 3rem;
+            right: 1.1rem;
             top: 50%;
             transform: translateY(-50%);
             background: none;
@@ -458,97 +464,94 @@
             color: #8a8aa8;
             font-size: 1rem;
             cursor: pointer;
-            padding: 0.2rem;
-            z-index: 2;
+            padding: 0.25rem;
+            z-index: 3;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .input-group .toggle-password:hover { color: var(--brand-primary); }
-        .input-group .input-icon:focus-within i { color: var(--brand-accent); }
+        .input-group .input-icon:focus-within > i { color: var(--brand-accent); }
 
         /* ============================================================
                CAPTCHA STYLING
                ============================================================ */
+        .recaptcha-widget {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            border: 1px solid #d3d3d3;
+            border-radius: 60px;
+            padding: 0.6rem 1.2rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            user-select: none;
+            height: 54px;
+        }
 
+        .recaptcha-checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
 
-        /* Custom reCAPTCHA Widget Styling */
-.recaptcha-widget {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #ffffff;
-    border: 1px solid #d3d3d3;
-    border-radius: 60px; /* Rounded capsule look to match your screenshot */
-    padding: 0.6rem 1.2rem;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-    user-select: none;
-    height:54px;
-}
+        .recaptcha-checkbox-wrapper input[type="checkbox"] {
+            appearance: auto !important;
+            -webkit-appearance: checkbox !important;
+            width: 22px !important;
+            height: 22px !important;
+            cursor: pointer;
+            margin: 0 !important;
+            padding: 0 !important;
+            accent-color: #232271;
+        }
 
-.recaptcha-checkbox-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
+        .recaptcha-label {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #222222;
+            cursor: pointer;
+            margin-bottom: 0 !important;
+        }
 
-.recaptcha-checkbox-wrapper input[type="checkbox"] {
-    appearance: auto !important;
-    -webkit-appearance: checkbox !important;
-    width: 22px !important;
-    height: 22px !important;
-    cursor: pointer;
-    margin: 0 !important;
-    padding: 0 !important;
-    accent-color: #232271;
-}
+        .recaptcha-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
 
-.recaptcha-label {
-    font-size: 0.88rem;
-    font-weight: 500;
-    color: #222222;
-    cursor: pointer;
-    margin-bottom: 0 !important; /* Overrides input-group label styles */
-}
+        .recaptcha-logo {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 2px;
+        }
 
-.recaptcha-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
+        .recaptcha-title {
+            font-size: 0.55rem;
+            color: #555555;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
 
-.recaptcha-logo {
-    width: 20px;
-    height: 20px;
-    margin-bottom: 2px;
-}
+        .recaptcha-links {
+            font-size: 0.52rem;
+            color: #777777;
+            margin-top: 2px;
+            display: flex;
+            gap: 3px;
+        }
 
-.recaptcha-title {
-    font-size: 0.55rem;
-    color: #555555;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-}
+        .recaptcha-links a {
+            color: #555555;
+            text-decoration: none;
+        }
 
-.recaptcha-links {
-    font-size: 0.52rem;
-    color: #777777;
-    margin-top: 2px;
-    display: flex;
-    gap: 3px;
-}
-
-.recaptcha-links a {
-    color: #555555;
-    text-decoration: none;
-}
-
-.recaptcha-links a:hover {
-    text-decoration: underline;
-}
-
-        
-
-
+        .recaptcha-links a:hover {
+            text-decoration: underline;
+        }
 
         .form-options {
             display: flex;
@@ -622,10 +625,25 @@
         .btn-login:hover i { transform: translateX(4px); }
         .btn-login i { transition: transform 0.2s; }
 
+        /* Error messages */
+        .error_message {
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            display: block;
+        }
+        .invalid-feedback {
+            color: #dc2626;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 0.35rem;
+            display: block;
+        }
+
         /* ============================================================
                RESPONSIVE — MOBILE ONLY (SHOW LOGO + FORM ONLY)
                ============================================================ */
-
         @media (max-width: 820px) {
             .orb, .shape {
                 display: none !important;
@@ -660,22 +678,22 @@
         @media (max-width: 480px) {
             body {
                 padding: 0rem;
-                  min-height: 90vh;
+                min-height: 90vh;
             }
             .login-container {
                 border-radius: 0px;
             }
             .login-form {
-                /*padding: 4.8rem 1.25rem;*/
                 padding: 2.2rem 1.8rem;
             }
 
             .form-header h2 {
-                font-size: 1.0rem; display: none;
+                font-size: 1.0rem;
+                display: none;
             }
             .form-header p {
                 font-size: 0.88rem;
-                margin-bottom: 25px; 
+                margin-bottom: 25px;
             }
             .btn-login {
                 padding: 0.85rem;
@@ -686,18 +704,18 @@
                 padding: 0.8rem 1rem 0.8rem 2.6rem;
                 font-size: 0.9rem;
             }
+            .input-group input[type="password"],
+            .input-group input.has-toggle {
+                padding-right: 2.8rem;
+            }
             .mobile-logo img {
                 max-width: 155px;
             }
-            .mobile-logo{
-               margin-bottom: 1px;
+            .mobile-logo {
+                margin-bottom: 1px;
             }
             .form-options {
                 font-size: 0.85rem;
-            }
-            .captcha-box {
-                font-size: 1.1rem;
-                padding: 0.65rem 0.9rem;
             }
         }
     </style>
@@ -761,50 +779,119 @@
                 <a href="{{ url('/') }}"><img src="{{ asset('logo/brand_logo.png') }}" alt="GoForFit Logo" /></a>
             </div>
 
-
             <div class="form-header">
                 <h2>Welcome back</h2>
-                 <p>Sign in to access your dashboard &nbsp;·&nbsp; <a href="#">need help?</a></p> 
+                <p>Sign in to access your dashboard &nbsp;·&nbsp; <a href="#">need help?</a></p>
             </div>
-           
-            <form id="loginForm" action="#" method="POST" style="margin-top: 1rem;">
+
+            @php
+                $user_type               = Cookie::get('user_type');
+                $student_id_cookie       = Cookie::get('student_id_cookie') ?? old('student_id');
+                $student_password_cookie = Cookie::get('student_password_cookie');
+                $decodedPwd              = $student_password_cookie ? base64_decode(base64_decode($student_password_cookie)) : '';
+                $plainPassword           = $decodedPwd ? substr($decodedPwd, 1, -1) : '';
+                $student_remember_token  = Cookie::get('student_remember_token') ?? old('remember');
+            @endphp
+
+            <form id="loginForm" action="{{ route('auth.login.new') }}" method="POST" style="margin-top: 1rem;">
+                @csrf
+
+                <!-- Hidden field required by backend -->
+                <input type="hidden" name="login_by" id="login_by" class="option_type" value="">
+
                 <!-- User Type -->
                 <div class="input-group">
-                    <label for="userType"><i class="fas fa-user-tag" style="margin-right: 6px;"></i> I am a</label>
+                    <label for="login_type"><i class="fas fa-user-tag" style="margin-right: 6px;"></i> I am a</label>
                     <div class="input-icon">
                         <i class="fas fa-user-circle"></i>
-                        <select id="userType" required>
-                            <option value="" disabled selected>— Select your role —</option>
-                            <option value="principal">👨‍🏫 Principal</option>
-                            <option value="teacher">👩‍🏫 Teacher</option>
-                            <option value="parent">👨‍👩‍👦 Parent</option>
+                        <select id="login_type" name="login_type" required>
+                            <option value="" disabled>— Select your role —</option>
+                            <option value="School">School</option>
+                            <option value="Trainer">Trainer</option>
+                            <option value="Parent">Parent</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Email -->
-                <div class="input-group">
-                    <label for="email"><i class="far fa-envelope" style="margin-right: 6px;"></i> Email address</label>
-                    <div class="input-icon">
-                        <i class="fas fa-envelope"></i>
-                        <input type="email" id="email" placeholder="principal@school.edu" value="demo@school.edu" required />
+                <!-- ========== PARENT LOGIN FIELDS ========== -->
+                <div id="user_id_box" style="display: none;">
+                    <div class="input-group">
+                        <label for="userid_input"><i class="fas fa-id-card" style="margin-right: 6px;"></i> User Id</label>
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text"
+                                   id="userid_input"
+                                   name="student_id"
+                                   placeholder="Enter User Id"
+                                   value="{{ $student_id_cookie }}"
+                                   autocomplete="username" />
+                        </div>
+                        @error('student_id')
+                            <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                        @enderror
+                    </div>
+
+                    <div class="input-group">
+                        <label for="dob_input"><i class="fas fa-lock" style="margin-right: 6px;"></i> Password</label>
+                        <div class="input-icon">
+                            <i class="fas fa-key"></i>
+                            <input type="password"
+                                   id="dob_input"
+                                   name="dob"
+                                   class="has-toggle @error('dob') is-invalid @enderror"
+                                   placeholder="Enter your password"
+                                   value="{{ $plainPassword }}"
+                                   autocomplete="current-password" />
+                            <button type="button" class="toggle-password" data-target="dob_input" aria-label="Show password">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                        @error('dob')
+                            <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                        @enderror
                     </div>
                 </div>
 
-                <!-- Password -->
-                <div class="input-group">
-                    <label for="password"><i class="fas fa-lock" style="margin-right: 6px;"></i> Password</label>
-                    <div class="input-icon">
-                        <i class="fas fa-key"></i>
-                        <input type="password" id="password" placeholder="••••••••" value="password123" required />
-                        <button type="button" class="toggle-password" id="togglePassword" aria-label="Show password">
-                            <i class="far fa-eye"></i>
-                        </button>
+                <!-- ========== EMAIL LOGIN FIELDS (School / Trainer) ========== -->
+                <div id="email_box">
+                    <div class="input-group">
+                        <label for="email_input"><i class="fas fa-envelope" style="margin-right: 6px;"></i> Email address</label>
+                        <div class="input-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email"
+                                   id="email_input"
+                                   name="email"
+                                   placeholder="principal@school.edu"
+                                   value="{{ old('email') }}"
+                                   autocomplete="email" />
+                        </div>
+                        @error('email')
+                            <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                        @enderror
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password_input"><i class="fas fa-lock" style="margin-right: 6px;"></i> Password</label>
+                        <div class="input-icon">
+                            <i class="fas fa-key"></i>
+                            <input type="password"
+                                   id="password_input"
+                                   name="password"
+                                   class="has-toggle @error('password') is-invalid @enderror"
+                                   placeholder="••••••••"
+                                   value="{{ old('password') }}"
+                                   autocomplete="current-password" />
+                            <button type="button" class="toggle-password" data-target="password_input" aria-label="Show password">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                        @error('password')
+                            <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                        @enderror
                     </div>
                 </div>
 
-
-               <!-- CAPTCHA Field -->
+                <!-- CAPTCHA Field -->
                 <div class="input-group">
                     <label for="recaptchaCheck"><i class="fas fa-shield-alt" style="margin-right: 6px;"></i> Security Verification</label>
 
@@ -815,7 +902,6 @@
                         </div>
 
                         <div class="recaptcha-brand">
-                            <!-- Inline SVG reCAPTCHA Icon -->
                             <svg class="recaptcha-logo" viewBox="0 0 48 48" width="32" height="32">
                                 <path fill="#4285F4" d="M24 8V0L14 10l10 10v-8c7.73 0 14 6.27 14 14 0 2.76-.8 5.33-2.18 7.51l4.41 4.41C42.84 34.52 44 29.5 44 24c0-11.05-8.95-20-20-20z"/>
                                 <path fill="#000000" opacity="0.1" d="M24 40c-7.73 0-14-6.27-14-14 0-2.76.8-5.33 2.18-7.51l-4.41-4.41C5.16 17.48 4 22.5 4 28c0 11.05 8.95 20 20 20v-8z"/>
@@ -843,42 +929,15 @@
                     @endif
                 </div>
 
-
-               {{--
-                <div class="input-group">
-
-                    <label for="captchaInput"><i class="fas fa-shield-alt" style="margin-right: 6px;"></i> Security Verification</label>
-
-                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                        <div class="captcha-wrapper">
-                            <input type="checkbox" aria-label="Checkbox captcha" name="g-recaptcha-response" required>
-                            <img alt="captcha" src="{{ asset('assets/imgs/captcha-img.png') }}" class="img-fluid" usemap="#image-map">
-                        </div>
-                        <map name="image-map">
-                           <area target="_blank" alt="Privacy" title="Privacy" href="https://policies.google.com/privacy?hl=en" coords="" shape="rect" class="m-p">
-                           <area target="_blank" alt="Terms" title="Terms" href="https://policies.google.com/terms?hl=en" coords="" shape="rect" class="m-t">
-                        </map>                       
-                    </div>
-
-                    @if($errors->any())
-                       @foreach ($errors->all() as $error)
-                          <p class="error_message">{{ $error }}</p>
-                       @endforeach
-                    @endif
-
-                    @if(session('status') === 'error')
-                        <p class="error_message">
-                            {{ session('msg') }}
-                        </p>
-                    @endif
-                </div> 
-                --}}
-
-
                 <!-- Options -->
                 <div class="form-options">
                     <label class="remember">
-                        <input type="checkbox" checked /> Remember me
+                        <input type="checkbox"
+                               id="remember"
+                               name="remember"
+                               value="1"
+                               {{ $student_remember_token ? 'checked' : '' }}>
+                        Remember me
                     </label>
                     <a href="#" class="forgot-link">Forgot password?</a>
                 </div>
@@ -893,82 +952,78 @@
     </div>
 
     <!-- ===== SCRIPT ===== -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
-        (function() {
-            let currentCaptcha = '';
-
-            // Generate Random CAPTCHA
-            function generateCaptcha() {
-                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-                let code = '';
-                for (let i = 0; i < 5; i++) {
-                    code += chars.charAt(Math.floor(Math.random() * chars.length));
-                }
-                currentCaptcha = code;
-                const captchaElem = document.getElementById('captchaCode');
-                if (captchaElem) {
-                    captchaElem.textContent = code;
-                }
-            }
-
-            // Initial CAPTCHA Generation
-            generateCaptcha();
-
-            // Refresh CAPTCHA Event
-            const refreshBtn = document.getElementById('refreshCaptcha');
-            if (refreshBtn) {
-                refreshBtn.addEventListener('click', generateCaptcha);
-            }
-
-            // Toggle password visibility
-            const toggleBtn = document.getElementById('togglePassword');
-            const passwordInput = document.getElementById('password');
-            if (toggleBtn && passwordInput) {
-                toggleBtn.addEventListener('click', function(e) {
+        (function () {
+            // ---------- Password visibility toggle ----------
+            document.querySelectorAll('.toggle-password').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
                     e.preventDefault();
-                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-                    passwordInput.setAttribute('type', type);
-                    const icon = this.querySelector('i');
+                    var targetId = this.getAttribute('data-target');
+                    var input = document.getElementById(targetId);
+                    if (!input) return;
+
+                    var type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+
+                    var icon = this.querySelector('i');
                     if (icon) {
                         icon.classList.toggle('fa-eye');
                         icon.classList.toggle('fa-eye-slash');
                     }
                 });
+            });
+
+            // ---------- Login type toggle (same logic as old page) ----------
+            function toggleLoginFields(userType) {
+                // Clear fields when switching
+                $('#userid_input').val('');
+                $('#dob_input').val('');
+                $('#email_input').val('');
+                $('#password_input').val('');
+
+                if (userType === 'Parent') {
+                    // Show Parent fields
+                    $('#user_id_box').show();
+                    $('#userid_input').prop('required', true).prop('disabled', false);
+                    $('#dob_input').prop('required', true).prop('disabled', false);
+
+                    // Hide email fields
+                    $('#email_box').hide();
+                    $('#email_input').prop('required', false).prop('disabled', true);
+                    $('#password_input').prop('required', false).prop('disabled', true);
+                } else {
+                    // Show email fields (School / Trainer)
+                    $('#email_box').show();
+                    $('#email_input').prop('required', true).prop('disabled', false);
+                    $('#password_input').prop('required', true).prop('disabled', false);
+
+                    // Hide Parent fields
+                    $('#user_id_box').hide();
+                    $('#userid_input').prop('required', false).prop('disabled', true);
+                    $('#dob_input').prop('required', false).prop('disabled', true);
+                }
             }
 
+            $(document).ready(function () {
+                // Restore previously selected option (default: School)
+                var savedOption = localStorage.getItem('selectedOption') || 'School';
 
+                // Set hidden field + select
+                $('.option_type').val(savedOption);
+                $('#login_type').val(savedOption);
 
-            // Form Submit Logic & CAPTCHA Validation
-            const form = document.getElementById('loginForm');
-            if (form) {
-                form.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    const email = document.getElementById('email').value.trim();
-                    const pass = document.getElementById('password').value.trim();
-                    const userType = document.getElementById('userType').value;
-                   
+                // Apply correct fields
+                toggleLoginFields(savedOption);
 
-                    if (!email || !pass) {
-                        alert('⚠️ Please fill in both email and password.');
-                        return;
-                    }
-                    if (!userType) {
-                        alert('⚠️ Please select your user role.');
-                        return;
-                    }
-                   
-
-                    const roleMap = { 'principal': 'Principal', 'teacher': 'Teacher', 'parent': 'Parent' };
-                    const roleText = roleMap[userType] || userType;
-
-                    window.location.href = "https://nep.goforfit.in/new-dashboard";
-
-                    console.log('✅ Login successful!\n\n' +
-                        '👤 Role: ' + roleText + '\n' +
-                        '📧 Email: ' + email + '\n\n' +
-                        'Redirecting to dashboard …');
+                // On change
+                $('#login_type').on('change', function () {
+                    var selected = $(this).val();
+                    $('.option_type').val(selected);
+                    localStorage.setItem('selectedOption', selected);
+                    toggleLoginFields(selected);
                 });
-            }
+            });
         })();
     </script>
 

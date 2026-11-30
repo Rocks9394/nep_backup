@@ -27,8 +27,14 @@ class CwsnController extends Controller
      * */
 
     public function showCWSNCategory($pwd_category_id,  $SeniorBMI = false) {
+		
+		
 
         $TestcategoryId = Crypt::decrypt($pwd_category_id);
+		
+		#echo "<pre>";
+		#echo $TestcategoryId;
+		#die('---first part of the show cwsn category---');
 
         $CategoryName = DB::table('TestCategoryMaster')->where('TestCategoryID',$TestcategoryId)->value('TestCategoryName');
         
@@ -81,6 +87,8 @@ class CwsnController extends Controller
 
     /* Not in working */
     public function showCWSNCategory1($pwd_category_id) {
+		
+		#die('---second part of the show cwsn category---');
 
         // $pwd_category_id = Crypt::decrypt($pwd_category_id);
 
@@ -111,6 +119,9 @@ class CwsnController extends Controller
      * */
     public function CWSNSkillsTest($pwd_category_id, $test_category_id,  $SeniorBMI = false) {
 
+
+         #die('---third part of the show cwsn category---');
+		
         $CategoryName = DB::table('TestCategoryMaster')->where('TestCategoryID',$test_category_id)->value('TestCategoryName');
         $testType = RpwdCategoryMapping::where('pwd_category_id', $pwd_category_id)
             ->where('TestCategoryId', $test_category_id)
@@ -131,8 +142,10 @@ class CwsnController extends Controller
      * UI Selection for CWSN Test
      * */
     public function CwsnTestTypes($pwd_category_id, $TestTypeId, $SeniorBMI = false) {
-
+		
         $pwd_category_id = Crypt::decrypt($pwd_category_id);
+		
+		
 
         $skillReport = DB::table('skill_reports')->select('id','skill_name','TestTypeMasterID')->where('TestTypeMasterID',$TestTypeId)->first();
         $skillReportId     = $skillReport->id;
@@ -171,10 +184,18 @@ class CwsnController extends Controller
         
         $skillTypes = DB::table('skill_types')->where('skill_report_id',$skillReport->id)->where('status', 1)->get();
         $title = $skillReport->skill_name;
-
-
-
-        // echo "<pre>"; print_r($pwd_category_id);exit();
+		
+		
+		#echo $pwd_category_id;
+		#echo "<br>";
+		#echo $TestTypeId;
+		#echo "<br>";
+		#echo "<br>";
+		#echo $title;
+		#echo "<br>";
+	
+		#die('---fourth part of the show cwsn category fgfg---');
+        //echo "<pre>"; print_r($pwd_category_id);exit();
 
         switch ($skillReport->skill_name) {
 
@@ -192,7 +213,6 @@ class CwsnController extends Controller
                 return view('assessor.cwsn.forms.curlup', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId','TestTypeId','pwd_category_id'));
 
             case 'BMI':
-
                 return view('assessor.cwsn.forms.cwsn-bmi', compact('title', 'skillTypes','skillReportId','TestTypeMasterID', 'classes', 'SchoolId','pwd_category_id','TestTypeId'));
                 break;
 
@@ -231,6 +251,10 @@ class CwsnController extends Controller
             case '40-Meter Push/Walk Test':                
                 return view('assessor.cwsn.forms.push-walk', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId','TestTypeId','pwd_category_id'));
                 break;
+				
+		    case 'Wheelchair Ramp Test':                
+                return view('assessor.cwsn.forms.wheelchair', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId','TestTypeId','pwd_category_id'));
+                break;
 
             default:
 
@@ -246,6 +270,10 @@ class CwsnController extends Controller
      * */
     public function SubmitCwsnTest(Request $request) {
        
+	   
+	   #die('---fifth part of the show cwsn category---');
+	   
+	   
         $alldata = $request->all();
         $userId  = \Auth::id();
         
@@ -516,6 +544,9 @@ class CwsnController extends Controller
 
     private function validateCwsnTestRequest(Request $request, int $skillReportId) {
 
+
+           # die('---sixth part of the show cwsn category---');
+
         $rules = [
             'skillReportId' => 'required|integer',
         ];
@@ -602,6 +633,10 @@ class CwsnController extends Controller
     }
 
     protected function CwsnBmiCalcualtion($alldata){
+    
+	       #die('---seventh part of the show cwsn category---');
+
+
 
         $height = 0; $weight = 0;
 
@@ -655,6 +690,9 @@ class CwsnController extends Controller
     }
 
     protected function storeFormData($alldata, $TermMasterId, $userId, $TestScore, $levels, $additionalData = null){
+		
+		
+		#die('---eight part of the show cwsn category---');
 
         $height = $alldata['height'] ?? null;
         $weight = $alldata['weight'] ?? null;
@@ -709,6 +747,9 @@ class CwsnController extends Controller
 
     private function TestMessage($studentIds, $testTypeId) {
 
+                #die('---tenth part of the show cwsn category---');
+
+
         $testNames = [
             29  => '20-m PACER',
             30  => 'Modified 15-m PACER',
@@ -760,6 +801,9 @@ class CwsnController extends Controller
     }
 
     private function UpdateCWSNTestStatus($studentId, $termId, $testTypeId, $score, $schoolId, $height, $weight) {
+
+
+		#die('---eleventh part of the show cwsn category---');
 
 
         $columns = [
@@ -835,6 +879,9 @@ class CwsnController extends Controller
     }
 
     function timeToMilliseconds($timeStr) {
+		
+		#die('---twelveth part of the show cwsn category---');
+		
         if (empty($timeStr)) return 0;
 
         $parts = explode(':', $timeStr);
@@ -858,6 +905,9 @@ class CwsnController extends Controller
     }
 
     public function CwsnAdminManual($testTypeId) {
+		
+		#die('---thinth part of the show cwsn category---');
+		
         $test = TestTypeMaster::findOrFail($testTypeId);
         
         // Base file path
@@ -881,6 +931,9 @@ class CwsnController extends Controller
 
 
     private function calculateOneMileResult($studentId, $schoolId, $termId, $timeInMilliseconds, $bmi = null) {
+
+        #die('---fourtneeth part of the show cwsn category---');
+
 
         $student = Sstudent::where('id', $studentId)->select('gender', 'dob')->first();
         if (!$student) {

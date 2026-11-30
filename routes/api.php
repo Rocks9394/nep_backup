@@ -74,6 +74,10 @@ Route::post('/save-exercise-result', [ExerciseResultController::class, 'store'])
 Route::get('states-data', [Fitness365Controller::class,'stateData']);
 Route::get('states-fitness-data', [Fitness365Controller::class,'stateWiseFitnessData']);
 
+Route::middleware('web')->get('national-fitness-data', [Fitness365Controller::class, 'nationalFitnessData'])
+    ->name('api.national-fitness-data');
+Route::middleware(['web', 'auth'])->get('cwsn-fitness-analytics', [Fitness365Controller::class, 'cwsnFitnessAnalytics'])
+    ->name('api.cwsn-fitness-analytics');
 
 
 

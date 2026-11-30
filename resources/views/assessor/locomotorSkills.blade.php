@@ -2,6 +2,12 @@
 @section('title', 'Goforfit | ' . $title)
 @section('content')
 
+<!-- @if(Auth::user()->id == 995)
+
+@php
+    echo'<pre>';print_r($testType);
+@endphp
+@endif -->
 <div class="all-chaptr-cards">
     <div class="container">
         <div class="t-mrg2 mb-5 pb-5">
@@ -34,6 +40,7 @@
                         <div class="col-12 col-md-12 col-lg-12">
                             <div class="all-tests">
                                 <ul class="list-group tests mt-3">
+                                    
                                     @foreach($testType as $key => $val)
                                         <li>
                                             <div class="get_ready">

@@ -40,6 +40,11 @@
             </div>
         </div>
     </div>
+	
+	<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openFastAPIScreen()" style="color: white; font-weight: bold;">  Switch to AI 
+	</button>
+	
+	
             
     <x-reset-submit-btn :id="$TestTypeId"/>
 </form>
@@ -227,4 +232,59 @@ $(document).ready(function() {
     });
 });
 </script>
+
+
+<!---change the detail----->
+
+
+<script>
+var titleDynamic = '{{ $title }}';
+var dynamic_id = "submit_{{ $TestTypeId }}";
+console.log("dynamic_id", dynamic_id);
+
+window.addEventListener("message", (event) => {
+    // 1. Security check: only accept from your company domain
+    if (!event.origin.includes("goforfit.in")) return;
+
+    const data = event.data;
+	
+	console.log("----check the logs value by bhawani---");
+	console.log(data);
+
+    // 2. Check if the message is from our AI sync
+    if (data && data.type === "AI_SYNC_DATA") {
+        console.log("Wingspan AI data received:", data);
+
+        // Extract wingspan value (handles both wingspanScore and direct scalar)
+        const score = data.modifiedCurlUpScore || data.curlUpScore || data.wingspan ;
+
+        // 3. Fill the Wingspan input field using ID: wingspan_height_id
+        /*const inputElem = document.getElementById('wingspan_height_id');
+        if (score && inputElem) {
+            inputElem.value = score;
+        }*/
+		
+		// 3. Fill the Isometric span field using ID: stopwatch_display
+		const inputElem = document.getElementById('count_total_number_id');
+
+		if (score && inputElem) {
+		  inputElem.value = score;
+		}
+
+        // 4. Reveal and Enable the Save / Submit button if hidden
+        const saveBtn = document.getElementById(dynamic_id) || document.querySelector('button[type="submit"]');
+        if (saveBtn) {
+            saveBtn.classList.remove("hide");
+            saveBtn.style.pointerEvents = "auto";
+            saveBtn.style.opacity = "1";
+        }
+
+        alert("AI Results Received! "+  titleDynamic  +" updated to " + score + " count");
+    }
+}, false);
+
+</script>
+
+
+
 @endsection

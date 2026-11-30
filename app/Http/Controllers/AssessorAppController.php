@@ -57,23 +57,23 @@ class AssessorAppController extends Controller
 	    })->except(['ViewFitnessReport','uploadTestData','testScoreSample','downloadTestTemplete','importTestData','downloadTestUploadedFile','downloadTestErrorFile']);
 	}
 	
-	public function index(Request $request)
-	{
-		$title = 'Assessor APP';
-		return view('assessor.index', compact('title'));
-	}
-	
 	
 	/**
 	 * Fitness Assessment Dashbaord.
 	 * */
-	public function alltests(Request $request) {
+	public function alltests(Request $request) 
+	{
 		
 		#$junior = array(10, 11, 12,2, 6, 3);
 		$junior = array(10, 11, 12);
 		$junior1 = array(2, 6, 3);
-		
-		$senior = array(8, 9, 5, 4, 15, 3, 132, 134);
+
+
+		if(Auth::user()->id == 995){
+			$senior = array(8, 9, 5, 4, 15, 3, 132, 134); //on development stage
+		}else{
+			$senior = array(8, 9, 5, 4, 15, 3);
+		}
 		$cbseTests = array(6, 7, 1, 2, 131);
 	
 		$juniorData = DB::table('TestCategoryMaster')->whereIn('TestCategoryID',$junior)->orderByRaw('FIELD(TestCategoryID, ' . implode(',', $junior) . ')')->get();
@@ -152,13 +152,8 @@ class AssessorAppController extends Controller
 			return view('assessor.alltests', compact('title', 'juniorData', 'cbseData', 'juniorData1', 'seniorData', 'terms', 'selectedTerm','cwsnCategory'))->with('warning', 'Some features may not work properly!');
 		}
 
-		$camps = DB::table('fitness_camps')
-		->join('school_fitness_camp_mappings', 'school_fitness_camp_mappings.camp_id', '=', 'fitness_camps.id')
-		->where('school_fitness_camp_mappings.school_id', $SchoolId)
-		->where('fitness_camps.end_date', '>', now() )->get();
-
 		
-		return view('assessor.alltests', compact('title', 'juniorData', 'cbseData', 'juniorData1', 'seniorData', 'terms', 'selectedTerm','cwsnCategory', 'camps'));
+		return view('assessor.alltests', compact('title', 'juniorData', 'cbseData', 'juniorData1', 'seniorData', 'terms', 'selectedTerm','cwsnCategory'));
 	
 	}
 	
@@ -191,8 +186,13 @@ class AssessorAppController extends Controller
 		$CategoryName = DB::table('TestCategoryMaster')->where('TestCategoryID',$TestcategoryId)->value('TestCategoryName');
 		
 		
-			
-		$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->get();
+		if(Auth::user()->id == 995){
+
+			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->get(); //on development stage
+		}else{
+
+			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->where('IsActive', '1')->get();
+		}
 		#$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->where('TestTypeID', '!=', 1014)->get();
 		#$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->get();
 
@@ -212,17 +212,11 @@ class AssessorAppController extends Controller
 	}
 
 
-    public function FMSTypes($TestTypeId, $SeniorBMI = false) 
-	{
-		//die('---check the details---');
-	
+    public function FMSTypes($TestTypeId, $SeniorBMI = false) {
+		
 		$skillReport = DB::table('skill_reports')->select('id','skill_name','TestTypeMasterID')->where('TestTypeMasterID',$TestTypeId)->first();
 		$skillTypes = DB::table('skill_types')->where('skill_report_id',$skillReport->id)->where('status', 1)->get();
 		
-		#echo "<pre>";
-		#print_r($skillTypes);
-		#die('--change the details--');
-
 		$title             = $skillReport->skill_name;
 		$skillReportId     = $skillReport->id;
 		$TestTypeMasterID  = $TestTypeId;
@@ -366,96 +360,96 @@ class AssessorAppController extends Controller
 		{
 			//die('---part1---');
 			$title = $skillReport->skill_name;
-			return view('assessor.bmi', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.bmi', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'BMI' && $SeniorBMI == true)
 		{
 			$classes = $seniorclasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.senior-bmi', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.senior-bmi', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Flamingo Balance Test')
 		{
 			$title = $skillReport->skill_name;
-			return view('assessor.flamingo', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
+			return view('assessor.input-form.flamingo', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
 		}
 		elseif($skillReport->skill_name == 'Plate Tapping')
 		{
 			$title = $skillReport->skill_name;
-			return view('assessor.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		// additional tests for cbse report 
 		elseif($skillReport->skill_name == 'Flamingo Balance Test' && $SeniorBMI == true)
 		{
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.flamingo', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.flamingo', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Plate Tapping' && $SeniorBMI == true)
 		{
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
+			return view('assessor.input-form.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
 		}
 		//hand wall toss
 		elseif($skillReport->skill_name == 'Alternative Hand Wall Toss Test')
 		{  
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.hand-toss', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.hand-toss', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}			
 		//flexed/Bent Arm hang
 		elseif($skillReport->skill_name == 'Flexed/Bent Arm Hang')
 		{
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.bent-armhang', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.bent-armhang', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		// Shuttle Run (4×10 m)
 		elseif($skillReport->skill_name == 'Shuttle Run (4×10 m)')
 		{
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.shuttle-run', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.shuttle-run', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		// Vertical Jump
 		elseif($skillReport->skill_name == 'Vertical Jump')
 		{
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.vertical-jump', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.vertical-jump', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Push Ups')
 		{
 			$classes = $seniorclasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.muscular-endurance', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.muscular-endurance', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Partial curl up 30 sec')
 		{
 		
 			$classes = $seniorclasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Sit and Reach Test')
 		{
 			$classes = $seniorclasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.flexibility', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.flexibility', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == '50 mt. dash' || $skillReport->skill_name == '600 meter run/walk')
 		{
 			$classes = $seniorclasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.speed', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.speed', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'WingSpan')
 		{
 
 			$classes = $seniorclasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.wingspan', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.wingspan', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Modified Push Ups')
 		{
@@ -464,7 +458,7 @@ class AssessorAppController extends Controller
 
 			$classes = $seniorclasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.modified-push-ups', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.modified-push-ups', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Modified Curl-up')
 		{
@@ -472,14 +466,13 @@ class AssessorAppController extends Controller
 
 			$classes = $seniorclasses;
 			$title = $skillReport->skill_name;
-			return view('assessor.modified-curl-up', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.modified-curl-up', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		else
 		{
 			$classes = $selectedClass;
-			return view('assessor.fms-types', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId','students'));
+			return view('assessor.input-form.fms-types', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId','students'));
 		}
-	
 	}
 	
 
@@ -1002,30 +995,7 @@ class AssessorAppController extends Controller
 		
 	}
 	
-	
 
-	public function agility()
-	{
-		$title = 'Agility';
-		return view('assessor.agility', compact('title'));
-	}
-
-
-
-
-
-	public function studentCode()
-	{
-		$title = 'Enter Test';
-		return view('assessor.student-code', compact('title'));
-	}
-
-	public function TestPage() {
-
-	    $title = 'Juniors Report';
-		$pdf = PDF::loadView('assessor.reports')->setPaper('A4', 'portrait');
-		return $pdf->stream($title . '.pdf');
-	}
 	
 	public function TestPageS() {
 
@@ -1048,88 +1018,19 @@ class AssessorAppController extends Controller
 
 	}
 
-	
-	public function manipulativeSkills()
-	{
-		$title = 'Manipulative Skills';
-		return view('assessor.manipulativeSkills', compact('title'));
-	}
-	
-	public function bodyManagement()
-	{
-		$title = 'Body Management Skills';
-		return view('assessor.body-management', compact('title'));
-	}
-	
-	public function running()
-	{
-		$title = 'Running';
-		return view('assessor.running', compact('title'));
-	}
-	
-	public function speed()
-	{
-		$title = 'Speed';
-		return view('assessor.speed', compact('title'));
-	}
-	
-	public function strength()
-	{
-		$title = 'Core Strength';
-		return view('assessor.strength', compact('title'));
-	}
-	
-	public function bmi()
-	{
-		$title = 'BMI';
-		return view('assessor.bmi', compact('title'));
-	}
-	
+
+
 	public function scan()
 	{
 		$title = 'Scan';
 		return view('assessor.scan', compact('title'));
 	}
 	
-	public function flexibility()
-	{
-		$title = 'Flexibility';
-		return view('assessor.flexibility', compact('title'));
-	}
-	
-
-	
-	public function ReportsPage()
-	{
-
-
-		$title = 'Reports Page';
-		$pdf = PDF::loadView('assessor.reportspdf', compact('title'));
-		$filename  = 'Reports.pdf';
-		return $pdf->download($filename);
-	}
-	
-	public function plateTapping()
-	{
-		$title = 'Plate Tapping';
-		return view('assessor.plate-tapping', compact('title'));
-	}
-	
-	public function flamingo()
-	{
-		$title = 'Flamingo';
-		return view('assessor.flamingo', compact('title'));
-	}
-	
-	public function MuscularEndurance()
-	{
-		$title = 'muscular Endurance';
-		return view('assessor.muscular-endurance', compact('title'));
-	}
 	
 	
 	public function getStudentsRoll(Request $request) {
-		
+
+
 		$userId = Auth::id();
 
 		if(Session::get('SelectSchoolId')) {
@@ -1152,14 +1053,13 @@ class AssessorAppController extends Controller
 		$testStatus = $request->test_status;
 		$skillReportId = $request->skillReportId;
 		$testType = $request->testType;
-		$selected_camp = $request->selected_camp;
 
 	    if (!$classCustom) {
 	        return response()->json([]);
 	    }
 
 		$termMasterId =  $this->getTermId($SchoolId);
-		// echo"<pre>";print_r($selected_camp);exit();
+		// echo"<pre>";print_r($termMasterId);exit();
 
 	    [$customClassId, $classId, $sectionId] = explode('-', $classCustom, 3);
 		$year = date('Y');
@@ -1168,23 +1068,14 @@ class AssessorAppController extends Controller
 			? $year . '-' . ($year + 1)
 			: ($year - 1) . '-' . $year;
 
-		if($selected_camp != '0'){
-			$getData =  DB::table('students')
-			->join('student_fitness_camp_mappings', 'student_fitness_camp_mappings.student_id', '=', 'students.id')
-				->where('students.academic_year', $academicYear)
-				->where('students.status','active')
-				->where('students.class_id', $classId)
-				->where('students.section_id', $sectionId)
-				->where('student_fitness_camp_mappings.camp_id', $selected_camp);
-		}else{
-			$getData =  DB::table('students')
-					->where('school_id', (string) $SchoolId)
-					->where('academic_year', $academicYear)
-					->where('status','active')
-					->where('class_id', $classId)
-					->where('custom_class_id', $customClassId)
-					->where('section_id', $sectionId);
-		}
+
+		$getData =  DB::table('students')
+				->where('school_id', (string) $SchoolId)
+				->where('academic_year', $academicYear)
+				->where('status','active')
+				->where('class_id', $classId)
+				->where('custom_class_id', $customClassId)
+				->where('section_id', $sectionId);
 
 
 		if($testType == 'cwsnlist'){
@@ -1270,6 +1161,145 @@ class AssessorAppController extends Controller
 	    return response()->json($students);
 	}
 	
+
+	public function getStudentsRoll_bk(Request $request) {
+
+
+		$userId = Auth::id();
+
+		if (Session::has('SelectSchoolId')) {
+            $SchoolId = Session::get('SelectSchoolId');
+        } else {
+            $SchoolId = DB::table('school_trainers')
+			->join('schools', 'schools.id', '=', 'school_trainers.school_id')
+			->where('school_trainers.trainer_id', $userId)
+			->where('school_trainers.status', 1)
+			->value('schools.id');
+        }
+
+	    $school = School::find($SchoolId);
+		
+
+	    $query = $request->get('query');
+	    $classCustom = $request->get('class_id'); 
+
+		$testStatus = $request->test_status;
+		$skillReportId = $request->skillReportId;
+		$testType = $request->testType;
+
+	    if (!$classCustom) {
+	        return response()->json([]);
+	    }
+
+		$termMasterId =  $this->getTermId($SchoolId);
+	    [$customClassId, $classId, $sectionId] = explode('-', $classCustom);
+
+		$year = date('Y');
+		$month = date('m');
+		$academicYear = ($month >= 4)
+			? $year . '-' . ($year + 1)
+			: ($year - 1) . '-' . $year;
+
+		$getData =  DB::table('students')
+				->where('school_code', $school->school_code)
+				->where('academic_year', $academicYear)
+				->where('class_id', $classId)
+				->where('custom_class_id', $customClassId)
+				->where('section_id', $sectionId)
+				->where('status','active');
+
+		if($testType == 'cwsnlist'){
+			$getData->where('students.is_pwd', '1')
+			->join('student_rpwd_mapping', 'students.id', '=', 'student_rpwd_mapping.student_id')
+	        ->join('pwd_types', 'student_rpwd_mapping.pwd_type_id', '=', 'pwd_types.id');
+
+	        // ->join('pwd_category_test_mapping', 'pwd_types.pwd_cat_id', '=', 'pwd_category_test_mapping.pwd_category_id');
+	        // ->where('pwd_types.pwd_cat_id', $cwsn_type);
+		}
+
+
+		$select = [
+	        'students.id',
+	        'students.rollno',
+	        'students.student_name',
+	        'students.user_id',
+	    ];
+
+	    if ($testType === 'cwsnlist') {
+	        $select[] = 'students.is_pwd';
+	        $select[] = 'pwd_types.disability_type';
+	    }
+
+
+		if ($testStatus == "all" && $testType != "cwsnlist") {
+
+			$students = $getData
+			->when((int) $classId >= 5, function ($query) {
+		  
+		            $query->where('students.is_pwd', '0');
+		        })
+			->select($select)->orderBy('rollno', 'asc')->get();
+
+			//$students = $getData->select($select)->distinct()->orderBy('students.rollno', 'asc')->get();
+
+		} else if ($testStatus == "remaining" && $testType == "allFmsTest") {
+			
+			$students = $getData->whereNotExists(function ($query) use ($skillReportId,$termMasterId) {
+					$query->select(DB::raw(1))
+						->from('skillreport_skilltype_termtype_mapping as mapping')
+						->whereRaw('mapping.student_id = students.id')
+						->where('mapping.skill_report_id', '=', $skillReportId)
+						->where('mapping.term_master_id', '=', $termMasterId);
+				})
+				// ->select('students.id', 'students.rollno', 'students.student_name', 'students.user_id')
+				->select($select)->distinct()
+				->orderBy('students.rollno', 'asc')->get();
+
+		} else if ($testStatus == "remaining" && $testType == "cwsnlist") {
+ 
+			$categoryId = (int) $request->input('cwsn_type');
+			$students = $getData->whereNotExists(function ($query) use ($termMasterId, $categoryId ) {
+		        $query->select(DB::raw(1))
+		            ->from('SeniorTestResults as mapping')
+		            ->join('skill_reports', 'skill_reports.id', '=', 'mapping.TestTypeID')
+		            ->join('TestTypeMaster', 'TestTypeMaster.TestTypeID', '=', 'skill_reports.TestTypeMasterID')
+		            ->where('TestTypeMaster.TestCategoryID', '=', $categoryId)
+		            ->whereRaw('mapping.StudentID = students.id')
+		            ->where('mapping.TermId', '=', $termMasterId);
+		    })
+		    ->select($select)
+		    ->distinct()
+		    ->orderBy('students.rollno', 'asc')
+		    ->get();
+
+
+		} else if ($testStatus == "all" && $testType == "cwsnlist") {
+
+			$students = $getData->select($select)->distinct()->orderBy('students.rollno', 'asc')->get();
+
+		} else {
+			
+			$students = $getData
+				->when((int) $classId >= 5, function ($query) {
+		            $query->where('students.is_pwd', '0');
+		        })
+			->whereNotExists(function ($query) use ($skillReportId,$termMasterId) {
+				$query->select(DB::raw(1))
+					->from('SeniorTestResults as mapping')
+					->whereRaw('mapping.StudentID = students.id')
+					->where('mapping.TestTypeID', '=', $skillReportId)
+					->where('mapping.TermId', '=', $termMasterId);
+			})
+			->select($select)->distinct()
+			->orderBy('students.rollno', 'asc')
+			->get();
+		}
+
+			
+	    return response()->json($students);
+	}
+
+
 	public function fetchStudentDetail(Request $request) {
 		
 		$classId = $request->class_id;
@@ -1966,7 +1996,6 @@ class AssessorAppController extends Controller
 	    return "Junior + Senior sync completed successfully. {$count} summary records updated.";
 	}
 
-	
 	public function uploadTestData(Request $request, DataTableListService $dataTable){
 
 		$title = "Upload Test Data";
@@ -2303,6 +2332,7 @@ class AssessorAppController extends Controller
 			->where('id', $schoolId)
 			->value('school_code');
 		try {
+
 			$validator = Validator::make($request->all(), [
 				'test_score' => [
 					'required',
@@ -2460,11 +2490,20 @@ class AssessorAppController extends Controller
 
 		} catch (\Throwable $e) {
 			
+			if ($log) {
+		        $log->update([
+		            'status' => 'failed',
+		            'message' => 'Queue dispatch failed: ' . $e->getMessage(),
+		            'is_active' => 'inactive',
+		            'completed_at' => now(), // if this column exists
+		        ]);
+		    }
+
 			return response()->json([
 				'error' => true,
 				'icon' => 'error',
 				'title' => 'Error',
-				'summary' => 'Import failed. Please try again later. ' . $e->getMessage(),
+				'summary' => 'Imports faileds. Please try again later. ' . $e->getMessage(),
 			]);
 		} finally {
 	        DB::table('test_import_status')->where('school_id', $schoolId)->update(['status' => 'idle', 'updated_at' => now()]);
@@ -2566,11 +2605,61 @@ class AssessorAppController extends Controller
     }
 	
 	
-	public function SubmitModifiedPushUpRecord(Request $request) {
+	public function SubmitModifiedPushUpRecord(Request $request) 
+	{
 		
-		echo "<pre>";
-		print_r($request->all());
-		die('--change the detail---');
+
+		$alldata = $request->all();
+		
+		$userId  = \Auth::id();
+		
+		if(Session::get('SelectSchoolId')) 	{	
+			$SchoolId = Session::get('SelectSchoolId');
+			
+		}else {			
+			$SchoolTrainers = DB::table('school_trainers')
+			->join('schools','schools.id','=','school_trainers.school_id')
+			->select('schools.school_name','schools.id','schools.logo')
+			->where('school_trainers.trainer_id',$userId)->where('school_trainers.status', 1)->get();
+			$SchoolId = $SchoolTrainers[0]->id;		  	
+		}		
+		
+		$TermMasterId =  $this->getTermId($SchoolId);
+
+		$student = Sstudent::where('id',$alldata['student_id'])->select('gender','dob')->first();
+		$dob = Carbon::parse($student->dob);
+		$studentAge = $dob->age;
+		$studentGender = $student->gender;
+		$ageGender = $studentAge . strtolower(substr($studentGender, 0, 1));
+
+		if($alldata['total_modified_push_up'] !='') {
+				
+	
+			$Result = new SeniorTestResult();
+			
+			$Result->SchoolID     = $alldata['SchoolId'];
+			$Result->StudentID    = $alldata['student_id'];
+			$Result->TermId       = $TermMasterId;
+			$Result->TestTypeID   = $alldata['skillReportId'];
+			$Result->Score   	  = $alldata['total_modified_push_up'];
+			$Result->created_at   = now();
+			$Result->CreatedBy    = $userId;
+			$Result->updated_at   = now();
+			$Result->ModifiedBy   = $userId;
+			$Result->wingspan       = $alldata['total_modified_push_up'];
+			$Result->save();
+		
+			$message = $this->TestMessage($alldata['student_id'],$alldata['skillReportId']);
+			return response()->json(['success' => true,'message' => $message]);
+		} else {
+			return response()->json(['success' => false,'message' => 'Something went wrong.']);
+		}
+	   
+	   
+    }
+	
+	
+	public function SubmitModifiedCurlUpRecord(Request $request)  {
    
 		$alldata = $request->all();
 		
@@ -2595,7 +2684,7 @@ class AssessorAppController extends Controller
 		$studentGender = $student->gender;
 		$ageGender = $studentAge . strtolower(substr($studentGender, 0, 1));
 
-		if($alldata['wingspan_height'] !='') {
+		if($alldata['total_modified_curl_up'] !='') {
 				
 	
 			$Result = new SeniorTestResult();
@@ -2604,12 +2693,12 @@ class AssessorAppController extends Controller
 			$Result->StudentID    = $alldata['student_id'];
 			$Result->TermId       = $TermMasterId;
 			$Result->TestTypeID   = $alldata['skillReportId'];
-			$Result->Score   	  = $alldata['wingspan_height'];
+			$Result->Score   	  = $alldata['total_modified_curl_up'];
 			$Result->created_at   = now();
 			$Result->CreatedBy    = $userId;
 			$Result->updated_at   = now();
 			$Result->ModifiedBy   = $userId;
-			$Result->wingspan       = $alldata['wingspan_height'];
+			$Result->wingspan       = $alldata['total_modified_curl_up'];
 			$Result->save();
 		
 			$message = $this->TestMessage($alldata['student_id'],$alldata['skillReportId']);

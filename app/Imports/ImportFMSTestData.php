@@ -46,7 +46,7 @@ class ImportFMSTestData implements ToCollection, WithHeadingRow, WithChunkReadin
         return 3;
     }
 
-    public function collection(Collection $rows)
+    public function collection(Collection $rows) : void
     {
         
         $this->insertData = [];

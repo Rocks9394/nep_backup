@@ -134,7 +134,7 @@ button.btn.btn-default.dropdown-toggle.form-control {
 
 	                        	<div id="error_msg" class="alert alert-danger pb-0 mt-1" style="display:none;text-align:left;"></div>
 		                        <div class="col-xl-12 d-none d-xl-block text-center mb-3">
-		                           <img src="{{ asset('public/assets/imgs/upload-data.svg') }}">
+		                           <img src="{{ asset('assets/imgs/upload-data.svg') }}">
 		                        </div>
 	                        </div>
 

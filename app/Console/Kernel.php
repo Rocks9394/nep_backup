@@ -48,9 +48,9 @@ class Kernel extends ConsoleKernel
             ->appendOutputTo(storage_path('logs/scheduler.log'));
 
         $schedule->command('schools:update-assessment')
-            // ->everyMinute()
-            ->dailyAt('02:00')
-            ->timezone('Asia/Kolkata')
+            ->everyFourHours()
+            // ->dailyAt('14:54')
+            // ->timezone('Asia/Kolkata')
             ->withoutOverlapping(3600)
             ->onOneServer()
             ->runInBackground()

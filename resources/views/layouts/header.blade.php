@@ -56,26 +56,26 @@
                     <div class="navbar-collapse collapse order-md-1 mob-dropdown" id="navbarNav">
                         <ul class="navbar-nav">
                             <li class="nav-item {{ (request()->is('sports')) ? 'active' : '' }}">
-                                <a class="nav-link {{ (request()->is('sports')) ? 'active' : '' }}" href="{{ route('sports') }}">Sports</a>
+                                <a class="nav-link {{-- (request()->is('sports')) ? 'active' : '' --}}" href="{{-- route('sports') --}}">Sports</a>
                             </li>
                             <li class="nav-item custom-nav-link dropdown {{ (request()->is('academics')) ? 'active' : '' }}">
-                                <a class="nav-link {{ (request()->is('academics')) ? 'active' : '' }}" href="{{ route('academics') }}">Academic</a>
+                                <a class="nav-link {{-- (request()->is('academics')) ? 'active' : '' --}}" href="{{-- route('academics') --}}">Academic</a>
                             </li>
 
                             <li class="nav-item dropdown{{ (request()->is('activities')) ? 'active' : '' }}">
-                                <a class="nav-link dropdown-toggle {{ (request()->is('activities')) ? 'active' : '' }}" href="{{ route('activities') }}" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">Activities
+                                <a class="nav-link dropdown-toggle {{-- (request()->is('activities')) ? 'active' : '' --}}" href="{{-- route('activities') --}}" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">Activities
 
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('addactivity') }}">Add Activity</a>
-                                    <a class="dropdown-item" href="{{ route('myactivities') }}">My Activities</a>
-                                    <a class="dropdown-item" href="{{ route('activities') }}">All Activities</a>
+                                    <a class="dropdown-item" href="{{-- route('addactivity') --}}">Add Activity</a>
+                                    <a class="dropdown-item" href="{{-- route('myactivities') --}}">My Activities</a>
+                                    <a class="dropdown-item" href="{{-- route('activities') --}}">All Activities</a>
                                 </div>
 
                             </li>
 
-                            <li class="nav-item {{ (request()->is('userstatus')) ? 'active' : '' }}">
-                                <a class="nav-link {{ (request()->is('userstatus')) ? 'active' : '' }}" href="{{ route('userstatus') }}">Activity Status</a>
+                            <li class="nav-item {{-- (request()->is('userstatus')) ? 'active' : '' --}}">
+                                <a class="nav-link {{-- (request()->is('userstatus')) ? 'active' : '' --}}" href="{{-- route('userstatus') --}}">Activity Status</a>
                             </li>
 
 
