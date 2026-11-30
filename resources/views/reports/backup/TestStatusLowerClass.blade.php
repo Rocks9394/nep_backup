@@ -94,7 +94,7 @@
 @push('page-script')
 
 <!-- Keep only these DataTables scripts (remove all others) -->
-<!-- <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<!-- <script src="{{ asset('resources/js/jquery.min.js' ) }}"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
 <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
@@ -300,7 +300,7 @@ $(document).ready(function() {
         
             let $dropdown2 = $(`
                 <div class="dropdown" style="display:inline-block;">
-                    <button class="form-control dropdown-toggle" type="button" data-toggle="dropdown" id="test_count_label">
+                    <button class="form-control dropdown-toggle" type="button" data-bs-toggle="dropdown" id="test_count_label">
                         All Tests <span class="caret"></span>
                     </button>
                     <ul class="dropdown-menu" style="padding:30px; max-height:300px; overflow:auto; min-width:250px;">

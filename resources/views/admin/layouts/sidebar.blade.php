@@ -108,7 +108,7 @@
 			<!-- 
 				@if($admins_role == '1')
 				<li class="nav-item">
-				    <a id="stoclsmyBtn" style="cursor:pointer;color: #007bff;" data-toggle="modal" data-target="#stoclsmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Subject To Class ) </i></a>
+				    <a id="stoclsmyBtn" style="cursor:pointer;color: #007bff;" data-bs-toggle="modal" data-bs-target="#stoclsmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Subject To Class ) </i></a>
 				</li>
 				@endif
 				

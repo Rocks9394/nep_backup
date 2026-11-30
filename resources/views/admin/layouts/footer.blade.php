@@ -4,7 +4,7 @@
 <script>
   $.widget.bridge('uibutton', $.ui.button);  
 </script>
-<script src="{{ asset('admin-assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('resources/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('admin-assets/plugins/daterangepicker/daterangepicker.js') }}"></script>
 <!--<script src="{{ asset('admin-assets/plugins/summernote/summernote-bs4.min.js') }}"></script> -->
 <script src="{{ asset('admin-assets/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js') }}"></script>

@@ -59,18 +59,18 @@
                           Name
                       </th>
                       
-                      <th class="text-left">
+                      <th class="text-start">
                           Email
                       </th>
 					  <th>
                          Phone
                       </th>
                       
-                      <th class="text-left">
+                      <th class="text-start">
                           State/District
                       </th>
 					  
-					  <th class ="text-right">
+					  <th class ="text-end">
                           Action
                       </th>
 					  
@@ -132,7 +132,7 @@
     <!-- /.content -->
   </div>
 
-       <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+       <script src="{{ asset('resources/js/jquery.min.js' ) }}"></script>
 <script type="text/javascript">
 function getroleChange(userid,roleid)
 {

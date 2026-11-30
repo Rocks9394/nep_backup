@@ -50,7 +50,7 @@
 									<li>{{ $error }}</li>
 								@endforeach
 							</ul>
-							<button type="button" class="close" data-dismiss="alert">&times;</button>
+							<button type="button" class="close" data-bs-dismiss="alert">&times;</button>
 						</div>
 					@endif
 				</div>
@@ -65,7 +65,7 @@
 							@csrf
 							@method('PUT')
 							
-							<h2 class="card-title text-left mt-1 mb-4">School Details</h2> 
+							<h2 class="card-title text-start mt-1 mb-4">School Details</h2> 
 							<!-- School Code (readonly) -->
 							<div class="form-row">
 								<div class="form-group col-md-3">
@@ -360,7 +360,7 @@
 
 							<!-- Submit Buttons -->
 							<div class="d-flex justify-content-end mt-5">
-								<a type="button" class="btn btn-secondary mr-2" href="{{ route('filldart.dashboard')}}">Cancel</a>
+								<a type="button" class="btn btn-secondary me-2" href="{{ route('filldart.dashboard')}}">Cancel</a>
 								<button type="submit" class="btn btn-primary">Update Profile</button>
 							</div>
 						</form>

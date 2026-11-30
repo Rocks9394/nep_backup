@@ -34,12 +34,12 @@
                     <div class="col-12 d-sm-none d-md-none d-xs-block"><span class="mob-pg-heading">Sports</span></div>
                     <div class="col-12 col-md-12 col-lg-2">
                         <div class="shot-contnts btn-group">
-                            <button type="button" data-target="#activity_from_div" id="btn1" class="btn btn-light active <?=$act1?>"><span
+                            <button type="button" data-bs-target="#activity_from_div" id="btn1" class="btn btn-light active <?=$act1?>"><span
                                     class="flt-txt">By Fillter</span><svg class="filter-i"
                                     xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
                                     <path d="M23 0l-8.412 15h-5.215l-8.373-15h22zm-13 17v7h4v-7h-4z" />
                                 </svg></button>
-                            <button type="button" data-target="#activity_search_div" id="btn2" class="btn btn-light <?=$act2?>"><span
+                            <button type="button" data-bs-target="#activity_search_div" id="btn2" class="btn btn-light <?=$act2?>"><span
                                     class="flt-txt">By Search</span><svg class="serach-i"
                                     xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
                                     <path
@@ -185,7 +185,7 @@
             @else
             <div class="col-12 col-md-6 offset-md-3">
                 
-                    <div class="pg-not-found pt-3 pl-2 pb-4 pr-5 mt-4 mb-4">
+                    <div class="pg-not-found pt-3 ps-2 pb-4 pe-5 mt-4 mb-4">
 						
                         <figure class="pt-3"><img src="{{ asset('resources/images/no-data-found.png') }}"
                                 class="card-img-top attachment-post-thumbnail size-post-thumbnail wp-post-image"

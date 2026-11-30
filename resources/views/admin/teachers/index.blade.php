@@ -65,17 +65,17 @@
                           Name
                       </th>
                       
-                      <th class="text-left">
+                      <th class="text-start">
                           Email
                       </th>
 					  <th>
                          Phone
                       </th>
                       
-                      <th class="text-left">
+                      <th class="text-start">
                           State/District
                       </th>
-					  <th class="text-left">
+					  <th class="text-start">
                           Action
                       </th>
 					  

@@ -54,7 +54,7 @@
                 </div>
                 <div class="col-12 col-md-6">
                     <div class="form">
-                        <h3 class="mb-2 mt-4 text-left label">Initial Position</h3>
+                        <h3 class="mb-2 mt-4 text-start label">Initial Position</h3>
                         <div class="input-group input-group__2 mb-3">
                             <span class="form-control">
                                 <label for="initial_cm_id" class="form-label">Cms</label>
@@ -71,7 +71,7 @@
 
                 <div class="col-12 col-md-6">
                     <div class="form">
-                        <h3 class="mb-2 mt-4 text-left label">Final Position</h3>
+                        <h3 class="mb-2 mt-4 text-start label">Final Position</h3>
                         <div class="input-group input-group__2 mb-3">
                             <span class="form-control">
                                 <label for="final_cm_id" class="form-label">Cms</label>

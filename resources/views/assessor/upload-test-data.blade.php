@@ -63,12 +63,12 @@
 				<x:back-button title="{{$title}}" >
 					<x-slot name="actionsOutside">
 				        <div class="d-flex">				        	
-				        	<a type="button" id="upload_btn" class="btn btn-primary text-light text-center custome-btn-i w-100 mr-2"
-                            data-toggle="modal" data-target="#uploadtestdata">
+				        	<a type="button" id="upload_btn" class="btn btn-primary text-light text-center custome-btn-i w-100 me-2"
+                            data-bs-toggle="modal" data-bs-target="#uploadtestdata">
                             <i class="fa-solid fa-upload"></i>Upload Data
                             </a>
                             @if($logs->isNotEmpty())
-                            <a type="button" class="btn btn-primary custome-btn-i w-100" data-toggle="modal" data-target="#testHistoryModal">
+                            <a type="button" class="btn btn-primary custome-btn-i w-100" data-bs-toggle="modal" data-bs-target="#testHistoryModal">
                                 View History
                             </a>
                             @endif

@@ -35,7 +35,7 @@
 									   //echo "<br>";print_r($conc->name);
 								 ?> 
                                     <li>
-									 <a href="#homeSubmenu<?=$conc->id?>" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle"><span class="chptr-nm">Concept <?=$i+1?></span><p><?=$conc->name?></p></a>
+									 <a href="#homeSubmenu<?=$conc->id?>" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle"><span class="chptr-nm">Concept <?=$i+1?></span><p><?=$conc->name?></p></a>
                                        
                                          <ul class="collapse show list-unstyled" id="aboutSubmenu<?=$conc->id?>" style="">
                                           <?php 

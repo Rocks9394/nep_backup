@@ -18,7 +18,7 @@
             <div class="concepts-area">
                 <div class="row">
                     <div class="col-12 col-lg-4">
-                        <div class="card card-details ml-0 ml-lg-3">
+                        <div class="card card-details ms-0 ml-lg-3">
                           <button class="goback back-btn" onclick="goBack()"><img src="{{ asset('resources/images').'/'.'back-arrow.png'}}" alt=""><span class="back-to-chptr"><svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd"><path d="M2.117 12l7.527 6.235-.644.765-9-7.521 9-7.479.645.764-7.529 6.236h21.884v1h-21.883z"/></svg>Back to Chapters</span></button>
 						   <?php
 						   

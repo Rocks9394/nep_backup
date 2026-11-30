@@ -23,8 +23,7 @@
 	<link rel="stylesheet" href="{{ asset('resources/css/admin-style.css') }}"> 
 	<link rel="stylesheet" href="{{ asset('admin-assets/plugins/select2/css/select2.min.css') }}">
 	<link rel="stylesheet" href="{{ asset('admin-assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') }}">  
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js" type="text/javascript"></script>
-	<script src="{{ asset('admin-assets/plugins/jquery/jquery.min.js') }}"></script>
+	<script src="{{ asset('resources/js/jquery.min.js') }}"></script>
 	<link rel="pr econnect" href="https://fonts.gstatic.com">
 	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&amp;display=swap" rel="stylesheet">
 	<script src="https://cdn.ckeditor.com/ckeditor5/23.0.0/classic/ckeditor.js"></script>

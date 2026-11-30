@@ -41,7 +41,7 @@
         <div class="card-header">
         <div class="row">
         <div class="col-md-2">
-         <a href="{{ route('admin.bulkconcepts.create') }}"> <input type="submit" value="Create New {{$title}}" class="btn btn-sm btn-success float-left"> </a>
+         <a href="{{ route('admin.bulkconcepts.create') }}"> <input type="submit" value="Create New {{$title}}" class="btn btn-sm btn-success float-start"> </a>
           <br>
         </div>
         <div class="col-md-10">

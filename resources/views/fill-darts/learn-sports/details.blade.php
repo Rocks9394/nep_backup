@@ -23,7 +23,7 @@
          <div class="concepts-area">
             <div class="row">
                <div class="col-lg-4 col-xl-3 d-none d-sm-none d-md-none d-lg-block">
-                  <div class="chapter-menu ml-0 ml-lg-2">
+                  <div class="chapter-menu ms-0 ml-lg-2">
                     <nav id="sidebar">
 
                         <div class="sidebar-header"> <h1>{{ $topic_details->sport_name }}</h1> </div>
@@ -32,7 +32,7 @@
                             @foreach($chapters_details as $key => $details)
                                 @if( $key === $topic_details->chapter)                                    
                                     <li class="active">
-                                        <a href="#{{ $key }}" data-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                                        <a href="#{{ $key }}" data-bs-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
                                             <span class="chptr-nm">{{ $key }}</span> <p>{{ $details['chapter_name'] }}</p>
                                         </a>
 
@@ -48,7 +48,7 @@
                                     </li>
                                 @else
                                     <li>
-                                        <a href="#{{ $key }}" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                                        <a href="#{{ $key }}" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
                                             <span class="chptr-nm">{{ $key }}</span>
                                             <p>{{ $details['chapter_name'] }}</p>
                                         </a>

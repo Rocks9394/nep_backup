@@ -112,7 +112,7 @@
                 <div class="form-row my-2">
                     <div class="col-12">
                         <div class="lanes">
-                            <h3 class="mb-2 mt-1 text-left"><strong>Select no. of athletes to track</strong></h3>
+                            <h3 class="mb-2 mt-1 text-start"><strong>Select no. of athletes to track</strong></h3>
 
                             <ul id="select_lane">
                                 <li><a href="javascript:void(0)" data-lane-no="1">1</a></li>
@@ -368,15 +368,15 @@
         li.innerHTML = `
             <div class="list-item">
                 <div class="std-rank mb-0">
-                    <div class="rank mr-4">
+                    <div class="rank me-4">
                         <p><span class="h6 student-name">Student Name </span>&nbsp;|&nbsp;<span class="student-reg"> Registration Number: </span> </p>
                          <p><span class="student-class">Class </span>&nbsp;|&nbsp; Roll No:<span class="student_roll_no">  </span> </p>              
                         <input type="hidden" class="student-id" name="students[${liCount}][id]" />
                     </div>
 
                     <div class="mt-2 mt-md-0">
-                        <div class="mr-1 d-flex align-items-center">
-                            <i class="bi bi-stopwatch mr-1"></i>
+                        <div class="me-1 d-flex align-items-center">
+                            <i class="bi bi-stopwatch me-1"></i>
                             <span>Rank ${liCount} Time:</span>
                         </div>
                         <div class="score">${String(minute).padStart(2,'0')}:${String(second).padStart(2,'0')}:${String(milisecond).padStart(2,'0')}</div>
@@ -384,8 +384,8 @@
                     </div>
                 </div>
                 <div class="d-flex align-items-center">
-                    <a href="#a" data-toggle="modal" data-target=".bd-example-modal-lg"
-                        class="btn btn-outline-secondary px-3 ml-0 d-flex justify-content-center align-items-center border-btn add-student-btn"
+                    <a href="#a" data-bs-toggle="modal" data-bs-target=".bd-example-modal-lg"
+                        class="btn btn-outline-secondary px-3 ms-0 d-flex justify-content-center align-items-center border-btn add-student-btn"
                         data-rank="${liCount}" style="gap: 5px">
                         <span>Add</span>
                     </a>
@@ -537,7 +537,7 @@
                     }
                     
                     item.setAttribute('data-rank', newRank);
-                    const rankSpan = item.querySelector('.mr-1 span');
+                    const rankSpan = item.querySelector('.me-1 span');
                     if (rankSpan) {
                         rankSpan.textContent = `Rank ${newRank} Time:`;
                     }

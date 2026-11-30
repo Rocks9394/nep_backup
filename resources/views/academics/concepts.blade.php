@@ -19,7 +19,7 @@
     <div class="concepts-area">
         <div class="row">
             <div class="col-12 col-lg-4">
-                <div class="card card-details ml-0 ml-lg-3">
+                <div class="card card-details ms-0 ml-lg-3">
                     <button onclick="goBack()" href="" class="goback back-btn"><img
                             src="{{ asset('resources/images').'/'.'back-arrow.png'}}" alt="back btn"><span
                             class="back-to-chptr"><svg width="24" height="24" xmlns="http://www.w3.org/2000/svg"
@@ -76,8 +76,8 @@
                     <div class="col">
                         <div class="heading-rw">
                             <h2>Concepts | Learning Objectives</h2>
-                            <button class="btn btn-primary expand_btn" type="button" data-toggle="collapse"
-                                data-target=".multi-collapse" aria-expanded="false"
+                            <button class="btn btn-primary expand_btn" type="button" data-bs-toggle="collapse"
+                                data-bs-target=".multi-collapse" aria-expanded="false"
                                 aria-controls="multicollapse1 multicollapse2">
                                 <span><svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd"
                                         clip-rule="evenodd">
@@ -101,7 +101,7 @@
 
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="btn btn-link concept-head" data-toggle="collapse" href="#multicollapse<?=$i?>"
+                            <h3 class="btn btn-link concept-head" data-bs-toggle="collapse" href="#multicollapse<?=$i?>"
                                 role="button" aria-expanded="false" aria-controls="multicollapse<?=$i?>">
                                 <?=$i?>. <?=$conc->name?>
                                 <span class="open-i"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
@@ -154,7 +154,7 @@
                                     <div class="activities-add-rw mb-2 pb-2">
                                         <h5 class="">{{ $totalact }} Activities </h5>
 
-                                        <!-- <div class="action-btns add-act-btn-div ml-3">
+                                        <!-- <div class="action-btns add-act-btn-div ms-3">
                                             <a href="{{ route('addactivity' , [$conc->id] ) }}"
                                                 class="add-act-link btn btn-sm btn-link" target="_blank">
                                                 <span>+</span> Add Activity
@@ -239,7 +239,7 @@
 </div>
 </div>-->
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="{{ asset('resources/js/jquery.min.js' ) }}"></script>
 <script type="text/javascript">
 function goBack() {
     window.history.back();

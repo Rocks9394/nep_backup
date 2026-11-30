@@ -13,7 +13,7 @@
 			<div class="row">
 				<div class="col-md-2">
 					<h1 class="act-header">Sports/Skills</h1>					
-					   <a href="{{ route('admin.sportskills.create') }}"> <input type="submit" value="Add New Sport" class="btn btn-success float-right"> </a>
+					   <a href="{{ route('admin.sportskills.create') }}"> <input type="submit" value="Add New Sport" class="btn btn-success float-end"> </a>
 				</div>
 				<div class="col-md-10">
 					
@@ -29,7 +29,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-tools">
-			 <a href="{{ route('admin.sportskills.create') }}"> <input type="submit" value="Add New Sport" class="btn btn-success float-right"> </a>
+			 <a href="{{ route('admin.sportskills.create') }}"> <input type="submit" value="Add New Sport" class="btn btn-success float-end"> </a>
           </div>
         </div>
 		

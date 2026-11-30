@@ -118,7 +118,7 @@
       </form>
    </div>
 </main>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{{ asset('resources/js/jquery.min.js' ) }}"></script>
 
    <script>
       $(document).ready(function () {

@@ -37,7 +37,7 @@
         <div class="card-header">
         <div class="row">
         <div class="col-md-2">
-         <a href="{{ route('admin.actweakness.create') }}"> <input type="submit" value="Create Activity Weakness" class="btn btn-sm btn-success float-left"> </a>
+         <a href="{{ route('admin.actweakness.create') }}"> <input type="submit" value="Create Activity Weakness" class="btn btn-sm btn-success float-start"> </a>
           <br>
         </div>
         <div class="col-md-10">

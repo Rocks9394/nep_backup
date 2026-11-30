@@ -18,7 +18,7 @@
     </h1>
 
     @isset($actionsOutside)
-        <div class="ml-auto">
+        <div class="ms-auto">
             {{ $actionsOutside }}
         </div>
     @endisset

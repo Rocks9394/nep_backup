@@ -72,7 +72,7 @@
       {{--   <div class="card-body text-center d-flex flex-column align-items-center justify-content-center">
             <label class="form-label font-weight-bold text-uppercase text-muted tracking-wide mb-2" style="font-size: 0.8rem;">Select Dumbbell Weight</label>
 
-            <div class="btn-group btn-group-toggle theme-btn-group d-inline-flex" data-toggle="buttons" style="max-width: fit-content; width: 100%;">
+            <div class="btn-group btn-group-toggle theme-btn-group d-inline-flex" data-bs-toggle="buttons" style="max-width: fit-content; width: 100%;">
                 <label class="btn btn-outline-theme font-weight-bold px-3 py-2 active">
                     <input type="radio" name="weight_selector" value="0.5kg" autocomplete="off" checked> 0.5 kg
                 </label>

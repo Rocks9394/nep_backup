@@ -457,7 +457,7 @@
                 <table width="600" cellpadding="0" cellspacing="0" border="0" class="container" style="font-size:14px;">
                   <tr>
                     <td>
-                      <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordion">
+                      <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-bs-parent="#accordion">
                         <div class="card-body p-0">
                           <table class="table table-bordered mt-4" border="1" width="600" cellpadding="4" cellspacing="0" style="border-color: #292775; text-align: left; font-size:14px;">
                             <thead style="background-color: #292775; color: #FFFFFF;">

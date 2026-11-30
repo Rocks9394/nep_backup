@@ -50,7 +50,7 @@
                 <div class="col-lg-4 col-6">
                     <div class="small-box bg-success">
                         <div class="inner">
-                            <h3 class="counter" data-target="{{ $regSchools }}">0</h3>
+                            <h3 class="counter" data-bs-target="{{ $regSchools }}">0</h3>
                             <p>Registered Schools</p>
                         </div>
                         <div class="icon">
@@ -62,7 +62,7 @@
                 <div class="col-lg-4 col-6">
                     <div class="small-box bg-warning">
                         <div class="inner">
-                            <h3 class="counter" data-target="{{ $regTrainers }}">0</h3>
+                            <h3 class="counter" data-bs-target="{{ $regTrainers }}">0</h3>
                             <p>Registered Trainers</p>
                         </div>
                         <div class="icon">
@@ -74,7 +74,7 @@
                 <div class="col-lg-4 col-6">
                     <div class="small-box bg-info">
                         <div class="inner">
-                            <h3 class="counter" data-target="{{ $totalStudents }}">0</h3>
+                            <h3 class="counter" data-bs-target="{{ $totalStudents }}">0</h3>
                             <p>Total Students</p>
                         </div>
                         <div class="icon">

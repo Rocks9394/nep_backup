@@ -57,7 +57,7 @@
                     <h4 class="font-weight-bold text-uppercase mb-1" style="font-size: 1.1rem;">Right Arm Stretch</h4>
                     <p class="small mb-2 text-muted">(Right arm over right shoulder,  fingertips touching)</p>
                     
-                    <!-- REMOVED data-toggle="buttons" to prevent Bootstrap conflicts -->
+                    <!-- REMOVED data-bs-toggle="buttons" to prevent Bootstrap conflicts -->
                     <div class="btn-group w-100 shoulder-toggle">
                         <label class="btn btn-outline-danger font-weight-bold w-50" style="border-top-left-radius: 20px; border-bottom-left-radius: 20px;">
                             <input type="radio" name="right_shoulder_status" id="right_fail" value="0" autocomplete="off" class="d-none"> FAIL

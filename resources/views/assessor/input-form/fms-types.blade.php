@@ -42,7 +42,7 @@
                             <div class="list-group mb-4">
 
                                 @foreach($skillTypes as $key => $val)
-                                <label class="list-group-item pr-3">
+                                <label class="list-group-item pe-3">
                                     <input class="form-check-input me-1" name="description[]" type="checkbox" value="{{ $val->id }}">
                                     {{ $val->description }}
                                 </label>

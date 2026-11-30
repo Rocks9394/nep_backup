@@ -197,7 +197,7 @@
             <div class="col-12 col-md-12 col-lg-12 apst">
                 <div class="user-information backgroud-01 w-100">
                 <img src="{{ asset('resources/images/avtar.png') }}" class="d-inline-block align-top" height="35" alt="avtar">
-                <div class="left-text pl-3 w-50 user-u-info">
+                <div class="left-text ps-3 w-50 user-u-info">
                     <h2>{{ Auth::guard('sstudent')->user()->student_name }}</h2>
                     <h3>{{$studentAge}} Years, {{$studentData->gender}}</h3>
                 </div>
@@ -392,13 +392,13 @@
         
         <div class="form-row download-report mb-5">
             <div class="col-12 col-sm-4 col-lg-4 mb-3">
-                {{-- <a href="#" class="btn btn-primary btn-lg w-100" data-toggle="tooltip" data-placement="top" title="End of the term"> --}}
+                {{-- <a href="#" class="btn btn-primary btn-lg w-100" data-bs-toggle="tooltip" data-bs-placement="top" title="End of the term"> --}}
                 <a href="{{$view_link}}" class="btn btn-primary btn-lg w-100" target="_blank">
                     View Report 
                 </a>
             </div>
             <div class="col-12 col-sm-4 col-lg-4 mb-3">
-                {{-- <a href="#" class="btn btn-primary btn-lg w-100" data-toggle="tooltip" data-placement="top" title="End of the term"> --}}
+                {{-- <a href="#" class="btn btn-primary btn-lg w-100" data-bs-toggle="tooltip" data-bs-placement="top" title="End of the term"> --}}
                 <a href="{{$download_link}}" class="btn btn-primary btn-lg w-100" target="_blank">
                     Download Report 
                 </a>

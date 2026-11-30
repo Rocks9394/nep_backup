@@ -54,21 +54,21 @@ h4.text-uppercase {
                     
                     <div class="d-flex flex-column gap-2">                       
                                                
-                        <label class="list-group-item pr-3">
+                        <label class="list-group-item pe-3">
                             <input type="radio" name="left_apley_level" value="3" onchange="syncApleyPayload()">
-                            <strong class="ml-2">Score 3:</strong> Touches superior medial angle of opposite scapula
+                            <strong class="ms-2">Score 3:</strong> Touches superior medial angle of opposite scapula
                         </label>
-                        <label class="list-group-item pr-3">
+                        <label class="list-group-item pe-3">
                             <input type="radio" name="left_apley_level" value="2" onchange="syncApleyPayload()">
-                            <strong class="ml-2">Score 2:</strong> Touches the top of the head
+                            <strong class="ms-2">Score 2:</strong> Touches the top of the head
                         </label>
-                         <label class="list-group-item pr-3">
+                         <label class="list-group-item pe-3">
                             <input type="radio" name="left_apley_level" value="1" onchange="syncApleyPayload()">
-                            <strong class="ml-2">Score 1:</strong> Touches the mouth cleanly
+                            <strong class="ms-2">Score 1:</strong> Touches the mouth cleanly
                         </label>
-                        <label class="list-group-item pr-3">
+                        <label class="list-group-item pe-3">
                             <input type="radio" name="left_apley_level" value="0" onchange="syncApleyPayload()" checked>
-                            <strong class="ml-2">Score 0:</strong> Unable to touch the mouth
+                            <strong class="ms-2">Score 0:</strong> Unable to touch the mouth
                         </label>
                     </div>
                 </div>
@@ -82,21 +82,21 @@ h4.text-uppercase {
                     <p class="small text-muted text-center mb-1">Reaching towards Left side landmarks</p>
                     
                     <div class="d-flex flex-column gap-2">
-                        <label class="list-group-item pr-3">
+                        <label class="list-group-item pe-3">
                             <input type="radio" name="right_apley_level" value="3" onchange="syncApleyPayload()">
-                            <strong class="ml-2">Score 3:</strong> Touches superior medial angle of opposite scapula
+                            <strong class="ms-2">Score 3:</strong> Touches superior medial angle of opposite scapula
                         </label>
-                        <label class="list-group-item pr-3">
+                        <label class="list-group-item pe-3">
                             <input type="radio" name="right_apley_level" value="2" onchange="syncApleyPayload()">
-                            <strong class="ml-2">Score 2:</strong> Touches the top of the head
+                            <strong class="ms-2">Score 2:</strong> Touches the top of the head
                         </label>
-                        <label class="list-group-item pr-3">
+                        <label class="list-group-item pe-3">
                             <input type="radio" name="right_apley_level" value="1" onchange="syncApleyPayload()">
-                            <strong class="ml-2">Score 1:</strong> Touches the mouth cleanly
+                            <strong class="ms-2">Score 1:</strong> Touches the mouth cleanly
                         </label>
-                        <label class="list-group-item pr-3">
+                        <label class="list-group-item pe-3">
                             <input type="radio" name="right_apley_level" value="0" onchange="syncApleyPayload()" checked>
-                            <strong class="ml-2">Score 0:</strong> Unable to touch the mouth
+                            <strong class="ms-2">Score 0:</strong> Unable to touch the mouth
                         </label>
                     </div>
                 </div>

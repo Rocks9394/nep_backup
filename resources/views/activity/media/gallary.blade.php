@@ -290,8 +290,8 @@
                         </div>
                     </div>
                     <div class="col-auto">
-                        <a type="button" id="upload_btn" class="btn btn-primary text-light text-center custome-btn-i w-100 mr-2"
-                        data-toggle="modal" data-target="#exampleModalLong">
+                        <a type="button" id="upload_btn" class="btn btn-primary text-light text-center custome-btn-i w-100 me-2"
+                        data-bs-toggle="modal" data-bs-target="#exampleModalLong">
                         <i class="fa-solid fa-upload"></i>Upload
                         </a>                       
                     </div>
@@ -302,10 +302,10 @@
                     <div class="tabs-pnl text-center mt-4">
                         <ul class="nav nav-pills mb-3 justify-content-center" id="pills-tab" role="tablist">
                             <li class="nav-item mx-1">
-                                <a class="nav-link active" id="pills-media-tab" data-toggle="pill" href="#pills-media" role="tab" aria-controls="pills-media" aria-selected="true">Photos</a>
+                                <a class="nav-link active" id="pills-media-tab" data-bs-toggle="pill" href="#pills-media" role="tab" aria-controls="pills-media" aria-selected="true">Photos</a>
                             </li>
                             <li class="nav-item mx-1">
-                                <a class="nav-link" id="pills-videos-tab" data-toggle="pill" href="#pills-videos" role="tab" aria-controls="pills-videos" aria-selected="false">Videos</a>
+                                <a class="nav-link" id="pills-videos-tab" data-bs-toggle="pill" href="#pills-videos" role="tab" aria-controls="pills-videos" aria-selected="false">Videos</a>
                             </li>
                         </ul>
                     </div>
@@ -334,7 +334,7 @@
                                                         @endif
                                                     </div>
 
-                                                    <div class="card-body text-left">
+                                                    <div class="card-body text-start">
                                                         <h5 class="card-title">
                                                             {{ $group->first()->activity ? $group->first()->activity->title : 'Activity' }}
                                                         </h5>
@@ -382,7 +382,7 @@
                                                         </video>
                                                         @endif
                                                     </div>
-                                                    <div class="card-body text-left">
+                                                    <div class="card-body text-start">
                                                         <h5 class="card-title">{{ $group->first()->activity ? $group->first()->activity->title : 'Activity Video' }}</h5>
                                                         <div class="card-text d-flex justify-content-between">
                                                             <span>Date: {{ optional($group->first()->date)->format('d M Y') ?? 'N/A' }}</span>
@@ -594,7 +594,7 @@
         </div>
         <div class="media-files" style="display:none;">
             <h4><span>0</span> files uploaded successfully</h4>  
-            <div class="upload-list pr-3">
+            <div class="upload-list pe-3">
                 <div class="thumb">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-file-play" viewBox="0 0 16 16">
                         <path d="M6 10.117V5.883a.5.5 0 0 1 .757-.429l3.528 2.117a.5.5 0 0 1 0 .858l-3.528 2.117a.5.5 0 0 1-.757-.43z"/>
@@ -618,7 +618,7 @@
                     <!-- <p>3.22 MB</p> -->
                 </div>
             </div>
-            <div class="upload-list pr-3">
+            <div class="upload-list pe-3">
                 <div class="thumb">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-file-play" viewBox="0 0 16 16">
                         <path d="M6 10.117V5.883a.5.5 0 0 1 .757-.429l3.528 2.117a.5.5 0 0 1 0 .858l-3.528 2.117a.5.5 0 0 1-.757-.43z"/>
@@ -645,7 +645,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="upload-list pr-3">
+            <div class="upload-list pe-3">
                 <div class="thumb">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-file-image" viewBox="0 0 16 16">
                         <path d="M8.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
@@ -674,7 +674,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="upload-list pr-3">
+            <div class="upload-list pe-3">
                 <div class="thumb">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-file-image" viewBox="0 0 16 16">
                         <path d="M8.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
@@ -706,7 +706,7 @@
         </div>
       </div>
     <div class="modal-footer p-4">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
         <button type="button" class="btn btn-primary" id="saveBtn">Save</button>
       </div>
     </div>
@@ -1052,7 +1052,7 @@
 
         for (let i = 0; i < files.length; i++) {
             const fileItem = document.createElement('div');
-            fileItem.className = 'upload-list pr-3';
+            fileItem.className = 'upload-list pe-3';
             fileItem.innerHTML = `
                 <div class="thumb">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-file-play" viewBox="0 0 16 16">

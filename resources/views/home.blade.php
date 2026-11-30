@@ -3,7 +3,7 @@
 @section('content')
    <div class="pg-yallow-color">
         <div class="fillter-rw navbar-expand-lg">
-            <!--<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#fillter" aria-controls="fillter" aria-expanded="false" aria-label="Toggle navigation">
+            <!--<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#fillter" aria-controls="fillter" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M23 0l-8.412 15h-5.215l-8.373-15h22zm-13 17v7h4v-7h-4z"/></svg></span>
             </button> -->

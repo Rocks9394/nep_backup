@@ -5,7 +5,7 @@
         <ul class="lisst-unstyled components">
             <!--
             <li class="active">
-                <a href="#foodSubmenu" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">DropDown
+                <a href="#foodSubmenu" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">DropDown
                     Menu</a>
                 <ul class="collapse lisst-unstyled" id="foodSubmenu">
                     <li><a href="#">jQuery</a></li>

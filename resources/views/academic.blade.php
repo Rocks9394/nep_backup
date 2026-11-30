@@ -656,7 +656,7 @@
 			@else
            <div class="col-12 col-md-6 offset-md-3 col-lg-6 offset-lg-3 col-xl-4 offset-xl-4">
                 
-                    <div class="pg-not-found pt-3 pl-2 pb-4 pr-5 mt-4 mb-4">
+                    <div class="pg-not-found pt-3 ps-2 pb-4 pe-5 mt-4 mb-4">
 
                         <figure class="pt-3"><img src="{{ asset('resources/images/no-data-found.png') }}"
                                 class="card-img-top attachment-post-thumbnail size-post-thumbnail wp-post-image"

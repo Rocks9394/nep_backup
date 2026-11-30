@@ -234,7 +234,7 @@
                  </div>
 
                  <div class="form-group col-12 col-sm-12 col-md-2 mt-4 pt-0">
-                     <button class="btn btn-primary d-block w-100 mt-2 submit_btn" type="button" data-toggle="collapse" data-target="#skill_report" aria-expanded="false" aria-controls="skill_report"> View All  </button>
+                     <button class="btn btn-primary d-block w-100 mt-2 submit_btn" type="button" data-bs-toggle="collapse" data-bs-target="#skill_report" aria-expanded="false" aria-controls="skill_report"> View All  </button>
                  </div>
 
               </div>
@@ -267,7 +267,7 @@
                     <td>A</td>
                     <td>1234</td>
                     <td>dd/mm/yyyy</td>
-                    <td><button class="btn btn-primary d-block w-100 mt-2 submit_btn" type="button" data-toggle="collapse" data-target="#skill_report" aria-expanded="false" aria-controls="skill_report"> View </button></td>
+                    <td><button class="btn btn-primary d-block w-100 mt-2 submit_btn" type="button" data-bs-toggle="collapse" data-bs-target="#skill_report" aria-expanded="false" aria-controls="skill_report"> View </button></td>
                 </tr>
             </table>
          </div>

@@ -173,7 +173,7 @@
                        
                         <!-- Submit -->
                         <div class="d-flex justify-content-end">
-                            <a type="button" class="btn btn-secondary mr-2" href="{{ route('login') }}"><span>Cancel</span></a>
+                            <a type="button" class="btn btn-secondary me-2" href="{{ route('login') }}"><span>Cancel</span></a>
                             <button type="submit" class="btn btn-primary"><span>Submit</span></button>
                         </div>
                     </form>
@@ -191,7 +191,7 @@
         <div class="modal-content border-success">
           <div class="modal-header bg-success text-white">
             <h5 class="modal-title" id="registrationSuccessLabel">Registration Successful</h5>
-            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+            <button type="button" class="close text-white" data-bs-dismiss="modal" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>

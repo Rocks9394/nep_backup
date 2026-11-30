@@ -78,11 +78,11 @@
                 <div class="col-12 col-md-auto mt-4 mt-md-0">
                     <ul class="tabs nav nav-pills mb-0 justify-content-center" id="pills-tab" role="tablist">
                         <li class="nav-item">
-                            <a href="#junior" data-toggle="tab" aria-expanded="false"
+                            <a href="#junior" data-bs-toggle="tab" aria-expanded="false"
                                class="nav-link active">3-8 Years</a>
                         </li>
                         <li class="nav-item">
-                            <a href="#senior" data-toggle="tab" aria-expanded="true"
+                            <a href="#senior" data-bs-toggle="tab" aria-expanded="true"
                                class="nav-link">9-18+ Years</a>
                         </li>
                     </ul>
@@ -109,11 +109,11 @@
                                                             {{-- Language Links with YouTube icon --}}
                                                             <div class="d-flex flex-wrap">
                                                                 @foreach ($videoGroup['videos'] as $video)
-                                                                    <div class="language mr-3 mb-2 d-flex align-items-center">
-                                                                        <i class="fa fa-youtube-play mr-2" style="color:red; font-size: 20px;"></i>
+                                                                    <div class="language me-3 mb-2 d-flex align-items-center">
+                                                                        <i class="fa fa-youtube-play me-2" style="color:red; font-size: 20px;"></i>
                                                                         <a class="text-primary open-modal-btn"
-                                                                        data-toggle="modal"
-                                                                        data-target="#playModal2"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#playModal2"
                                                                         data-skill-id="{{ $video->skill_id }}"
                                                                         data-skill-name="{{ $video->skill_name }}"
                                                                         data-lang="{{ strtolower($video->type_video) }}"
@@ -170,12 +170,12 @@
                                                                     {{-- Language Links with YouTube icon --}}
                                                                     <div class="d-flex flex-wrap">
                                                                         @foreach ($videoGroup['videos'] as $video)
-                                                                            <div class="language mr-3 mb-2 d-flex align-items-center">
-                                                                                <i class="fa fa-youtube-play mr-2" style="color:red; font-size: 20px;"></i>
+                                                                            <div class="language me-3 mb-2 d-flex align-items-center">
+                                                                                <i class="fa fa-youtube-play me-2" style="color:red; font-size: 20px;"></i>
                                                                                 <a href="javascript:void(0);"
                                                                                    class="text-primary open-modal-btn"
-                                                                                   data-toggle="modal"
-                                                                                   data-target="#playModal2"
+                                                                                   data-bs-toggle="modal"
+                                                                                   data-bs-target="#playModal2"
                                                                                    data-skill-id="{{ $video->skill_id }}"
                                                                                    data-skill-name="{{ $video->skill_name }}"
                                                                                    data-lang="{{ strtolower($video->type_video) }}"
@@ -227,12 +227,12 @@
                                                                     {{-- Language Links with YouTube icon --}}
                                                                     <div class="d-flex flex-wrap">
                                                                         @foreach ($videoGroup['videos'] as $video)
-                                                                            <div class="language mr-3 mb-2 d-flex align-items-center">
-                                                                                <i class="fa fa-youtube-play mr-2" style="color:red; font-size: 20px;"></i>
+                                                                            <div class="language me-3 mb-2 d-flex align-items-center">
+                                                                                <i class="fa fa-youtube-play me-2" style="color:red; font-size: 20px;"></i>
                                                                                 <a href="javascript:void(0);"
                                                                                    class="text-primary open-modal-btn"
-                                                                                   data-toggle="modal"
-                                                                                   data-target="#playModal2"
+                                                                                   data-bs-toggle="modal"
+                                                                                   data-bs-target="#playModal2"
                                                                                    data-skill-id="{{ $video->skill_id }}"
                                                                                    data-skill-name="{{ $video->skill_name }}"
                                                                                    data-lang="{{ strtolower($video->type_video) }}"
@@ -273,12 +273,12 @@
 </div>
 
 {{-- Video Modal --}}
-<div class="modal fade modal-video" id="playModal2" tabindex="-1" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+<div class="modal fade modal-video" id="playModal2" tabindex="-1" aria-hidden="true" data-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Video</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

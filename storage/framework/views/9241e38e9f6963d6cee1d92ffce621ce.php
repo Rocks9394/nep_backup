@@ -1,0 +1,77 @@
+<?php $__env->startSection('title', 'Goforfit | ' . $title); ?>
+<?php $__env->startSection('content'); ?>
+
+<?php $sty1 = 'display:block'; ?>
+
+<div class="container">
+    <div class="t-mrg2">
+        <div class="container-fluid all-chaptr-cards filter-bx">
+            <div class="row">
+                <div class="col">
+                    <a href="#a" onclick="history.back()" class="back-button">
+                        <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
+                            </svg></span>
+                        <!-- <span class="back-txt">Back</span> -->
+                    </a>
+                    <div class="heading-rw mt-0">
+                        <h1><?php echo e($title); ?></h1>
+                    </div>
+                </div>
+            </div>
+
+            
+		<?php if($errors->any()): ?>
+		<div class="alert alert-danger" id="form-error-message">
+			<ul>
+				<?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+				<li><?php echo e($error); ?></li>
+				<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+			</ul>
+		</div>
+		<?php endif; ?>
+
+
+
+		<?php if(session('success')): ?>
+		<div class="alert alert-success">
+			<?php echo e(session('success')); ?>
+
+		</div>
+		<?php endif; ?>
+
+		<form action="<?php echo e(route('terms.exam.import.data')); ?>" method="POST" enctype="multipart/form-data">
+			<?php echo csrf_field(); ?>
+			<div class="form-group">
+				<label for="file">Choose Excel File</label>
+				<input type="file" name="file" id="file" class="form-control">
+			</div>
+			<button type="submit" class="btn btn-primary">Import</button>
+		</form>
+			
+	
+
+
+
+	 </div>
+    </div>
+</div>
+</div>
+
+
+
+
+
+
+
+<script>
+    $(document).ready(function() {
+		//
+    });
+
+</script>
+
+
+
+<?php $__env->stopSection(); ?>
+<?php echo $__env->make('layouts.filldart-app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /var/www/nep/resources/views/fill-darts/term-exam-import-data.blade.php ENDPATH**/ ?>

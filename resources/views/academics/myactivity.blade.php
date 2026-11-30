@@ -5,8 +5,7 @@
 @php $permission = array(1,3,4,5,6); @endphp
 
 <!-- Required meta tags -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
-    integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+<link rel="stylesheet" href="{{ asset('resources/css/bootstrap.min.css' ) }}">
 <link href="https://www.jqueryscript.net/css/jquerysctipttop.css" rel="stylesheet" type="text/css">
 
 <!-- cdnjs.com / libraries / fontawesome -->
@@ -93,7 +92,7 @@
                 @else
                 <div class="col-12 col-md-6 offset-md-3">
 
-                    <div class="pg-not-found pt-3 pl-2 pb-4 pr-5 mt-4 mb-4">
+                    <div class="pg-not-found pt-3 ps-2 pb-4 pe-5 mt-4 mb-4">
 
                         <figure class="pt-3"><img src="{{ asset('resources/images/no-data-found.png') }}"
                                 class="card-img-top attachment-post-thumbnail size-post-thumbnail wp-post-image"

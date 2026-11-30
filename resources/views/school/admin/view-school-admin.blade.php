@@ -59,7 +59,7 @@
                             </div> -->
                             <div class="col-12 col-auto">
                                  <!-- Toggle Buttons -->
-                                <div class="btn-group btn-group-toggle justify-content-center p-0 my-2" data-toggle="buttons">
+                                <div class="btn-group btn-group-toggle justify-content-center p-0 my-2" data-bs-toggle="buttons">
                                     <label class="btn btn-secondary btn-sm d-flex align-items-center active" style="gap:5px;">
                                         <input type="radio" name="options" id="option1" autocomplete="off" checked>
                                         <span class="d-none d-sm-block"><i class="fa-solid fa-check"></i> Registered With School</span>
@@ -125,7 +125,7 @@
                                                     <input 
                                                         type="checkbox"
                                                         class="trainer-action-btn tr-action"
-                                                        data-toggle="toggle"
+                                                        data-bs-toggle="toggle"
                                                         data-on="&nbsp;Active"
                                                         data-off="&nbsp;Inactive"
                                                         data-onstyle="success"
@@ -180,7 +180,7 @@
       <div class="modal-header d-flex justify-content-center">
         <h5 class="modal-title">Edit School Admin details</h5>
         <!-- Proper close button -->
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
         </button>
       </div>

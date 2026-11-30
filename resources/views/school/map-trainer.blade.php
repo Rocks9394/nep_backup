@@ -35,7 +35,7 @@
                         <form class="form-inline input-group mt-3 my-sm-0">
                             <div class="input-group-prepend col p-0">
                                 <div class="input-group">
-                                    <input class="form-control mr-2" type="search" id="trainer_search"  name="query" placeholder="Reg ID, Name, Email..." aria-label="Search">
+                                    <input class="form-control me-2" type="search" id="trainer_search"  name="query" placeholder="Reg ID, Name, Email..." aria-label="Search">
                                 </div> 
                             </div>
                             <button class="btn btn-sm btn-outline-success" type="submit">Search</button>
@@ -53,7 +53,7 @@
                                     </div> -->
                                     <div class="col-12 col-auto">
                                          <!-- Toggle Buttons -->
-                                        <div class="btn-group btn-group-toggle justify-content-center p-0 my-2" data-toggle="buttons">
+                                        <div class="btn-group btn-group-toggle justify-content-center p-0 my-2" data-bs-toggle="buttons">
                                             <label class="btn btn-secondary btn-sm d-flex align-items-center {{ $errors->any() ? '' : 'active' }}" style="gap:5px;">
                                                 <input type="radio" name="options" id="option1" autocomplete="off" {{ $errors->any() ? '' : 'checked' }}> 
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2-square" viewBox="0 0 16 16"> <path d="M3 14.5A1.5 1.5 0 0 1 1.5 13V3A1.5 1.5 0 0 1 3 1.5h8a.5.5 0 0 1 0 1H3a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5V8a.5.5 0 0 1 1 0v5a1.5 1.5 0 0 1-1.5 1.5z"/>  <path d="m8.354 10.354 7-7a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0"/></svg>
@@ -81,7 +81,7 @@
                             @if(session('success'))
                                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                                         {{ session('success') }}
-                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>

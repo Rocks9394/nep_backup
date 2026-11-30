@@ -943,7 +943,7 @@
 					<div class="stat-card blue">
                         <div class="stat-content">
                             <p>Registered Students</p>
-                            <h3 class="counter" data-target="<?php echo e($totalStudents); ?>">0</h3>
+                            <h3 class="counter" data-bs-target="<?php echo e($totalStudents); ?>">0</h3>
                             <small class="student-breakdown">Normal: <?php echo e($normalStudents); ?> | CWSN: <?php echo e($cwsnStudents); ?></small>
                         </div>
                         <div class="stat-icon">
@@ -955,7 +955,7 @@
 					<div class="stat-card green">
                         <div class="stat-content">                       
                             <p>Completed</p>
-                            <h3 class="counter" data-target="<?php echo e($totalCompleted); ?>">0</h3>
+                            <h3 class="counter" data-bs-target="<?php echo e($totalCompleted); ?>">0</h3>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-user-graduate"></i>
@@ -966,7 +966,7 @@
 					<div class="stat-card yellow">
                         <div class="stat-content">
                             <p>In Progress</p>
-                            <h3 class="counter" data-target="<?php echo e($totalOngoing); ?>">0</h3>
+                            <h3 class="counter" data-bs-target="<?php echo e($totalOngoing); ?>">0</h3>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-hourglass-half"></i>
@@ -977,7 +977,7 @@
 					<div class="stat-card red">
                         <div class="stat-content">
                             <p>Not Started</p>
-                            <h3 class="counter" data-target="<?php echo e($totalYetToStart); ?>">0</h3>
+                            <h3 class="counter" data-bs-target="<?php echo e($totalYetToStart); ?>">0</h3>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-hourglass-start"></i>

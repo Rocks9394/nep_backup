@@ -11,11 +11,11 @@
 
 <!-- slider Start 
 <section class="main-carousel mb-5">
-    <div id="mainCarouselIndicators" class="carousel slide" data-ride="carousel">
+    <div id="mainCarouselIndicators" class="carousel slide" data-bs-ride="carousel">
         <ol class="carousel-indicators">
-            <li data-target="#mainCarouselIndicators" data-slide-to="0" class="active"></li>
-            <li data-target="#mainCarouselIndicators" data-slide-to="1"></li>
-            <li data-target="#mainCarouselIndicators" data-slide-to="2"></li>
+            <li data-bs-target="#mainCarouselIndicators" data-bs-slide-to="0" class="active"></li>
+            <li data-bs-target="#mainCarouselIndicators" data-bs-slide-to="1"></li>
+            <li data-bs-target="#mainCarouselIndicators" data-bs-slide-to="2"></li>
         </ol>
         <div class="carousel-inner">
             <div class="carousel-item active">
@@ -28,11 +28,11 @@
                 <img class="" src="resources/images/slides/slide3.svg" alt="slide">
             </div>
         </div>
-        <a class="carousel-control-prev" href="#mainCarouselIndicators" role="button" data-slide="prev">
+        <a class="carousel-control-prev" href="#mainCarouselIndicators" role="button" data-bs-slide="prev">
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
             <span class="sr-only">Previous</span>
         </a>
-        <a class="carousel-control-next" href="#mainCarouselIndicators" role="button" data-slide="next">
+        <a class="carousel-control-next" href="#mainCarouselIndicators" role="button" data-bs-slide="next">
             <span class="carousel-control-next-icon" aria-hidden="true"></span>
             <span class="sr-only">Next</span>
         </a>

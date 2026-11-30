@@ -91,7 +91,7 @@
                               @endforeach
                            </tbody>
                         </table>
-                        <div class="form-group mt-3 text-end float-right">
+                        <div class="form-group mt-3 text-end float-end">
                            <button type="submit" name="filldata" id="activity_fillter" value="filldatasubmit" class="btn btn-primary">
                            <i class="fa fa-filter" aria-hidden="true"></i> Map Sports
                            </button>

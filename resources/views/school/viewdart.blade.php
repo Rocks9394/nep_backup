@@ -21,7 +21,7 @@
                   <div class="form-row">
 
                      <div class="col-12 mb-4">
-                        <div class="btn-group btn-group-toggle" data-toggle="buttons" id="chksubmit_button">
+                        <div class="btn-group btn-group-toggle" data-bs-toggle="buttons" id="chksubmit_button">
                            <label class="btn btn-secondary active">
 								<input type="radio" name="options_bytype" value="bytrainer" checked> By Trainer
                            </label>

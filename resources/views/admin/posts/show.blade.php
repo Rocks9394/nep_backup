@@ -53,7 +53,7 @@
              <img src="{{asset('resources/imgs/Fit-India-Dialogue-banner.jpg') }}" />
         </div> -->
 
-	     <div class="row ml-3">		 
+	     <div class="row ms-3">		 
       		<div class="col-md-12 "> 
           
       		  <div class="card " >

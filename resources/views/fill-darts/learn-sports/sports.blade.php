@@ -176,7 +176,7 @@
                            </svg>Back to Chapters</span>
                      </a>
 
-                     <div class="card card-details ml-0">
+                     <div class="card card-details ms-0">
 
                      <img src="{{ asset('change-sports/' . $sport_details->img) }}" class="img-fluid rounded-0" alt="Sports Img">
 
@@ -206,7 +206,7 @@
 
                      <div class="card">
                         <div class="card-header">
-                           <div class="btn btn-link" data-toggle="collapse" data-target="#{{$details['chapter_name']}}" aria-expanded="false" aria-controls="collapse">
+                           <div class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#{{$details['chapter_name']}}" aria-expanded="false" aria-controls="collapse">
                               <div class="row">
                                  <div class="col">
                                     {{ $key }}
@@ -245,13 +245,13 @@
                         <div class="collapse" id="{{$details['chapter_name']}}">
 
                            <div class="card-body p-0">
-                              <div class="activities-dv pr-0 pr-md-3 mt-2 pt-2 mb-0">                                
+                              <div class="activities-dv pe-0 pr-md-3 mt-2 pt-2 mb-0">                                
                                  <ul class="activity-list form-row">
                                     @foreach($details['chapterVideos'] as $video)
                                        <li class="col-12 col-md-6 col-lg-6 col-xl-4">
                                           <a href="javascript:void(0);"
-                                             data-toggle="modal"
-                                             data-target="#getTutorialVideos"
+                                             data-bs-toggle="modal"
+                                             data-bs-target="#getTutorialVideos"
                                              onclick="getTutorialVideos({{ json_encode($video->topic) }}, {{ json_encode($video->video_url) }})">
                                              <span class="card">
                                                 <img class="card-img-left" src="{{ $video->thumbnail_url }}" alt="Card image cap">
@@ -280,13 +280,13 @@
 
 
 <!-- The Modal -->
-<div class="modal" id="getTutorialVideos" data-backdrop="static" data-keyboard="false">
+<div class="modal" id="getTutorialVideos" data-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="tutorial">
         <div class="modal-content">
 
             <div class="modal-header">
                 <h3 class="modal-title" id="model-title-id">Dynamic Heading</h3>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeModal();">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" onclick="closeModal();">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

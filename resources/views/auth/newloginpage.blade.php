@@ -842,7 +842,7 @@
                                    placeholder="Enter your password"
                                    value="{{ $plainPassword }}"
                                    autocomplete="current-password" />
-                            <button type="button" class="toggle-password" data-target="dob_input" aria-label="Show password">
+                            <button type="button" class="toggle-password" data-bs-target="dob_input" aria-label="Show password">
                                 <i class="far fa-eye"></i>
                             </button>
                         </div>
@@ -881,7 +881,7 @@
                                    placeholder="••••••••"
                                    value="{{ old('password') }}"
                                    autocomplete="current-password" />
-                            <button type="button" class="toggle-password" data-target="password_input" aria-label="Show password">
+                            <button type="button" class="toggle-password" data-bs-target="password_input" aria-label="Show password">
                                 <i class="far fa-eye"></i>
                             </button>
                         </div>
@@ -952,7 +952,7 @@
     </div>
 
     <!-- ===== SCRIPT ===== -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ asset('resources/js/jquery.min.js' ) }}"></script>
     <script>
         (function () {
             // ---------- Password visibility toggle ----------

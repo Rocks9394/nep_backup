@@ -1,4 +1,4 @@
-<div id="bmiModal" class="modal" data-backdrop="static" data-keyboard="false">
+<div id="bmiModal" class="modal" data-backdrop="static" data-bs-keyboard="false">
     <div class="modal-content">
         <span class="close">&times;</span>
         <table border="1" cellpadding="0" cellspacing="0" style="width: 100%; margin-top:30px; border: 0px; font-size: 14px; border-collapse: collapse; color:#333; text-align:left;">

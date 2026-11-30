@@ -26,7 +26,7 @@
                 @endif
 
                 <div class="heading-rw mt-0 mb-0 pt-0">
-                    <h1 class="px-2 px-lg-0 mr-0">{{$title}}</h1>
+                    <h1 class="px-2 px-lg-0 me-0">{{$title}}</h1>
                 </div>
             </div>
         </div>

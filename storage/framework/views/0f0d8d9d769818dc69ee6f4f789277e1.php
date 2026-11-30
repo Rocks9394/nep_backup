@@ -856,7 +856,7 @@ unset($__errorArgs, $__bag); ?>"
                                    placeholder="Enter your password"
                                    value="<?php echo e($plainPassword); ?>"
                                    autocomplete="current-password" />
-                            <button type="button" class="toggle-password" data-target="dob_input" aria-label="Show password">
+                            <button type="button" class="toggle-password" data-bs-target="dob_input" aria-label="Show password">
                                 <i class="far fa-eye"></i>
                             </button>
                         </div>
@@ -916,7 +916,7 @@ unset($__errorArgs, $__bag); ?>"
                                    placeholder="••••••••"
                                    value="<?php echo e(old('password')); ?>"
                                    autocomplete="current-password" />
-                            <button type="button" class="toggle-password" data-target="password_input" aria-label="Show password">
+                            <button type="button" class="toggle-password" data-bs-target="password_input" aria-label="Show password">
                                 <i class="far fa-eye"></i>
                             </button>
                         </div>
@@ -995,7 +995,7 @@ unset($__errorArgs, $__bag); ?>
     </div>
 
     <!-- ===== SCRIPT ===== -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="<?php echo e(asset('resources/js/jquery.min.js' )); ?>"></script>
     <script>
         (function () {
             // ---------- Password visibility toggle ----------

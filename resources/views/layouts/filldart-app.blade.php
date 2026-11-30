@@ -10,7 +10,7 @@
     <title>@yield('title')</title>
     <link rel="icon" href="{{ asset('favicon.ico')}}" sizes="32x32" />
     <link rel="apple-touch-icon-precomposed" href="{{ asset('favicon.ico')}}" />
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ asset('resources/css/bootstrap.min.css') }}">
 
     <link rel="stylesheet" href="{{ asset('resources/css/dashboard.min.css') }}" media="screen">
     <link href="{{ asset('resources/css/style.css') }}" rel="stylesheet" media="all">
@@ -28,8 +28,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.4/summernote.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.8/js/select2.min.js" defer></script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+    <script src="{{ asset('resources/js/bootstrap.bundle.min.js') }}"></script>
     <!-- DataTable CSS -->
     <script src="{{ asset('assets/DataTables/datatables.js') }}"></script>
     <script src="{{ asset('assets/DataTables/datatables.min.js') }}"></script>
@@ -109,7 +108,7 @@
 
     <nav class="navbar navbar-light top_nav_bar px-0 cwsn">
         <div class="container d-flex justify-content-between w-100">
-            <div class="ml-0 ml-sm-0">
+            <div class="ms-0 ml-sm-0">
             <!-- Left Logo -->
             @php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  @endphp
 
@@ -140,7 +139,7 @@
 
                         {{--
                         @guest
-                        <li class="nav-item l_area mr-2">
+                        <li class="nav-item l_area me-2">
                             @if(Route::has('login'))
                             <a class="nav-link user-login" href="{{ route('login') }}">{{ __('Login') }}</a>
                             @endif
@@ -149,7 +148,7 @@
                         @else
                         <li class="nav-item dropdown avtar">
                             <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ route('filldart.dashboard') }}" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
                                 <img src="{{ asset('resources/images/avtar.png') }}" class="d-inline-block align-top" height="32" alt="avtar">
                                 {{ Auth::user()->name }}
                             </a>
@@ -169,12 +168,12 @@
                         --}}
 
                         @if(auth()->guard('web')->guest() && auth()->guard('sstudent')->guest())
-                            <li class="nav-item l_area mr-2">
+                            <li class="nav-item l_area me-2">
                                 <a class="nav-link user-login" href="{{ route('login') }}">{{ __('Login') }}</a>
                             </li>
                         @else
                             <li class="nav-item dropdown avtar">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ route('filldart.dashboard') }}" role="button"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ route('filldart.dashboard') }}" role="button"  data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
                                 @if(auth()->guard('web')->check() && Auth::user()->profile_picture)
                                     <img src="{{ asset('assets/uploads/profilePictures/users/' .Auth::user()->profile_picture) }}" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
                                 @elseif(auth()->guard('sstudent')->check() && Auth::guard('sstudent')->user()->profile_picture)

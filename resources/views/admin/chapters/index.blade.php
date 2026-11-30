@@ -33,7 +33,7 @@
 						<div class="col-md-12">
 							@if ($errors->any())
 								<div class="alert alert-danger alert-dismissible">
-									<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+									<button type="button" class="close" data-bs-dismiss="alert" aria-hidden="true">×</button>
 										@foreach ($errors->all() as $error)
 											<div>{{ $error }}</div>
 										@endforeach

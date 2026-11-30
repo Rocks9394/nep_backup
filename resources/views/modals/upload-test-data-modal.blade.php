@@ -1,13 +1,13 @@
 {{-- upload test data modal --}}
 <div class="modal fade" id="uploadtestdata" tabindex="-1" role="dialog"
-     aria-labelledby="testDataModal" data-backdrop="static" data-keyboard="false">
+     aria-labelledby="testDataModal" data-backdrop="static" data-bs-keyboard="false">
 
     <div class="modal-dialog modal-md modal-dialog-centered">
         <div class="modal-content">
 
             <div class="modal-header">
                 <h5 class="modal-title" id="testDataModal">Upload Test Data</h5>
-                <button type="button" class="close" data-dismiss="modal">
+                <button type="button" class="close" data-bs-dismiss="modal">
                     <span>&times;</span>
                 </button>
             </div>
@@ -17,7 +17,7 @@
                 <form id="uploadTestFile" action="javascript:void(0);">
                     @csrf                    
                     <div class="form-group mb-3 d-flex align-items-center justify-content-center">
-                        <label for="termDetail" class="form-label mb-0 mr-2" style="width: 20%; color: #000">
+                        <label for="termDetail" class="form-label mb-0 me-2" style="width: 20%; color: #000">
                             Select Term: <span style="color: red; font-weight: bold;">*</span>
                         </label>
 
@@ -51,7 +51,7 @@
 
                     <!-- Upload Button -->
                     <button class="btn btn-primary px-4 mt-2 uploadfile" type="submit">
-                        <i class="fa fa-upload mr-1"></i> Upload File
+                        <i class="fa fa-upload me-1"></i> Upload File
                     </button>
 
                     <!-- Progress Bar -->

@@ -53,7 +53,7 @@
 							@endif
 							@if ($errors->any())
 							<div class="alert alert-danger alert-dismissible fade show" role="alert">
-								<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+								<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 								  <span aria-hidden="true">&times;</span>
 								</button>
 								<ul>
@@ -273,7 +273,7 @@
 						    
 							
 								<button type="button" id="actconBtn"  date-actid="<?=$post->id?>"  class="btn btn-light"
-						   data-toggle="modal" data-target="#actconmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> </i> Add </button>
+						   data-bs-toggle="modal" data-bs-target="#actconmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> </i> Add </button>
 						   
 							</div>
 					    </div>
@@ -390,7 +390,7 @@ if(!empty($chapters)){
 		<div class="modal-content" style="width: 800px;margin: 0px auto;">
 			<div class="modal-header"><strong>Add Academic Concept:-</strong>
 				<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
 			</div>
 			<div class="modal-body">
 				<form id="actconmy_form" name="actconmy_form" method="POST">
@@ -402,7 +402,7 @@ if(!empty($chapters)){
 						@endif
 						@if($errors->any())
 						<div class="alert alert-danger alert-dismissible fade show" role="alert">
-							<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+							<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 							  <span aria-hidden="true">&times;</span>
 							</button>
 							<ul>
@@ -507,7 +507,7 @@ if(!empty($chapters)){
 			
 			
 				<div class="modal-footer">
-					<button type="button" class="btn btn-sm btn-default" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Close</button>
 					<button id="actconsave" type="button" class="btn btn-sm btn-primary">Save</button>				 
 				</div>
 			

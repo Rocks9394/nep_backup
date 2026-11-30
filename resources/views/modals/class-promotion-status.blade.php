@@ -1,10 +1,10 @@
 {{-- history modal  --}}
-<div class="modal fade" id="promotionHistoryModal" tabindex="-1" role="dialog" aria-labelledby="promotionHistoryModalTitle" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+<div class="modal fade" id="promotionHistoryModal" tabindex="-1" role="dialog" aria-labelledby="promotionHistoryModalTitle" aria-hidden="true" data-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg modal-xl modal-dialog-centered">
         <div class="modal-content">            
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel1">Class Promotion Status</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

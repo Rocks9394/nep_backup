@@ -86,7 +86,7 @@
 
 
             <div class="action-btns">
-               <a href="{{ route('download-template') }}" class="btn btn-link px-0 mr-3 txt-btn">
+               <a href="{{ route('download-template') }}" class="btn btn-link px-0 me-3 txt-btn">
                   <span>
                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                         class="bi bi-file-text" viewBox="0 0 16 16">
@@ -126,7 +126,7 @@
             <div class="uploadform mb-4 mt-3">
                <form id="bulkuploadform" class="frms d-flex" action="javascript::void(0);">
                   @csrf
-                  <input type="file" name="upload_student_profile" class="p-2 mr-3 upload-file">
+                  <input type="file" name="upload_student_profile" class="p-2 me-3 upload-file">
                   <input type="hidden" name="event" value="preview">
                   <button class="btn btn-primary uploadfile" type="submit"><i class="fa fa-upload" aria-hidden="true"></i> Upload</button>
                </form>
@@ -209,7 +209,7 @@
       {{--
       <div class="mt-4">          
           @if($logs->isNotEmpty())             
-                 <a class="btn btn-link" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1">View Upload History</a>
+                 <a class="btn btn-link" data-bs-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1">View Upload History</a>
              
                <div class="row mt-4">
                  <div class="col">

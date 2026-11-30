@@ -90,7 +90,7 @@
                                                     </ul>
                                                 </div>
                                             </div>
-                                            <div class="form-group col-12 col-md-auto mt-2 pt-0 ml-auto mb-5" id="submit_btn_id" style="display:none">
+                                            <div class="form-group col-12 col-md-auto mt-2 pt-0 ms-auto mb-5" id="submit_btn_id" style="display:none">
                                                 <button type="submit" name="filldata" id="activity_fillter" value="filldatasubmit" class="btn btn-primary d-block mt-2 btn-full"><i class="fa fa-filter" aria-hidden="true"></i> Save
                                                 </button>
                                             </div>

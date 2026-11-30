@@ -29,7 +29,7 @@
                   </div>
                </div>
                <div class="col-auto col-md-auto">
-                  <div class="btn-group btn-group-toggle p-0" data-toggle="buttons" id="chksubmit_button">
+                  <div class="btn-group btn-group-toggle p-0" data-bs-toggle="buttons" id="chksubmit_button">
                      <label class="btn btn-secondary d-flex align-items-center active" style="gap:5px;">
                      <input type="radio" name="options_bytype" value="bytrainer" checked>
                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-person" viewBox="0 0 16 16"> <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/></svg>
@@ -43,7 +43,7 @@
                   </div>
                </div>
                @if(Auth::user()->role_id == '3')
-                  <div class="col-auto col-md-auto px-0 mr-3">
+                  <div class="col-auto col-md-auto px-0 me-3">
                      <a href="{{ route('modify.trainer.record') }}"
                         class="btn btn-secondary d-flex align-items-center"
                         style="gap:5px;">
@@ -146,7 +146,7 @@
             <h3 class="modal-title" id="model-title-id"></h3>
         </div>
         
-        <button type="button" class="close" data-dismiss="modal">×</button>
+        <button type="button" class="close" data-bs-dismiss="modal">×</button>
       <div id="modal-image-id"></div>
       
         <!-- Modal body -->
@@ -193,7 +193,7 @@
         
         <!-- Modal footer -->
         <!-- <div class="modal-footer">
-          <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
         </div>
          -->
       </div>

@@ -162,7 +162,7 @@
 
                             <!-- Submit Buttons -->
                                 <div class="d-flex justify-content-end mt-5">
-                                    <a type="button" class="btn btn-secondary mr-2" href="{{ route('student.dashboard')}}">Cancel</a>
+                                    <a type="button" class="btn btn-secondary me-2" href="{{ route('student.dashboard')}}">Cancel</a>
                                     <button type="submit" class="btn btn-primary">Update Profile</button>
                                 </div>
                         </form>

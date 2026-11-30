@@ -60,10 +60,10 @@ button.btn.btn-default.dropdown-toggle.form-control {
 	                        <div class="col-12 col-xl-6">	                      
 	        
 	                            <div class="action-btns">
-																<a href="{{ route('admin.download-template', ['val' => $template = 'template']) }}" class="btn btn-link px-0 mr-3 txt-btn">
+																<a href="{{ route('admin.download-template', ['val' => $template = 'template']) }}" class="btn btn-link px-0 me-3 txt-btn">
 																 <span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text" viewBox="0 0 16 16"><path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"></path><path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"></path></svg></span> Template </a>
 
-																<a href="{{ route('admin.download-template', ['val' => $template = 'sample']) }}" class="btn btn-link px-0 mr-3 txt-btn"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-down-square" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M15 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1zM0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm8.5 2.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293z"></path> </svg> </span> Sample Data </a>
+																<a href="{{ route('admin.download-template', ['val' => $template = 'sample']) }}" class="btn btn-link px-0 me-3 txt-btn"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-down-square" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M15 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1zM0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm8.5 2.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293z"></path> </svg> </span> Sample Data </a>
 
 																<a href="#" class="btn btn-link px-0 txt-btn"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-down-square" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M15 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1zM0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm8.5 2.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293z"></path> </svg> </span> Export Activities </a>
 	                            </div>
@@ -73,7 +73,7 @@ button.btn.btn-default.dropdown-toggle.form-control {
 						                      <div class="form-group">
 
 						                      	 <!--  <label>Teaching Through</label> -->
-																		  <button class="btn btn-default dropdown-toggle form-control" type="button" data-toggle="dropdown">
+																		  <button class="btn btn-default dropdown-toggle form-control" type="button" data-bs-toggle="dropdown">
 																			  	<span class="dropdown-text"> Teaching Through</span>
 																			  <span class="caret"></span>
 																			</button>
@@ -96,7 +96,7 @@ button.btn.btn-default.dropdown-toggle.form-control {
 						                    <div class="col-sm-6">
 						                      <div class="form-group position-relative">						                      	
 						                        <!-- <label>Teaching Through</label> -->
-																		  <button class="btn btn-default dropdown-toggle form-control" type="button" data-toggle="dropdown">
+																		  <button class="btn btn-default dropdown-toggle form-control" type="button" data-bs-toggle="dropdown">
 																			  	<span class="dropdown-text"> Select Class</span>
 																			  <span class="caret"></span>
 																			</button>

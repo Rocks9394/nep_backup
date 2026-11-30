@@ -28,7 +28,7 @@
         <div class="card-header">
 		
           <div class="card-tools">
-			  <a href="{{ route('admin.clsskill') }}"> <input type="submit" value="Add New Class-Skill" class="btn btn-success float-right"> </a>
+			  <a href="{{ route('admin.clsskill') }}"> <input type="submit" value="Add New Class-Skill" class="btn btn-success float-end"> </a>
           </div>
 		  
 		  

@@ -153,8 +153,8 @@ $videos = [
          @foreach($videos as $video)
          <div class="col-12 col-sm-6 col-lg-3 mb-3">
                <div class="video-card"
-                  data-toggle="modal"
-                  data-target="#videoModal"
+                  data-bs-toggle="modal"
+                  data-bs-target="#videoModal"
                   data-video-id="{{ $video['id'] }}"
                   data-video-title="{{ $video['title'] }}">
 
@@ -181,12 +181,12 @@ $videos = [
 
 <div class="modal fade" id="videoModal" tabindex="-1" area-hidden="true" role="dialog"
      data-backdrop="static"
-     data-keyboard="false">
+     data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content bg-dark border-0">
             <div class="modal-header border-0">
                 <h5 class="modal-title text-white"></h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body p-0">
                 <div class="embed-responsive embed-responsive-16by9">

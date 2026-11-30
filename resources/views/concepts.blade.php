@@ -14,7 +14,7 @@
             <div class="concepts-area">
                 <div class="row">
                     <div class="col-12 col-lg-3">
-                        <div class="card card-details ml-0 ml-lg-3">
+                        <div class="card card-details ms-0 ml-lg-3">
                             <button onclick="goBack()" href="" class="back-btn"><img src="{{ asset('resources/images').'/'.'back-arrow.png'}}" alt="back btn"><span class="back-to-chptr"><svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd"><path d="M2.117 12l7.527 6.235-.644.765-9-7.521 9-7.479.645.764-7.529 6.236h21.884v1h-21.883z"/></svg>Back to Chapters</span></button>
                             <?php if($chapter[0]->image!=''){ ?>
 								<figure><img width="307" height="207" src="{{ $chapter[0]->image }}" class="img-fluid rounded act-img" alt="Card image cap"></figure>
@@ -76,7 +76,7 @@
 					
 					
 					<div class="card-header">
-                                    <h3 class="btn btn-link" data-toggle="collapse" data-target="#collapse1" aria-expanded="false" aria-controls="collapse">
+                                    <h3 class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#collapse1" aria-expanded="false" aria-controls="collapse">
                                         Learning Outcomes
                                         <span class="open-i"><svg xmlns="http://www.w3.org/2000/svg" width="24"
                                                 height="24" viewBox="0 0 24 24">
@@ -95,7 +95,7 @@
                                 <div class="heading-rw">
                                     <h2>Concepts</h2>
                                     
-									<button class="btn btn-primary expand_btn" type="button" data-toggle="collapse" data-target=".multi-collapse" aria-expanded="false" aria-controls="multicollapse1 multicollapse2">
+									<button class="btn btn-primary expand_btn" type="button" data-bs-toggle="collapse" data-bs-target=".multi-collapse" aria-expanded="false" aria-controls="multicollapse1 multicollapse2">
 									<span><svg width="24"
 										height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd"
 										clip-rule="evenodd">
@@ -134,7 +134,7 @@
 						?> 
 						<div class="card">
 							<div class="card-header">
-								<h3 class="btn btn-link" data-toggle="collapse" href="#multicollapse<?=$i?>" role="button" aria-expanded="false" aria-controls="multicollapse<?=$i?>">
+								<h3 class="btn btn-link" data-bs-toggle="collapse" href="#multicollapse<?=$i?>" role="button" aria-expanded="false" aria-controls="multicollapse<?=$i?>">
 									<?=$i?>. <?=$conc->name?>
 									<span class="open-i"><svg xmlns="http://www.w3.org/2000/svg" width="24"
 										height="24" viewBox="0 0 24 24">

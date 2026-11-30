@@ -10,8 +10,7 @@
     <link rel="icon" href="{{ asset('resources/images/edutok-fav.ico') }}" sizes="32x32"/>
     <link rel="icon" href="{{ asset('resources/images/edutok-fav.ico') }}" sizes="192x192"/>
     <link rel="apple-touch-icon-precomposed" href="{{ asset('resources/images/edutok-fav.ico') }}"/>   
-    <!--<link rel="stylesheet" href="{{ asset('resources/css/bootstrap.min.css') }}" media="screen"> -->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">  
+    <link rel="stylesheet" href="{{ asset('resources/css/bootstrap.min.css') }}" media="screen">
     
     <!--<link rel="stylesheet" href="{{ asset('resources/css/font-awesome.css') }}" media="screen">--> 
     <link rel="stylesheet" href="{{ asset('resources/css/dashboard.min.css') }}" media="screen">   
@@ -39,13 +38,7 @@
 <!--<script src="{{ asset('resources/js/slim.min.js') }}"
         integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
         crossorigin="anonymous"></script>  -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
-        integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
-        crossorigin="anonymous"></script>
-        
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
-        integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
-        crossorigin="anonymous"></script> 
+    <script src="{{ asset('resources/js/bootstrap.bundle.min.js') }}"></script>
 		<style>
 			#top-admin-nav{
 				padding: 0px 10px;	
@@ -82,18 +75,18 @@
 @if(Auth::guard('admin')->check())
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark" id="top-admin-nav">
  
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
     <span class="navbar-toggler-icon"></span>
   </button>
 
   <div class="navbar-collapse" id="navbarSupportedContent">
-    <ul class="navbar-nav mr-auto">
+    <ul class="navbar-nav me-auto">
       <li class="nav-item">
         <a class="nav-link" href="{{-- route('admin.activities.index') --}}">Activities  </a>
       </li>
       
       <li class="nav-item">
-        <a class="nav-link" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <a class="nav-link" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
           Academics
         </a>
         <div class="dropdown-menu" aria-labelledby="navbarDropdown">

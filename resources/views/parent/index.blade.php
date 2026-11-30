@@ -65,7 +65,7 @@
 
                     <div class="col-4 col-md-3 col-lg-3 col-xl-2 mb-4">
                         <a href="{{ route('reports.view')}}" class="box" target="_blank">
-                            <div data-toggle="tooltip" data-placement="top" title="Progress Report">
+                            <div data-bs-toggle="tooltip" data-bs-placement="top" title="Progress Report">
                                 <img class="img-fluid" alt="" src="{{ asset('uploads/icons/taketest.svg') }}">
                             </div>
                             <span>Progress Report</span>
@@ -79,7 +79,7 @@
 
     				@if($countFMS >0)
                         <div class="col-4 col-md-3 col-lg-3 col-xl-2 mb-4">
-                            <a href="{{ route('fms.skills.reports') }}" class="box" data-toggle="tooltip" data-placement="top" title="End of the term">
+                            <a href="{{ route('fms.skills.reports') }}" class="box" data-bs-toggle="tooltip" data-bs-placement="top" title="End of the term">
                                 <div >
                                     <img class="img-fluid" alt="" src="{{asset('uploads/icons/Dashboard.svg') }}">
                                 </div>
@@ -110,7 +110,7 @@
 
 
                     {{-- <div class="col-4 col-md-3 col-lg-3 col-xl-2 mb-4">
-                        <a href="#" class="box" data-toggle="tooltip" data-placement="top" title="Report will available at end of the term">
+                        <a href="#" class="box" data-bs-toggle="tooltip" data-bs-placement="top" title="Report will available at end of the term">
                             <div >
                                 <img class="img-fluid" alt="" src="{{asset('uploads/icons/Dashboard.svg') }}">
                             </div>
@@ -150,7 +150,7 @@
              <div class="modal-content">
                  <div class="modal-header">
                     <h5 class="modal-title" id="profileModalLabel">Update Profile</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                     </button>
                   </div>
@@ -223,11 +223,11 @@
 
 
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{{ asset('resources/js/jquery.min.js' ) }}"></script>
 <script>
 //    $(document).ready(function() {
 //       // Initialize Bootstrap tooltips
-//       $('[data-toggle="tooltip"]').tooltip();
+//       $('[data-bs-toggle="tooltip"]').tooltip();
 //    });
 
 

@@ -10,7 +10,7 @@
     <title><?php echo $__env->yieldContent('title'); ?></title>
     <link rel="icon" href="<?php echo e(asset('favicon.ico')); ?>" sizes="32x32" />
     <link rel="apple-touch-icon-precomposed" href="<?php echo e(asset('favicon.ico')); ?>" />
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?php echo e(asset('resources/css/bootstrap.min.css')); ?>">
 
     <link rel="stylesheet" href="<?php echo e(asset('resources/css/dashboard.min.css')); ?>" media="screen">
     <link href="<?php echo e(asset('resources/css/style.css')); ?>" rel="stylesheet" media="all">
@@ -28,8 +28,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.4/summernote.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.8/js/select2.min.js" defer></script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+    <script src="<?php echo e(asset('resources/js/bootstrap.bundle.min.js')); ?>"></script>
     <!-- DataTable CSS -->
     <script src="<?php echo e(asset('assets/DataTables/datatables.js')); ?>"></script>
     <script src="<?php echo e(asset('assets/DataTables/datatables.min.js')); ?>"></script>
@@ -109,7 +108,7 @@
 
     <nav class="navbar navbar-light top_nav_bar px-0 cwsn">
         <div class="container d-flex justify-content-between w-100">
-            <div class="ml-0 ml-sm-0">
+            <div class="ms-0 ml-sm-0">
             <!-- Left Logo -->
             <?php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  ?>
 
@@ -141,12 +140,12 @@
                         
 
                         <?php if(auth()->guard('web')->guest() && auth()->guard('sstudent')->guest()): ?>
-                            <li class="nav-item l_area mr-2">
+                            <li class="nav-item l_area me-2">
                                 <a class="nav-link user-login" href="<?php echo e(route('login')); ?>"><?php echo e(__('Login')); ?></a>
                             </li>
                         <?php else: ?>
                             <li class="nav-item dropdown avtar">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="<?php echo e(route('filldart.dashboard')); ?>" role="button"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="<?php echo e(route('filldart.dashboard')); ?>" role="button"  data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
                                 <?php if(auth()->guard('web')->check() && Auth::user()->profile_picture): ?>
                                     <img src="<?php echo e(asset('assets/uploads/profilePictures/users/' .Auth::user()->profile_picture)); ?>" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
                                 <?php elseif(auth()->guard('sstudent')->check() && Auth::guard('sstudent')->user()->profile_picture): ?>

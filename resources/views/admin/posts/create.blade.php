@@ -39,7 +39,7 @@
 						@endif
 						@if ($errors->any())
 						<div class="alert alert-danger alert-dismissible fade show" role="alert">
-							<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+							<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 							  <span aria-hidden="true">&times;</span>
 							</button>
 							<ul>
@@ -247,7 +247,7 @@
 							  </div>
 					        </div>
 							<div class="card-body">						   
-						    <span><a id="myBtn" style="cursor:pointer;color: #007bff;" data-toggle="modal" data-target="#myModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Class ) </i></a></span><br>
+						    <span><a id="myBtn" style="cursor:pointer;color: #007bff;" data-bs-toggle="modal" data-bs-target="#myModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Class ) </i></a></span><br>
 						    <!--<select name="classes" class="form-control" required style="width:100% !important;">
 						    <option value=""> Select Class </option>							 
 							 <?php			    
@@ -258,8 +258,8 @@
 							<?php } }*/ ?>	
 						   </select>							
 						   <label for="Classes" scope="col"> Subjects</label>&nbsp;&nbsp;-->
-                           <span><a id="smyBtn" style="cursor:pointer;color: #007bff;" data-toggle="modal" data-target="#smyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Subject ) </i></a></span><br>
-						   <!--<span><a id="stoclsmyBtn" style="cursor:pointer;color: #007bff;" data-toggle="modal" data-target="#stoclsmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Subject To Class ) </i></a></span>-->
+                           <span><a id="smyBtn" style="cursor:pointer;color: #007bff;" data-bs-toggle="modal" data-bs-target="#smyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Subject ) </i></a></span><br>
+						   <!--<span><a id="stoclsmyBtn" style="cursor:pointer;color: #007bff;" data-bs-toggle="modal" data-bs-target="#stoclsmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Subject To Class ) </i></a></span>-->
 							 <!--<select name="subjects" id="subjects" class="form-control" required style="width:100% !important;">
 							   <option value="">Select Subjects</option> 
 							   <?php 
@@ -270,7 +270,7 @@
 							 <?php } }*/ ?>	
 							</select>
 							<label for="Classes" scope="col"> Chapters</label>&nbsp;&nbsp;-->
-							<span><a id="chpBtn" style="cursor:pointer;color: #007bff;" data-toggle="modal" data-target="#chmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Chapter )</i></a></span><br>
+							<span><a id="chpBtn" style="cursor:pointer;color: #007bff;" data-bs-toggle="modal" data-bs-target="#chmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Chapter )</i></a></span><br>
 						    <!--<select name="chapters" id="chapters" class="form-control" style="width:100% !important;">
 							  <option value="">Select Chapters</option>   
 							   <?php 
@@ -281,7 +281,7 @@
 								<?php } }*/ ?>	
 							</select>
 							<label for="Classes" scope="col">Concepts</label>&nbsp;&nbsp;--> 
-							<span><a id="conBtn" style="cursor:pointer;color: #007bff;" data-toggle="modal" data-target="#conmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Concept )</i></a></span>
+							<span><a id="conBtn" style="cursor:pointer;color: #007bff;" data-bs-toggle="modal" data-bs-target="#conmyModal"><i class="fa fa-plus-circle" aria-hidden="true"> ( Add Concept )</i></a></span>
 						    <!--<select name="concepts" id="kconcepts" class="form-control" style="width:100% !important;">
 							 <option value="">Select Concepts</option>  
 						    <?php 							    
@@ -317,7 +317,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add Subject To Class</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
 			</div>
 			<div class="modal-body">			
 			  <form id="stoclsmy_form" method="POST">				   
@@ -329,7 +329,7 @@
 					 @endif
 					@if ($errors->any())
 					<div class="alert alert-danger alert-dismissible fade show" role="alert">
-						<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 						  <span aria-hidden="true">&times;</span>
 						</button>
 						<ul>
@@ -365,7 +365,7 @@
 					</div>
 				</div>					
 				<div class="modal-footer">
-				 <button type="button" class="btn btn-sm btn-default" data-dismiss="modal">Close</button>
+				 <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Close</button>
 				 <button id="subject_class" type="button" class="btn btn-sm btn-primary">Save</button>				 
 				</div>
 			 </form>
@@ -381,7 +381,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add New Concept</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
 			</div>
 			<div class="modal-body">			
 			  <form id="mychp_form" method="POST">				   
@@ -393,7 +393,7 @@
 					 @endif
 					@if ($errors->any())
 					<div class="alert alert-danger alert-dismissible fade show" role="alert">
-						<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 						  <span aria-hidden="true">&times;</span>
 						</button>
 						<ul>
@@ -464,7 +464,7 @@
 					</div>
 					
 					<div class="modal-footer">
-					 <button type="button" class="btn btn-sm btn-default" data-dismiss="modal">Close</button>
+					 <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Close</button>
 					 <button id="consave" type="button" class="btn btn-sm btn-primary">Save</button>				 
 					</div>
 				</form>
@@ -479,7 +479,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add New Chapter</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
 			</div>
 			<div class="modal-body">			
 			  <form id="mychp_form" method="POST">				   
@@ -491,7 +491,7 @@
 					 @endif
 					@if ($errors->any())
 					<div class="alert alert-danger alert-dismissible fade show" role="alert">
-						<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 						  <span aria-hidden="true">&times;</span>
 						</button>
 						<ul>
@@ -550,7 +550,7 @@
 					</div>
 					
 					<div class="modal-footer">
-					 <button type="button" class="btn btn-sm btn-default" data-dismiss="modal">Close</button>
+					 <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Close</button>
 					 <button id="chaptersave" type="button" class="btn btn-sm btn-primary">Save</button>				 
 					</div>
 				</form>
@@ -565,7 +565,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add New Subject</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
 			</div>
 			<div class="modal-body">			
 			  <form id="mysubject_form" method="POST">				   
@@ -577,7 +577,7 @@
 					 @endif
 					@if ($errors->any())
 					<div class="alert alert-danger alert-dismissible fade show" role="alert">
-						<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 						  <span aria-hidden="true">&times;</span>
 						</button>
 						<ul>
@@ -610,7 +610,7 @@
 					</div>
 					
 					<div class="modal-footer">
-					 <button type="button" class="btn btn-sm btn-default" data-dismiss="modal">Close</button>
+					 <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Close</button>
 					 <button id="subjectsave" type="button" class="btn btn-sm btn-primary">Save</button>				 
 					</div>
 				</form>
@@ -624,7 +624,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add New Class</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
 			</div>
 			<div class="modal-body">			
 			  <form id="myclass_form" method="POST">
@@ -637,7 +637,7 @@
 					 @endif
 					@if ($errors->any())
 					<div class="alert alert-danger alert-dismissible fade show" role="alert">
-						<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 						  <span aria-hidden="true">&times;</span>
 						</button>
 						<ul>
@@ -670,7 +670,7 @@
 					</div>
 					
 					<div class="modal-footer">
-					 <button type="button" class="btn btn-sm btn-default" data-dismiss="modal">Close</button>
+					 <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Close</button>
 					 <button id="cls_save" type="button" class="btn btn-sm btn-primary">Save</button>				 
 					</div>
 				</form>
@@ -686,7 +686,7 @@
 		<div class="modal-content" style="width: 800px;margin: 0px auto;">
 		  <div class="modal-header"><strong>Add Activity Concept</strong>		  
 		   <div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-			 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+			 <button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
 			</div>
 			<div class="modal-body">
 			<div class="col-md-10"><center>Please Select Activity</center></div>
@@ -698,7 +698,7 @@
 				@endif
 				@if($errors->any())
 				<div class="alert alert-danger alert-dismissible fade show" role="alert">
-					<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+					<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 					  <span aria-hidden="true">&times;</span>
 					</button>
 					<ul>
@@ -805,7 +805,7 @@
 	    </div>
 		
 		<div class="modal-footer">
-		 <button type="button" class="btn btn-sm btn-default" data-dismiss="modal">Close</button>
+		 <button type="button" class="btn btn-sm btn-default" data-bs-dismiss="modal">Close</button>
 		 <button id="actconsave" type="button" class="btn btn-sm btn-primary">Save</button>				 
 		</div>-->
 		

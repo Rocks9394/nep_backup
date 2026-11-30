@@ -90,7 +90,7 @@
                         </div>
                     </div>
                     <div class="col-auto">
-                         <div class="btn-group btn-group-toggle py-0" data-toggle="buttons" id="chksubmit_button">
+                         <div class="btn-group btn-group-toggle py-0" data-bs-toggle="buttons" id="chksubmit_button">
                             <label class="btn btn-secondary active">
                                 <input type="radio" name="options_bytype" value="edit" checked> Edit
                             </label>

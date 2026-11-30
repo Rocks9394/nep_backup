@@ -59,17 +59,17 @@
                           Name
                       </th>
                       
-                      <th class="text-left">
+                      <th class="text-start">
                           Email
                       </th>
 					  <th>
                          Phone
                       </th>
                       
-                      <th class="text-left">
+                      <th class="text-start">
                           State/District
                       </th>
-					  <th class="text-left">
+					  <th class="text-start">
                           Action
                       </th>
 					  
@@ -100,7 +100,7 @@
                       </td>
                       
                       
-                      <td class="project-actions text-right">
+                      <td class="project-actions text-end">
                           
                           <a class="btn btn-info btn-xs edit-btn" title="Update" href=""><i class="fas fa-pencil-alt"></i></a>
                               

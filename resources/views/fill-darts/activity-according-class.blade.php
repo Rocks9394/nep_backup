@@ -81,7 +81,7 @@
                                 <div class="form-row mt-1 mt-lg-3">
 
                                     {{--
-									<select class="form-control mx-0 w-100 ml-3" name="by_class_id" id="by_class_id"  onchange="getStudentDetail(0, this.value, this.options[this.selectedIndex].getAttribute('data-class-section'))">
+									<select class="form-control mx-0 w-100 ms-3" name="by_class_id" id="by_class_id"  onchange="getStudentDetail(0, this.value, this.options[this.selectedIndex].getAttribute('data-class-section'))">
 										<option value="">Select Class</option>
 										@foreach ($classes as $key => $val)
 										<option value="{{ $val->id }}" data-class-section="{{ $val->classname.'-'.$val->section }}">{{ $val->classname.'-'.$val->section }}</option>
@@ -218,7 +218,7 @@
                     <h3 class="modal-title" id="model-title-id"></h3>
                 </div>
 
-                <button type="button" class="close" data-dismiss="modal">×</button>
+                <button type="button" class="close" data-bs-dismiss="modal">×</button>
                 <div id="modal-image-id"></div>
 
                 <!-- Modal body -->
@@ -276,7 +276,7 @@
 
                 <!-- Modal footer -->
                 <!-- <div class="modal-footer">
-              <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
             </div>
              -->
             </div>

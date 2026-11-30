@@ -44,7 +44,7 @@
                         <div class="col-12 mt-2 mb-4">
                            <div class="row justify-content-md-center">
                               <div class="col-12 col-md-auto">
-                                 <div class="btn-group btn-group-toggle py-0" data-toggle="buttons" id="chksubmit_button">
+                                 <div class="btn-group btn-group-toggle py-0" data-bs-toggle="buttons" id="chksubmit_button">
                                     <label class="btn w-50 btn-secondary active">
                                        <input type="radio" name="options_bytype" value="bytrainer" checked> By Trainer
                                     </label>
@@ -53,7 +53,7 @@
                                     </label>
                                  </div>
                               </div>
-                              <!-- <div class="col-12 col-md text-right pt-sm-0 pt-4">
+                              <!-- <div class="col-12 col-md text-end pt-sm-0 pt-4">
                                  <div style="margin-right:0px">
                                    
                                  </div>
@@ -153,7 +153,7 @@
             <h3 class="modal-title" id="model-title-id"></h3>
          </div>
 
-         <button type="button" class="close" data-dismiss="modal">×</button>
+         <button type="button" class="close" data-bs-dismiss="modal">×</button>
          <div id="modal-image-id"></div>
 
          <!-- Modal body -->

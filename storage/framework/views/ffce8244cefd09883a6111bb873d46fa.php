@@ -1,6 +1,3 @@
-
-
-
 <style>
   body.error {
     background-color: #F1F4F8;

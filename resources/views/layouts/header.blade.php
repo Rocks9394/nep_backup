@@ -5,8 +5,8 @@
             <div class="col">
                 <nav class="navbar navbar-expand-md">
                     
-                    <a class="navbar-brand pt-1 pl-2 pb-1 pr-2 pr-xs-1" href="{{route('index')}}"><img src="{{ asset('resources/images/goforfit-logo-w.svg') }}" alt="" title="" class="img-fluid goforfit-logo d-none d-md-none d-lg-block"> <img src="{{ asset('resources/images/goforfit-logo-i-w.svg') }}" class="img-fluid goforfit-logo logo-mob d-md-block d-lg-none d-sm-block" alt="" title=""></a>
-                    <button class="navbar-toggler mob-menu" type="button" data-toggle="collapse" data-target="#navbarNav">
+                    <a class="navbar-brand pt-1 ps-2 pb-1 pe-2 pr-xs-1" href="{{route('index')}}"><img src="{{ asset('resources/images/goforfit-logo-w.svg') }}" alt="" title="" class="img-fluid goforfit-logo d-none d-md-none d-lg-block"> <img src="{{ asset('resources/images/goforfit-logo-i-w.svg') }}" class="img-fluid goforfit-logo logo-mob d-md-block d-lg-none d-sm-block" alt="" title=""></a>
+                    <button class="navbar-toggler mob-menu" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                         <span class="navbar-toggler-icon"><svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd">
                                 <path d="M24 18v1h-24v-1h24zm0-6v1h-24v-1h24zm0-6v1h-24v-1h24z" fill="#ffffff" />
                                 <path d="M24 19h-24v-1h24v1zm0-6h-24v-1h24v1zm0-6h-24v-1h24v1z" />
@@ -16,7 +16,7 @@
                         <ul class="navbar-nav">
                             @guest
 
-                            <li class="nav-item l_area mr-2">
+                            <li class="nav-item l_area me-2">
                                 @if(Route::has('login'))
                                 <a class="nav-link user-login" href="{{ route('login') }}">{{ __('Login') }}</a>
                                 @endif
@@ -30,7 +30,7 @@
 
                             @else
                             <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ url('dashboard') }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ url('dashboard') }}" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
                                     {{ Auth::user()->name }}
                                 </a>
                                 <div class="dropdown-menu user-menu" aria-labelledby="navbarDropdown">
@@ -63,7 +63,7 @@
                             </li>
 
                             <li class="nav-item dropdown{{ (request()->is('activities')) ? 'active' : '' }}">
-                                <a class="nav-link dropdown-toggle {{-- (request()->is('activities')) ? 'active' : '' --}}" href="{{-- route('activities') --}}" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">Activities
+                                <a class="nav-link dropdown-toggle {{-- (request()->is('activities')) ? 'active' : '' --}}" href="{{-- route('activities') --}}" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">Activities
 
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">

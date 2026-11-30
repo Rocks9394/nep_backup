@@ -65,7 +65,7 @@
                             <div class="card">
                                 <div class="card-header align-items-center">
                                     My Profile
-                                    <button type="button" class="btn btn-sm btn-primary float-right" data-toggle="modal" data-target="#editProfileModal">Edit</button>
+                                    <button type="button" class="btn btn-sm btn-primary float-end" data-bs-toggle="modal" data-bs-target="#editProfileModal">Edit</button>
                                 </div>
                                 <div class="card-body">
                                         <h4>{{ $data['name'] }}</h5>
@@ -83,7 +83,7 @@
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
@@ -116,7 +116,7 @@
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                             <button type="submit" class="btn btn-primary">Save changes</button>
                                         </div>
                                     </form>
@@ -128,13 +128,13 @@
                         <div class="col-md-4 mb-4">
                                     <div class="card">
                                         <div class="card-header">Sleep
-                                            <button type="button" class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#sleepModal">+</button>
+                                            <button type="button" class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#sleepModal">+</button>
                                         </div>
                                         <div class="card-body">
                                             <p id="sleep-display">{{ $totalSleepHours ?? 0 }} / 8 hours</p>
                                             <label for="sleep-progress">Daily Goal:</label>
                                             <progress id="sleep-progress" value="{{ $sleepGoalPercentage }}" max="100" title="You have reached {{ round($sleepGoalPercentage, 2) }}% of your daily goal."></progress>
-                                            &nbsp;&nbsp;<span class="sleep-goal-percentage" data-toggle="tooltip" title="You have reached {{ round($sleepGoalPercentage, 2) }}% of your daily goal.">{{ round($sleepGoalPercentage, 2) }}%</span>
+                                            &nbsp;&nbsp;<span class="sleep-goal-percentage" data-bs-toggle="tooltip" title="You have reached {{ round($sleepGoalPercentage, 2) }}% of your daily goal.">{{ round($sleepGoalPercentage, 2) }}%</span>
                                         </div>
                                     </div>
                                 </div>
@@ -145,7 +145,7 @@
                                         <div class="modal-content">
                                             <div class="modal-header">
                                                 <h5 class="modal-title" id="sleepModalLabel">Add Sleep Record</h5>
-                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                                     <span aria-hidden="true">&times;</span>
                                                 </button>
                                             </div>
@@ -153,10 +153,10 @@
                                                 <!-- Nav tabs -->
                                                 <ul class="nav nav-tabs" role="tablist">
                                                     <li class="nav-item">
-                                                        <a class="nav-link active" data-toggle="tab" href="#day" onclick="showViewHistoryButton()">Day</a>
+                                                        <a class="nav-link active" data-bs-toggle="tab" href="#day" onclick="showViewHistoryButton()">Day</a>
                                                     </li>
                                                     <li class="nav-item">
-                                                        <a class="nav-link" data-toggle="tab" href="#night" onclick="showViewHistoryButton()">Night</a>
+                                                        <a class="nav-link" data-bs-toggle="tab" href="#night" onclick="showViewHistoryButton()">Night</a>
                                                     </li>
                                                 </ul>
 
@@ -208,7 +208,7 @@
                                             </div>
                                             <!-- Modal footer with Check History button -->
                                             <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-dismiss="modal" data-toggle="modal" data-target="#historyModal">Check History</button>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#historyModal">Check History</button>
                                             </div>
                                         </div>
                                     </div>
@@ -220,7 +220,7 @@
                                         <div class="modal-content">
                                             <div class="modal-header">
                                                 <h5 class="modal-title" id="historyModalLabel">Sleep History</h5>
-                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                                     <span aria-hidden="true">&times;</span>
                                                 </button>
                                             </div>
@@ -246,7 +246,7 @@
                         <div class="col-md-4 mb-4">
                             <div class="card">
                                 <div class="card-header">Water Intake
-                                    <button type="button" class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#waterIntakeModal">+</button>
+                                    <button type="button" class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#waterIntakeModal">+</button>
                                 </div>
                                 <div class="card-body">
                                     <p id="water-intake-display">{{ $waterIntake ?? 0 }} / 8 glasses</p>
@@ -262,7 +262,7 @@
                             <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="waterIntakeModalLabel">Add Water Intake</h5>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
@@ -322,11 +322,11 @@
                                 </div>
                                 </div>
                                 <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                 <button type="submit" class="btn btn-primary">Save changes</button>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-toggle="modal" data-target="#datePickerModal">Check History</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#datePickerModal">Check History</button>
                                 </div>
                             </form>
                             </div>
@@ -339,7 +339,7 @@
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title" id="datePickerModalLabel">Select Date</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
@@ -351,7 +351,7 @@
                                             </div>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                             <button type="submit" class="btn btn-primary">Show Water Intake</button>
                                         </div>
                                     </form>
@@ -365,7 +365,7 @@
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title" id="historicalWaterIntakeModalLabel">Water Intake History</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
@@ -374,7 +374,7 @@
                                         <p id="historical-water-intake-progress"></p>
                                     </div>
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                     </div>
                                 </div>
                             </div>
@@ -385,7 +385,7 @@
                         <div class="col-md-4 mb-4">
                             <div class="card">
                                 <div class="card-header">My Plan
-                                <button type="button" class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#updateCalorieTargetModal">Update Calorie Target</button>
+                                <button type="button" class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#updateCalorieTargetModal">Update Calorie Target</button>
                                 </div>
                                 <div class="card-body">
                                     <p>Goals as per current activity level and lifestyle</p>
@@ -431,7 +431,7 @@
                             <div class="card">
                                 <div class="card-header d-flex justify-content-between align-items-center">
                                     <span>Calorie Intake</span>
-                                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#selectMealModal">Add</button>
+                                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#selectMealModal">Add</button>
                                 </div>
                                 <div class="card-body">
                                     <strong>Calories Intake:</strong> {{ $totalCaloriesAllToday }}/{{ $targetCalories }} <br>
@@ -536,9 +536,9 @@
 
 
 <!-- <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+<script src="{{ asset('resources/js/jquery.min.js' ) }}"></script> -->
  <!-- <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>  -->
-<!-- <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script> -->
+<!-- <script src="{{ asset('resources/js/bootstrap.bundle.min.js') }}"></script> -->
 
 
 

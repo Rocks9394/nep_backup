@@ -22,10 +22,10 @@
                         </div>
 
                         <!-- Join Type -->
-                        <div class="form-row ml-0">
+                        <div class="form-row ms-0">
                             <label>Wants to Join through</label>
                             <div class="form-group col-sm-4 col-md-auto">
-                                <div class="form-check pl-2 mx-4">
+                                <div class="form-check ps-2 mx-4">
                                     <input class="form-check-input" type="radio" name="joinType" id="joinByBoard" value="Board" checked required>
                                     <label class="form-check-label" for="joinByBoard"> Board </label>
                                 </div>
@@ -101,7 +101,7 @@
 
 
                             <div class="form-group col-md-3">
-                                <label for="schoolCode" data-toggle="tooltip" title="U-DISE code stands for UNIFIED DISTRICT INFORMATION SYSTEM for EDUCATION"> School Code ( U-DISE Code ) <span class="text-danger">*</span>
+                                <label for="schoolCode" data-bs-toggle="tooltip" title="U-DISE code stands for UNIFIED DISTRICT INFORMATION SYSTEM for EDUCATION"> School Code ( U-DISE Code ) <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" class="form-control @error('schoolCode') is-invalid @enderror" id="schoolCode"  name="schoolCode" value="{{ old('schoolCode') }}" placeholder="Enter U-DISE code">
 
@@ -328,7 +328,7 @@
 
                         <!-- Submit -->
                         <div class="d-flex justify-content-end">
-                            <a type="button" class="btn btn-sm btn-secondary mr-2" href="{{ route('login') }}"><span>Cancel</span></a>
+                            <a type="button" class="btn btn-sm btn-secondary me-2" href="{{ route('login') }}"><span>Cancel</span></a>
                             <button type="submit" class="btn btn-sm btn-primary"><span>Submit</span></button>
                         </div>
                     </form>

@@ -34,7 +34,7 @@
 							@endif
 							@if ($errors->any())
 							<div class="alert alert-danger alert-dismissible fade show" role="alert">
-								<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+								<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 								  <span aria-hidden="true">&times;</span>
 								</button>
 								<ul>
@@ -343,7 +343,7 @@
     <!-- /.content -->
   </div>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="{{ asset('resources/js/jquery.min.js' ) }}"></script>
 <script type="text/javascript">
     $('#state').change(function(){
         state_id = $('#state').val();
