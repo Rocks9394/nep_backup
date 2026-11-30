@@ -8,6 +8,12 @@
         margin: 0;
         overflow: hidden;
     }
+    .box,
+    .box:hover,
+    .box:focus,
+    .box:visited {
+        text-decoration: none;
+    }
 	.stat-card {
         border-radius: 6px;
         padding: 5px 10px;
@@ -1235,7 +1241,7 @@
 		const counters = document.querySelectorAll('.counter');
 		counters.forEach(counter => {
 			const updateCount = () => {
-				const target = +counter.getAttribute('data-target');
+				const target = +counter.getAttribute('data-bs-target');
 				const count = +counter.innerText.replace(/,/g, '');
 				const increment = Math.ceil(target / 100);
 
@@ -1483,12 +1489,15 @@
             const termSummaries = [
                 { label: 'Previous Term', summary: result.previous, shade: 'light' },
                 { label: 'Current Term', summary: result.current, shade: 'dark' },
-                { label: 'National', summary: result.national, line: true }
+                ...(result.national
+                    ? [{ label: 'National', summary: result.national, line: true }]
+                    : [])
             ];
             const colors = {
                 NI: { light: '#f4c7ca', dark: '#e86d75' },
                 AFZ: { light: '#ffe6ad', dark: '#f4bd49' },
-                HFZ: { light: '#b8e3c5', dark: '#55ae73' }
+                HFZ: { light: '#b8e3c5', dark: '#55ae73' },
+                'Not Calculated': { light: '#d9dce1', dark: '#8b929d' }
             };
             const datasets = termSummaries.map(({ label, summary, shade, line }) => ({
                 label,
@@ -1580,15 +1589,21 @@
                     !Array.isArray(result.categories) ||
                     !result.current?.categories ||
                     !result.previous?.categories ||
-                    !result.national?.categories
+                    (!result.national && !result.national_error) ||
+                    (result.national && !result.national.categories)
                 ) {
                     throw new Error('CWSN fitness API returned an invalid response');
                 }
 
                 renderCwsnFitnessChart(result);
-                cwsnFitnessStatus.textContent = result.current.total_results
-                    ? ''
-                    : 'No valid CWSN results are available for this selection in the selected term.';
+                const statusMessages = [];
+                if (result.national_error) {
+                    statusMessages.push(result.national_error);
+                }
+                if (!result.current.total_results) {
+                    statusMessages.push('No valid CWSN results are available for this selection in the selected term.');
+                }
+                cwsnFitnessStatus.textContent = statusMessages.join(' ');
             } catch (error) {
                 if (requestId !== cwsnFitnessRequestId) {
                     return;
