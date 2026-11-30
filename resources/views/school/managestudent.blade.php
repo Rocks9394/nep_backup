@@ -204,29 +204,12 @@
 
 <div class="container">
 	<div class="t-mrg2 mb-5 pb-5">
-		<div class=" all-chaptr-cards" style="margin: 0;">
-			<!-- Success message -->
-			<form method="POST" name="view-trainer-report" id="reportform" action="javascript(0);">
-				<div class="row">
-					<div class="col">
-							<div class="heading-rw mt-3 mt-md-1 mb-0 p-0">
-							<a href="#a" onclick="history.back()" class="back-button">
-								<span class="arrow">
-									<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-										<path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-									</svg>
-								</span>
-							</a>
-							
-							<h1 class="ml-md-4 mb-0">{{$title}}</h1>
-							</div>
-						
-					</div>
+		<div class="all-chaptr-cards mb-4" style="margin: 0;">
+			<div class="row">
 
+                <x:back-button title="{{$title}}" >
 					@if($check == 'true')
-					<div class="col-auto col-md-auto" style="color: #ffffff;">
-						<div class="d-flex">
-
+						<x-slot name="actionsOutside">
 							<a type="button" id="upload_btn" title="Upload Data" class="btn btn-primary custome-btn-i w-100 me-3" data-bs-toggle="modal" data-bs-target="#uploadbulkdata"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-upload" viewBox="0 0 16 16"> <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg><span>Upload Data</span> </a>
 							
 							<a type="button" id="addstudent" title="Add Student" class="btn btn-primary custome-btn-i w-100  me-3" data-bs-toggle="modal" data-bs-target="#studentRegistrationForm"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg><span>Add Student</span></a>
@@ -235,18 +218,16 @@
 							@if($logs->isNotEmpty() || $promotionLog->isNotEmpty())
 							<a type="button" class="btn btn-primary custome-btn-i w-100" id="historyButton">
 							<!-- <a type="button" class="btn btn-primary custome-btn-i w-100" data-bs-toggle="modal" data-bs-target="#exampleModalCenter"> -->
-							 View History
+							View History
 							</a>
 							@endif
-
-							
-						</div>
-					</div>
+						</x-slot>
 					@endif
-				</div>
-			</form>
+				</x:back-button>
+				
+			</div>
 		</div>
-
+		
 		<!-- Modal -->
 		<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true" data-backdrop="static" data-bs-keyboard="false">
 			<div class="modal-dialog modal-lg modal-xl modal-dialog-centered">

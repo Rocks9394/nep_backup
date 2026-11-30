@@ -6,7 +6,15 @@
     table#upload_test_data th.dt-orderable-none .dt-column-order {
 	    display: none !important;
 	}
-
+    #upload_test_data .badge {
+        background-color: #292775;
+        border-color: #292775 !important;
+        color: #fff;
+    }
+    .datatable-actions-outside > .all-chaptr-cards {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
     #upload_test_data {
         width: 100%;
         table-layout: auto;
@@ -60,22 +68,19 @@
     <div class="t-mrg2 mb-5 pb-5">
         <div class="all-chaptr-cards mb-4" style="margin: 0;">
 			<div class="row">
-				<x:back-button title="{{$title}}" >
-					<x-slot name="actionsOutside">
-				        <div class="d-flex">				        	
-				        	<a type="button" id="upload_btn" class="btn btn-primary text-light text-center custome-btn-i w-100 me-2"
-                            data-bs-toggle="modal" data-bs-target="#uploadtestdata">
-                            <i class="fa-solid fa-upload"></i>Upload Data
-                            </a>
-                            @if($logs->isNotEmpty())
-                            <a type="button" class="btn btn-primary custome-btn-i w-100" data-bs-toggle="modal" data-bs-target="#testHistoryModal">
-                                View History
-                            </a>
-                            @endif
 
-				        </div>
+                <x:back-button title="{{$title}}" >
+					<x-slot name="actionsOutside">
+                        <a type="button" id="upload_btn" class="btn btn-primary text-light text-center custome-btn-i w-100 me-2" data-bs-toggle="modal" data-bs-target="#uploadtestdata">
+                        <i class="fa-solid fa-upload"></i>Upload Data </a>
+                        @if($logs->isNotEmpty())
+                        <a type="button" class="btn btn-primary custome-btn-i w-100" data-bs-toggle="modal" data-bs-target="#testHistoryModal">
+                            View History
+                        </a>
+                        @endif
 				    </x-slot>
 				</x:back-button>
+				
 			</div>
 		</div>
 
