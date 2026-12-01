@@ -100,10 +100,9 @@ class GeneralController extends Controller
 				]);
 			}
 		}
-		// dd($juniorVideos);
 
 		
-// echo "<pre>"; print_r($seniorVideos); exit();
+		// echo "<pre>"; print_r($seniorVideos); exit();
 		return view('homepages.test-videos', compact('title', 'juniorVideos', 'seniorVideos', 'videoData'));
 	}
 

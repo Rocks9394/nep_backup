@@ -3,8 +3,6 @@
 
 @push('style-css')
 <style>
-   
-
    .logo {
       left: 0px;
    }
@@ -31,6 +29,7 @@
    .activities-dv .activity-list li a {
       border-radius: .5rem;
       border: 1px solid #e5e5e5;
+      text-decoration: none;
    }
    .activities-dv .activity-list span.card {
       padding: 0;
@@ -206,7 +205,7 @@
 
                      <div class="card">
                         <div class="card-header">
-                           <div class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#{{$details['chapter_name']}}" aria-expanded="false" aria-controls="collapse">
+                           <div class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#chapter-{{ $loop->index }}" aria-expanded="false" aria-controls="chapter-{{ $loop->index }}">
                               <div class="row">
                                  <div class="col">
                                     {{ $key }}
@@ -242,7 +241,7 @@
                               </div>
                            </div>
                         </div>
-                        <div class="collapse" id="{{$details['chapter_name']}}">
+                        <div class="collapse" id="chapter-{{ $loop->index }}">
 
                            <div class="card-body p-0">
                               <div class="activities-dv pe-0 pr-md-3 mt-2 pt-2 mb-0">                                
@@ -254,7 +253,7 @@
                                              data-bs-target="#getTutorialVideos"
                                              onclick="getTutorialVideos({{ json_encode($video->topic) }}, {{ json_encode($video->video_url) }})">
                                              <span class="card">
-                                                <img class="card-img-left" src="{{ $video->thumbnail_url }}" alt="Card image cap">
+                                                <img class="card-img-left" src="{{ str_replace('maxresdefault.jpg', 'hqdefault.jpg', $video->thumbnail_url) }}" alt="Card image cap">
                                                 <span class="card-body">
                                                    <h6 class="card-title">{{ $video->topic }}</h6>
 
@@ -368,10 +367,5 @@
       iframe.src = ''; 
    }
 </script>
-
-
-
-
-
 
 @endsection

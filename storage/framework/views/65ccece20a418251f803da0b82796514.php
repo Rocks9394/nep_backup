@@ -70,7 +70,7 @@
                                     </a>
                                 <?php endif; ?>
 
-                                <h1 class="ml-md-4 mb-0"><?php echo e($title); ?></h1>
+                                <h1 class="ml-md-4 px-4 mb-0"><?php echo e($title); ?></h1>
                             </div>
 
                         </div>
@@ -78,7 +78,7 @@
                         <div class="col-12">
                             <div class="from__bx">
                                 <input type="hidden" name="school_id" id="school_id" value="<?php echo e($schoolId); ?>">
-                                <div class="form-row mt-1 mt-lg-3">
+                                <div class="row mt-1 mt-lg-3">
 
                                     
 

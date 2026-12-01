@@ -72,7 +72,7 @@
                                 </span>
                             </a>
                         @endif
-                        <h1 class="ml-md-4 mb-0">Battery of Tests Video and Demo</h1>
+                        <h1 class="ml-md-4 px-4 mb-0">Battery of Tests Video and Demo</h1>
                     </div>
                 </div>
                 <div class="col-12 col-md-auto mt-4 mt-md-0">
@@ -146,8 +146,17 @@
                         <!-- Senior Tab -->
                         <div id="senior" class="tab-pane mt-0 fade">
                             @php
-                                $generalVideos = collect($seniorVideos)->filter(fn($group) => ($group['is_rpwd'] ?? 0) == 0);
-                                $cwsnVideos = collect($seniorVideos)->filter(fn($group) => ($group['is_rpwd'] ?? 0) == 1);
+                                $seniorVideos = collect($seniorVideos);
+
+                                // General videos first
+                                $generalVideos = $seniorVideos->filter(function ($group) {
+                                    return (int) ($group['is_rpwd'] ?? 0) === 0;
+                                });
+
+                                // CWSN videos second
+                                $cwsnVideos = $seniorVideos->filter(function ($group) {
+                                    return (int) ($group['is_rpwd'] ?? 0) === 1;
+                                });
                             @endphp
 
                             {{-- General Section --}}

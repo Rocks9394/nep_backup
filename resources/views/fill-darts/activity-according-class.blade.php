@@ -70,7 +70,7 @@
                                     </a>
                                 @endif
 
-                                <h1 class="ml-md-4 mb-0">{{ $title }}</h1>
+                                <h1 class="ml-md-4 px-4 mb-0">{{ $title }}</h1>
                             </div>
 
                         </div>
@@ -78,7 +78,7 @@
                         <div class="col-12">
                             <div class="from__bx">
                                 <input type="hidden" name="school_id" id="school_id" value="{{ $schoolId }}">
-                                <div class="form-row mt-1 mt-lg-3">
+                                <div class="row mt-1 mt-lg-3">
 
                                     {{--
 									<select class="form-control mx-0 w-100 ms-3" name="by_class_id" id="by_class_id"  onchange="getStudentDetail(0, this.value, this.options[this.selectedIndex].getAttribute('data-class-section'))">

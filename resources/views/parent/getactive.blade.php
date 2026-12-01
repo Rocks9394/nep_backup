@@ -12,6 +12,18 @@
       height:220px;
       aspect-ratio: 16 / 9;
    }
+   .video-modal-player {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+   }
+   .video-modal-player iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+   }
    .video-card img {
       position: absolute;
       top: 0;
@@ -186,11 +198,11 @@ $videos = [
         <div class="modal-content bg-dark border-0">
             <div class="modal-header border-0">
                 <h5 class="modal-title text-white"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-light" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-0">
-                <div class="embed-responsive embed-responsive-16by9">
-                    <iframe class="embed-responsive-item"
+                <div class="video-modal-player">
+                    <iframe
                         id="modalVideoIframe"
                         src=""
                         allow="autoplay; encrypted-media"

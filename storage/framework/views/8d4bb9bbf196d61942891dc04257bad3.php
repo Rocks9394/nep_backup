@@ -30,6 +30,7 @@
    .activities-dv .activity-list li a {
       border-radius: .5rem;
       border: 1px solid #e5e5e5;
+      text-decoration: none;
    }
    .activities-dv .activity-list span.card {
       padding: 0;
@@ -205,7 +206,7 @@
 
                      <div class="card">
                         <div class="card-header">
-                           <div class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#<?php echo e($details['chapter_name']); ?>" aria-expanded="false" aria-controls="collapse">
+                           <div class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#chapter-<?php echo e($loop->index); ?>" aria-expanded="false" aria-controls="chapter-<?php echo e($loop->index); ?>">
                               <div class="row">
                                  <div class="col">
                                     <?php echo e($key); ?>
@@ -242,7 +243,7 @@
                               </div>
                            </div>
                         </div>
-                        <div class="collapse" id="<?php echo e($details['chapter_name']); ?>">
+                        <div class="collapse" id="chapter-<?php echo e($loop->index); ?>">
 
                            <div class="card-body p-0">
                               <div class="activities-dv pe-0 pr-md-3 mt-2 pt-2 mb-0">                                
@@ -254,7 +255,7 @@
                                              data-bs-target="#getTutorialVideos"
                                              onclick="getTutorialVideos(<?php echo e(json_encode($video->topic)); ?>, <?php echo e(json_encode($video->video_url)); ?>)">
                                              <span class="card">
-                                                <img class="card-img-left" src="<?php echo e($video->thumbnail_url); ?>" alt="Card image cap">
+                                                <img class="card-img-left" src="<?php echo e(str_replace('maxresdefault.jpg', 'hqdefault.jpg', $video->thumbnail_url)); ?>" alt="Card image cap">
                                                 <span class="card-body">
                                                    <h6 class="card-title"><?php echo e($video->topic); ?></h6>
 
