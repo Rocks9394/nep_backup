@@ -204,29 +204,21 @@
 
 <div class="container">
 	<div class="t-mrg2 mb-5 pb-5">
-		<div class=" all-chaptr-cards" style="margin: 0;">
-			<!-- Success message -->
-			<form method="POST" name="view-trainer-report" id="reportform" action="javascript(0);">
-				<div class="row">
-					<div class="col">
-							<div class="heading-rw mt-3 mt-md-1 mb-0 p-0">
-							<a href="#a" onclick="history.back()" class="back-button">
-								<span class="arrow">
-									<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-										<path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-									</svg>
-								</span>
-							</a>
-							
-							<h1 class="ml-md-4 mb-0"><?php echo e($title); ?></h1>
-							</div>
-						
-					</div>
+		<div class="all-chaptr-cards mb-4" style="margin: 0;">
+			<div class="row">
 
+                <?php if (isset($component)) { $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.back-button','data' => ['title' => ''.e($title).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('back-button'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => ''.e($title).'']); ?>
 					<?php if($check == 'true'): ?>
-					<div class="col-auto col-md-auto" style="color: #ffffff;">
-						<div class="d-flex">
-
+						 <?php $__env->slot('actionsOutside', null, []); ?> 
 							<a type="button" id="upload_btn" title="Upload Data" class="btn btn-primary custome-btn-i w-100 me-3" data-bs-toggle="modal" data-bs-target="#uploadbulkdata"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-upload" viewBox="0 0 16 16"> <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg><span>Upload Data</span> </a>
 							
 							<a type="button" id="addstudent" title="Add Student" class="btn btn-primary custome-btn-i w-100  me-3" data-bs-toggle="modal" data-bs-target="#studentRegistrationForm"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg><span>Add Student</span></a>
@@ -235,28 +227,33 @@
 							<?php if($logs->isNotEmpty() || $promotionLog->isNotEmpty()): ?>
 							<a type="button" class="btn btn-primary custome-btn-i w-100" id="historyButton">
 							<!-- <a type="button" class="btn btn-primary custome-btn-i w-100" data-bs-toggle="modal" data-bs-target="#exampleModalCenter"> -->
-							 View History
+							View History
 							</a>
 							<?php endif; ?>
-
-							
-						</div>
-					</div>
+						 <?php $__env->endSlot(); ?>
 					<?php endif; ?>
-				</div>
-			</form>
+				 <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
+<?php $attributes = $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
+<?php unset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
+<?php $component = $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
+<?php unset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
+<?php endif; ?>
+				
+			</div>
 		</div>
-
+		
 		<!-- Modal -->
-		<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true" data-backdrop="static" data-bs-keyboard="false">
+		<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 			<div class="modal-dialog modal-lg modal-xl modal-dialog-centered">
 		      <div class="modal-content">
 		         
 		         <div class="modal-header">
 		            <h5 class="modal-title" id="exampleModalLabel1">Upload History</h5>
-		            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-		            <span aria-hidden="true">&times;</span>
-		            </button>
+		            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 		         </div>
 
 		        <div class="modal-body">
@@ -341,9 +338,9 @@
 			<div class="alert alert-info d-flex align-items-start gap-2 mt-2" role="alert" style="border-left: 4px solid #0d6efd;">  
 				<i class="bi bi-info-circle-fill text-primary"></i>
 				<div>
-					<strong>&nbsp;&nbsp;Promotion Guidelines (Session 2026–2027):</strong>
+					<strong>&nbsp;&nbsp;Promotion Guidelines (Session <?php echo e(str_replace('-', '–', $academicYear)); ?>):</strong>
 					<ul class="mb-0 mt-1">
-						<li>By default, the student list displays records for the <strong>2025–2026 Session</strong>.</li>
+						<li>By default, the student list displays records for the <strong><?php echo e(str_replace('-', '–', $academicYear)); ?> Session</strong>.</li>
 						<li>
 							<b>Method A — Promote Students Using Bulk Action:</b>
 							Select the required students using the checkboxes, then choose
@@ -417,14 +414,12 @@
     });
 ?>
 <?php if($hasDuplicates): ?>
-	<div class="modal fade" id="duplicateEmail" tabindex="-1" role="dialog" data-backdrop="static" data-bs-keyboard="false" aria-labelledby="dobIssueLabel" aria-hidden="true">
+	<div class="modal fade" id="duplicateEmail" tabindex="-1" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="dobIssueLabel" aria-hidden="true">
 		<div class="modal-dialog modal-xl" role="document">
 			<div class="modal-content">
 				<div class="modal-header">
 					<h5 class="modal-title">Confirm or Modify Parent's Email Id</h5>
-					<button type="button" class="close" data-bs-dismiss="modal">
-						<span>&times;</span>
-					</button>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 				</div>
 
 				<div class="modal-body">
@@ -502,9 +497,7 @@
       <div class="modal-content">
          <div class="modal-header">
             <h5 class="modal-title" id="exampleModalLabel1">Upload Student Data</h5>
-            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
          </div>
          <div class="upload">         
 		 <?php echo $__env->make('school.bulkuploadform', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?> 
@@ -516,15 +509,13 @@
 
 
 
-<div class="modal fade" id="editStudentModal" data-backdrop="static" data-bs-keyboard="false">
+<div class="modal fade" id="editStudentModal" data-bs-backdrop="static" data-bs-keyboard="false">
 	<div class="modal-dialog modal-xl modal-dialog-centered">
 		<div class="modal-content">
 
 		<div class="modal-header">
 			<h5 class="modal-title">Edit Student</h5>
-			<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-			<span aria-hidden="true">&times;</span>
-			</button>
+			<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 		</div>
 
 		<div class="modal-body">
@@ -533,7 +524,7 @@
 			<input type="hidden" id="s_id" name="s_id">
 			<input type="hidden" id="school_id" value="<?php echo e($schoolsId); ?>">
 
-			<div class="form-row"> 
+			<div class="row"> 
 				<div class="form-group col-md-4">
 				<label for="editStudentAdmissionNo">Admission Number</label>
 				<input type="text" name="editStudentAdmissionNo" id="editStudentAdmissionNo" class="form-control" readonly>
@@ -551,7 +542,7 @@
 				</div>
 			</div>
 
-			<div class="form-row">
+			<div class="row">
 				<div class="form-group col-md-4">
 				<label for="editStudentClass">Class</label>
 				<select name="editStudentClass" id="editStudentClass" class="form-control"></select>
@@ -572,7 +563,7 @@
 				</div>
 			</div>
 
-			<div class="form-row"> 
+			<div class="row"> 
 				<div class="form-group col-md-4">
 				<label for="editStudentDOB">Date of Birth</label>
 				<input type="date" name="editStudentDOB" id="editStudentDOB" class="form-control">
@@ -597,7 +588,7 @@
 
 			</div>
 
-			<div class="form-row"> 
+			<div class="row"> 
 				<div class="form-group col-md-4">
 					<label for="is_pwd">Children with Special Needs</label>
 					<select id="is_pwd" name="is_pwd" class="form-control">
@@ -605,7 +596,7 @@
 						<option value="1">Yes</option>
 					</select>
 				</div>
-				<div class="form-row col-md-12 pwd">
+				<div class="row col-md-12 pwd">
 					<div class="form-group pwd col-md-12">
 						<label for="pwdCategory"></label>
 						<div class="row mx-3" id="pwdContainer"></div>
@@ -616,7 +607,7 @@
 			<div id="selectedPwdTypes" class="d-flex flex-wrap pwd"></div>
 			<div><span id="pwdTypes_errormsg"></span></div>
 
-			<div id="pwdCat7Edit" class="form-row mt-3" style="display:none;">
+			<div id="pwdCat7Edit" class="row mt-3" style="display:none;">
 				<div class="col-md-12">
 					<div class="form-group">
 						<strong>Anthropometric Measurment</strong>
@@ -684,9 +675,7 @@
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title" id="exampleModalLabel">Add Student</h5>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 
 			   
@@ -871,14 +860,12 @@
 
 
 <!-- SuccessModal get POP Up when student get added successfully -->
-<div class="modal fade" id="showMessage" data-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+<div class="modal fade" id="showMessage" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title" id="success_title"> Student Added Sucessfully </h5>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
 				<p>Securely store student login details for future access!</p>
@@ -1019,25 +1006,46 @@
 			const years = getAcademicYears();
 
 			const toggleHtml = `
-			<div class="text-center academic-toggle-wrapper">
-				<button class="btn ${hasPreviousYearData ? 'btn-primary active' : 'btn-secondary'} toggle-btn"
-						id="previousAcademicYear"
-						data-year="${years.previousAcademicYear}">
-					${years.previousAcademicYear}
-				</button>
-				<button class="btn ${!hasPreviousYearData ? 'btn-primary active' : 'btn-secondary'} toggle-btn"
-						id="academicYear"
-						data-year="${years.academicYear}">
-					${years.academicYear}
-				</button>
-			</div>
+				<div class="text-center academic-toggle-wrapper">
+					<button class="btn btn-secondary toggle-btn"
+							id="previousAcademicYear"
+							data-year="${years.previousAcademicYear}">
+						${years.previousAcademicYear}
+					</button>
+
+					<button class="btn btn-primary active toggle-btn"
+							id="academicYear"
+							data-year="${years.academicYear}">
+						${years.academicYear}
+					</button>
+				</div>
 			`;
+			
+			selectedAcademicYear = years.academicYear;
+			
+			//IMP: do not delete this commented code
+				
+			// const toggleHtml = `
+			// <div class="text-center academic-toggle-wrapper">
+			// 	<button class="btn ${hasPreviousYearData ? 'btn-primary active' : 'btn-secondary'} toggle-btn"
+			// 			id="previousAcademicYear"
+			// 			data-year="${years.previousAcademicYear}">
+			// 		${years.previousAcademicYear}
+			// 	</button>
+			// 	<button class="btn ${!hasPreviousYearData ? 'btn-primary active' : 'btn-secondary'} toggle-btn"
+			// 			id="academicYear"
+			// 			data-year="${years.academicYear}">
+			// 		${years.academicYear}
+			// 	</button>
+			// </div>
+			// `;
+			
+			// selectedAcademicYear = hasPreviousYearData
+			// 	? years.previousAcademicYear
+			// 	: years.academicYear;
+			
 
 			$('#studentTableRecords_wrapper .dt-search').append(toggleHtml);
-
-			selectedAcademicYear = hasPreviousYearData
-				? years.previousAcademicYear
-				: years.academicYear;
 
 			$(document).on('click', '.academic-toggle-wrapper .toggle-btn', function () {
 				$('.academic-toggle-wrapper .toggle-btn')

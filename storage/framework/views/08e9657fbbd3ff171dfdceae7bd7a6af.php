@@ -1,6 +1,8 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.8/js/select2.min.js" defer></script>
 
+<?php echo $__env->make('layouts.modal-behavior', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
 <?php echo $__env->yieldPushContent('scripts'); ?>
 <script type="text/javascript">
 

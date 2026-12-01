@@ -186,14 +186,12 @@
 
 @if(session('registration_success'))
     <!-- Success Modal -->
-    <div class="modal fade" id="registrationSuccessModal" tabindex="-1" role="dialog" aria-labelledby="registrationSuccessLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal fade" id="registrationSuccessModal" tabindex="-1" role="dialog" aria-labelledby="registrationSuccessLabel" aria-hidden="true" data-bs-backdrop="static">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content border-success">
           <div class="modal-header bg-success text-white">
             <h5 class="modal-title" id="registrationSuccessLabel">Registration Successful</h5>
-            <button type="button" class="close text-white" data-bs-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body text-center">
             <p>Thank you for registering!</p>

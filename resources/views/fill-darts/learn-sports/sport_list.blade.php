@@ -25,7 +25,7 @@
                 </div>
             </div>
 
-            <div class="form-row mt-4 mt-md-5 mb-5 sports-list" style="justify-content: center;">
+            <div class="row mt-4 mt-md-5 mb-5 sports-list" style="justify-content: center;">
             @foreach($sports as $sport)
                 <div class="col-4 col-md-3 col-lg-2 col-xl-2 mb-4">
                     <a href="{{ route('sports.videos', $sport->id) }}" target="_self" class="img-grid">

@@ -390,7 +390,7 @@ if(!empty($chapters)){
 		<div class="modal-content" style="width: 800px;margin: 0px auto;">
 			<div class="modal-header"><strong>Add Academic Concept:-</strong>
 				<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
 				<form id="actconmy_form" name="actconmy_form" method="POST">

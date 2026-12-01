@@ -280,15 +280,13 @@
 
 
 <!-- The Modal -->
-<div class="modal" id="getTutorialVideos" data-backdrop="static" data-bs-keyboard="false">
+<div class="modal" id="getTutorialVideos" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="tutorial">
         <div class="modal-content">
 
             <div class="modal-header">
                 <h3 class="modal-title" id="model-title-id">Dynamic Heading</h3>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" onclick="closeModal();">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="closeModal();"></button>
             </div>
 
             <div class="modal-body pt-0 pb-4 px-4 mt-3">

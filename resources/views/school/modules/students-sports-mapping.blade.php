@@ -1,8 +1,11 @@
-@extends('layouts.filldart-app') @section('title', $title) @section('content')
-
-
+@extends('layouts.filldart-app') 
+@section('title', $title) 
 @section('content')
-
+<style>
+    #filter-section{
+        width: 100px !important;
+    }
+</style>
 <div class="container">
     <div class="t-mrg2">
 
@@ -12,7 +15,7 @@
             <x-back-button title="{{$title}}"/>
         </div>
         
-        <div class="container-fluid p-0">
+        <div class="container-fluid p-0 mb-5">
             <x-data-listing-component
                 id="students-sports-mapping-table"
                 :headers="['Class','Section','Roll No.','Student Name', 'Sport','Mapped By','Mapped Date']"

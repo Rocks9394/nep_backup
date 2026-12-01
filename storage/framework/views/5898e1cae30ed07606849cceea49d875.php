@@ -9,9 +9,7 @@
                     </button>
                     Record Your Breakfast Calories
                 </h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form method="POST" action="<?php echo e(route('record.calories')); ?>">
@@ -77,9 +75,7 @@ unset($__errorArgs, $__bag); ?>
                     </button>
                     Record Your Lunch Calories
                 </h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form method="POST" action="<?php echo e(route('record.calories')); ?>">
@@ -145,9 +141,7 @@ unset($__errorArgs, $__bag); ?>
                     </button>
                     Record Your Snacks Calories
                 </h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form method="POST" action="<?php echo e(route('record.calories')); ?>">
@@ -212,9 +206,7 @@ unset($__errorArgs, $__bag); ?>
                     </button>
                     Record Your Dinner Calories
                 </h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form method="POST" action="<?php echo e(route('record.calories')); ?>">
@@ -290,9 +282,7 @@ unset($__errorArgs, $__bag); ?>
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="selectMealModalLabel">Calorie Intake</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <strong style="font-size: 1.5em;">Calories Intake:</strong> <span style="font-size: 1.5em;"><?php echo e($totalCaloriesAllToday); ?>/<?php echo e($targetCalories); ?></span> <br>
@@ -344,9 +334,7 @@ unset($__errorArgs, $__bag); ?>
                     <i class="fa fa-arrow-left"></i>
                 </button>
                 <h5 class="modal-title" id="calorieHistoryModalLabel">Calorie Intake History</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <?php $__currentLoopData = $totalCaloriesByDay; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $date => $totalCalories): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -375,9 +363,7 @@ unset($__errorArgs, $__bag); ?>
                     </button>
                     Update Your Calorie Target
                 </h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form method="POST" action="<?php echo e(route('setCalorieTarget')); ?>">

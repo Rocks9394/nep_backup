@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\TermMaster;
+use App\Services\CwsnFitnessNationalApi;
 use App\Traits\ReportHelperTrait;
 use Carbon\Carbon;
 use DB;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 use Session;
 
 class Fitness365Controller extends Controller
@@ -50,57 +53,38 @@ class Fitness365Controller extends Controller
         }
     }
 
-    public function nationalFitnessData(Request $request)
+
+    public function nationalFitnessData(Request $request): mixed
     {
         $validated = $request->validate([
             'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
             'skill' => ['nullable', 'string', 'max:255'],
         ]);
-
-        $query = DB::table('SeniorTestResults as str')
-            ->join('skill_reports as sr', 'sr.id', '=', 'str.TestTypeID')
-            ->join('students', 'students.id', '=', 'str.StudentID')
-            ->join('term_masters as tm', 'tm.id', '=', 'str.TermId')
-            ->where('tm.academic_year', $validated['academic_year'])
-            ->whereIn('str.TestTypeID', [16, 17, 19, 20, 21, 22, 23])
-            ->whereNotNull('str.level')
-            ->whereNotIn('str.level', ['', 'N.A.'])
-            ->whereRaw("str.level REGEXP '^L[1-7]$'");
+        $query = ['academic_year' => $validated['academic_year']];
 
         if (! empty($validated['skill'])) {
-            $query->where('sr.skill_name', $validated['skill']);
+            $query['skill'] = $validated['skill'];
         }
 
-        $countsByLevel = array_fill_keys(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'], 0);
-        $results = $query
-            ->select('str.level', DB::raw('COUNT(str.StudentID) as total'))
-            ->groupBy('str.level')
-            ->get();
+        try {
+            $response = Http::withOptions([
+                'verify' => false,
+            ])->withHeaders([
+                'Authorization' => 'Bearer '.env('CISCE_Bearer_TOKEN'),
+            ])->get('https://active.cisce.org/api/national-fitness-data', $query);
 
-        foreach ($results as $result) {
-            $countsByLevel[$result->level] = (int) $result->total;
+            return $response->json();
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => $e->getMessage(),
+            ]);
         }
-
-        $totalResults = array_sum($countsByLevel);
-        $levels = [];
-        foreach ($countsByLevel as $level => $count) {
-            $levels[$level] = [
-                'count' => $count,
-                'percentage' => $totalResults
-                    ? round(($count / $totalResults) * 100, 1)
-                    : 0,
-            ];
-        }
-
-        return response()->json([
-            'academic_year' => $validated['academic_year'],
-            'skill' => $validated['skill'] ?? null,
-            'total_results' => $totalResults,
-            'levels' => $levels,
-        ]);
     }
 
-    public function cwsnFitnessAnalytics(Request $request): JsonResponse
+
+
+
+    public function cwsnFitnessAnalytics(Request $request, CwsnFitnessNationalApi $nationalApi): JsonResponse
     {
         $testColumns = $this->cwsnFitnessTestColumns();
         $validated = $request->validate([
@@ -120,11 +104,15 @@ class Fitness365Controller extends Controller
         $currentTermId = (int) ($termIds[0] ?? $selectedTerm->id);
         $previousTermId = isset($termIds[1]) ? (int) $termIds[1] : null;
         $selectedTestId = (string) $validated['test_id'];
-        $nationalSummary = $this->summarizeCwsnFitnessAcrossTests(
-            $selectedTerm->academic_year,
-            $testColumns
-        );
-        $categories = ['NI', 'AFZ', 'HFZ'];
+        $nationalSummary = null;
+        $nationalError = null;
+
+        try {
+            $nationalSummary = $nationalApi->fetchSummary((string) $selectedTerm->academic_year, $selectedTestId);
+        } catch (ConnectionException|RuntimeException $exception) {
+            report($exception);
+            $nationalError = 'National CWSN data is unavailable; showing school results only.';
+        }
 
         if ($selectedTestId === 'all') {
             $testName = 'All Tests (Combined)';
@@ -172,7 +160,11 @@ class Fitness365Controller extends Controller
             'test_id' => $selectedTestId === 'all' ? 'all' : (int) $selectedTestId,
             'test_name' => $testName,
             'academic_year' => $selectedTerm->academic_year,
-            'categories' => $categories,
+            'categories' => $this->cwsnFitnessOutcomeCategories(
+                $selectedTestId,
+                $currentSummary,
+                $previousSummary
+            ),
             'current' => [
                 'term_id' => $currentTermId,
                 ...$currentSummary,
@@ -182,7 +174,21 @@ class Fitness365Controller extends Controller
                 ...$previousSummary,
             ],
             'national' => $nationalSummary,
+            'national_error' => $nationalError,
         ]);
+    }
+
+    private function cwsnFitnessOutcomeCategories(string $testId, array $currentSummary, array $previousSummary): array
+    {
+        $categories = ['NI', 'AFZ', 'HFZ'];
+        $notCalculatedResults = (int) ($currentSummary['categories']['Not Calculated']['count'] ?? 0)
+            + (int) ($previousSummary['categories']['Not Calculated']['count'] ?? 0);
+
+        if ($testId === '32' && $notCalculatedResults > 0) {
+            $categories[] = 'Not Calculated';
+        }
+
+        return $categories;
     }
 
     /**
@@ -235,12 +241,8 @@ class Fitness365Controller extends Controller
         return $schoolId ? (int) $schoolId : null;
     }
 
-    private function getCwsnFitnessRows(
-        string $scoreColumn,
-        ?int $schoolId,
-        array $termIds,
-        ?string $academicYear
-    ): Collection {
+    private function getCwsnFitnessRows(string $scoreColumn, ?int $schoolId, array $termIds, ?string $academicYear): Collection
+    {
         $query = DB::table('CwsnTestResultSummary as r')
             ->join('students as s', 's.id', '=', 'r.student_id')
             ->join('term_masters as tm', 'tm.id', '=', 'r.term_id')
@@ -271,21 +273,21 @@ class Fitness365Controller extends Controller
      *     categories: array<string, array{count: int, percentage: int|float}>
      * }
      */
-    private function summarizeCwsnFitnessRows(
-        Collection $rows,
-        Collection $benchmarks,
-        int $testId
-    ): array {
-        $categories = array_fill_keys(['NI', 'AFZ', 'HFZ'], 0);
+    private function summarizeCwsnFitnessRows(Collection $rows, Collection $benchmarks, int $testId): array
+    {
+        $categories = array_fill_keys(['NI', 'AFZ', 'HFZ', 'Not Calculated'], 0);
         $totalResults = 0;
 
         foreach ($rows as $row) {
-            if (! $row->dob || ! is_numeric($row->score)) {
+            $score = is_numeric($row->score) ? (float) $row->score : null;
+            if ($testId === 32 && in_array($score, [1000.0, 1001.0, 1002.0], true)) {
+                $categories['Not Calculated']++;
+                $totalResults++;
+
                 continue;
             }
 
-            $score = (float) $row->score;
-            if ($testId === 32 && in_array($score, [1000.0, 1001.0, 1002.0], true)) {
+            if (! $row->dob || ! is_numeric($row->score)) {
                 continue;
             }
 
@@ -325,12 +327,8 @@ class Fitness365Controller extends Controller
         ];
     }
 
-    private function summarizeCwsnFitnessAcrossTests(
-        ?string $academicYear,
-        array $testColumns,
-        ?int $schoolId = null,
-        ?array $termIds = null
-    ): array {
+    private function summarizeCwsnFitnessAcrossTests(?string $academicYear, array $testColumns, ?int $schoolId = null, ?array $termIds = null): array
+    {
         $testTypes = DB::table('skill_reports as sr')
             ->join('TestTypeMaster as ttm', 'ttm.TestTypeID', '=', 'sr.TestTypeMasterID')
             ->whereIn('sr.id', array_keys($testColumns))
@@ -393,20 +391,11 @@ class Fitness365Controller extends Controller
         $categories = array_fill_keys(['NI', 'AFZ', 'HFZ'], 0);
         $totalResults = 0;
         foreach ($query->get() as $row) {
-            if (! $row->dob) {
-                continue;
-            }
-
             $gender = match (strtolower(trim((string) $row->gender))) {
                 'male' => 'boys',
                 'female' => 'girls',
                 default => null,
             };
-            if ($gender === null) {
-                continue;
-            }
-
-            $age = Carbon::parse($row->dob)->age;
             foreach ($availableTestColumns as $testId => $scoreColumn) {
                 $score = $row->{"cwsn_test_$testId"};
                 if (! is_numeric($score)) {
@@ -418,6 +407,11 @@ class Fitness365Controller extends Controller
                     continue;
                 }
 
+                if (! $row->dob || $gender === null) {
+                    continue;
+                }
+
+                $age = Carbon::parse($row->dob)->age;
                 $benchmark = $benchmarksByTest[$testId]->get($age.'|'.$gender);
                 if (! $benchmark) {
                     continue;
@@ -444,4 +438,5 @@ class Fitness365Controller extends Controller
             'categories' => $distribution,
         ];
     }
+
 }

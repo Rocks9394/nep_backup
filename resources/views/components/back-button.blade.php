@@ -68,7 +68,7 @@
 
     <div class="col-auto col-md-auto ml-auto px-0">
         @isset($actionsOutside)
-            <div class="datatable-actions-outside d-flex align-items-center gap-2">
+            <div class="datatable-actions-outside d-flex align-items-center gap-1">
                 {{ $actionsOutside }}
             </div>
         @endisset

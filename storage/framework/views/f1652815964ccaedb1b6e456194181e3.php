@@ -306,7 +306,7 @@
                         <div class="col-12 col-md-6 col-lg-6 col-xl-4">
                             <div class="test-box">
                                 <div class="tests left-text">
-                                    <img src="<?php echo e(asset('uploads/icons/BatteryOfTests/' . $test->icons)); ?>" alt="logo" class="img-fluid img lazy-image" loading="lazy" />
+                                    <img src="<?php echo e(asset('uploads/BatteryOfTests/' . $test->icons)); ?>" alt="logo" class="img-fluid img lazy-image" loading="lazy" />
                                     <div class="left-text w-100">
                                         <h4><?php echo e($test->skill_name); ?></h4>
                                         <div class="score-bar w-100" id="scoreBar">
@@ -720,20 +720,8 @@
             e.preventDefault();
             document.getElementById("bmiModal").style.display = "block";
     });
-    document.querySelector(".close").addEventListener("click", function() {
+    document.querySelector("#bmiModal .btn-close").addEventListener("click", function() {
             document.getElementById("bmiModal").style.display = "none";
-    });
-
-    document.getElementById("bmiModal").addEventListener("click", function(e) {
-            if (e.target === this) {
-                e.stopPropagation();
-            }
-        });
-    window.addEventListener("click", function(event) {
-            const modal = document.getElementById("bmiModal");
-            if (event.target === modal) {
-                modal.style.display = "none";
-            }
     });
 
     // fitness benchmark modal 
@@ -742,24 +730,12 @@
         e.preventDefault();
         document.getElementById("fitnessBenchmark").style.display = "block";
     });
-    const closeButtons = document.querySelectorAll("#fitnessBenchmark .close");
+    const closeButtons = document.querySelectorAll("#fitnessBenchmark .btn-close");
 
     closeButtons.forEach(button => {
         button.addEventListener("click", function() {
             document.getElementById("fitnessBenchmark").style.display = "none";
         });
-    });
-
-    document.getElementById("fitnessBenchmark").addEventListener("click", function(e) {
-        if (e.target === this) {
-            e.stopPropagation();
-        }
-    });
-    window.addEventListener("click", function(event) {
-        const modal = document.getElementById("fitnessBenchmark");
-        if (event.target === modal) {
-            modal.style.display = "none";
-        }
     });
 
     document.addEventListener('DOMContentLoaded', function () {

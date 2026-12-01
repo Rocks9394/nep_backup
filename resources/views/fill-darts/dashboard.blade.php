@@ -318,7 +318,7 @@
 @if($hasSchools)
 
     @if(Auth::user()->role_id == 3 && !Session::get('SelectSchoolId'))
-	<div class="modal fade" id="exampleModal" tabindex="-1" data-backdrop='static' role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal fade" id="exampleModal" tabindex="-1" data-bs-backdrop='static' role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
 		<div class="modal-dialog modal-dialog-centered model-md" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">

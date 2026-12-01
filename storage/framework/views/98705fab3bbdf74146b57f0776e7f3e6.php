@@ -31,11 +31,11 @@
                             <?php $__currentLoopData = $chapters_details; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $details): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                 <?php if( $key === $topic_details->chapter): ?>                                    
                                     <li class="active">
-                                        <a href="#<?php echo e($key); ?>" data-bs-toggle="collapse" aria-expanded="true" class="dropdown-toggle">
+                                        <a href="#chapter-<?php echo e($loop->index); ?>" data-bs-toggle="collapse" data-bs-target="#chapter-<?php echo e($loop->index); ?>" aria-expanded="true" aria-controls="chapter-<?php echo e($loop->index); ?>" class="dropdown-toggle">
                                             <span class="chptr-nm"><?php echo e($key); ?></span> <p><?php echo e($details['chapter_name']); ?></p>
                                         </a>
 
-                                        <ul class="collapse show list-unstyled" id="<?php echo e($key); ?>">
+                                        <ul class="collapse show list-unstyled" id="chapter-<?php echo e($loop->index); ?>">
                                             <?php $__currentLoopData = $details['chapterVideos']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $video): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                                 <?php if($video->topic == $topic_details->topic): ?>
                                                     <li class="active"><a href="#"><?php echo e($video->topic); ?></a></li>
@@ -47,12 +47,12 @@
                                     </li>
                                 <?php else: ?>
                                     <li>
-                                        <a href="#<?php echo e($key); ?>" data-bs-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                                        <a href="#chapter-<?php echo e($loop->index); ?>" data-bs-toggle="collapse" data-bs-target="#chapter-<?php echo e($loop->index); ?>" aria-expanded="false" aria-controls="chapter-<?php echo e($loop->index); ?>" class="dropdown-toggle">
                                             <span class="chptr-nm"><?php echo e($key); ?></span>
                                             <p><?php echo e($details['chapter_name']); ?></p>
                                         </a>
 
-                                        <ul class="collapse list-unstyled" id="<?php echo e($key); ?>">
+                                        <ul class="collapse list-unstyled" id="chapter-<?php echo e($loop->index); ?>">
                                             <?php $__currentLoopData = $details['chapterVideos']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $video): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                                 <li><a href="<?php echo e(route('topics.videos', ['sport_id' =>$video->sport_id ,'topic_id' => $video->id])); ?>" ><?php echo e($video->topic); ?></a></li>
                                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>

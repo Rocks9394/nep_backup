@@ -9,6 +9,8 @@
 </footer> --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.8/js/select2.min.js" defer></script>
 
+@include('layouts.modal-behavior')
+
 @stack('scripts')
 <script type="text/javascript">
 

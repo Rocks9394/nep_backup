@@ -229,15 +229,13 @@
 		</div>
 		
 		<!-- Modal -->
-		<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true" data-backdrop="static" data-bs-keyboard="false">
+		<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 			<div class="modal-dialog modal-lg modal-xl modal-dialog-centered">
 		      <div class="modal-content">
 		         
 		         <div class="modal-header">
 		            <h5 class="modal-title" id="exampleModalLabel1">Upload History</h5>
-		            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-		            <span aria-hidden="true">&times;</span>
-		            </button>
+		            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 		         </div>
 
 		        <div class="modal-body">
@@ -322,9 +320,9 @@
 			<div class="alert alert-info d-flex align-items-start gap-2 mt-2" role="alert" style="border-left: 4px solid #0d6efd;">  
 				<i class="bi bi-info-circle-fill text-primary"></i>
 				<div>
-					<strong>&nbsp;&nbsp;Promotion Guidelines (Session 2026–2027):</strong>
+					<strong>&nbsp;&nbsp;Promotion Guidelines (Session {{ str_replace('-', '–', $academicYear) }}):</strong>
 					<ul class="mb-0 mt-1">
-						<li>By default, the student list displays records for the <strong>2025–2026 Session</strong>.</li>
+						<li>By default, the student list displays records for the <strong>{{ str_replace('-', '–', $academicYear) }} Session</strong>.</li>
 						<li>
 							<b>Method A — Promote Students Using Bulk Action:</b>
 							Select the required students using the checkboxes, then choose
@@ -398,14 +396,12 @@
     });
 @endphp
 @if($hasDuplicates)
-	<div class="modal fade" id="duplicateEmail" tabindex="-1" role="dialog" data-backdrop="static" data-bs-keyboard="false" aria-labelledby="dobIssueLabel" aria-hidden="true">
+	<div class="modal fade" id="duplicateEmail" tabindex="-1" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="dobIssueLabel" aria-hidden="true">
 		<div class="modal-dialog modal-xl" role="document">
 			<div class="modal-content">
 				<div class="modal-header">
 					<h5 class="modal-title">Confirm or Modify Parent's Email Id</h5>
-					<button type="button" class="close" data-bs-dismiss="modal">
-						<span>&times;</span>
-					</button>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 				</div>
 
 				<div class="modal-body">
@@ -483,9 +479,7 @@
       <div class="modal-content">
          <div class="modal-header">
             <h5 class="modal-title" id="exampleModalLabel1">Upload Student Data</h5>
-            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
          </div>
          <div class="upload">         
 		 @include('school.bulkuploadform') 
@@ -497,15 +491,13 @@
 
 
 {{-- edit student details modal  --}}
-<div class="modal fade" id="editStudentModal" data-backdrop="static" data-bs-keyboard="false">
+<div class="modal fade" id="editStudentModal" data-bs-backdrop="static" data-bs-keyboard="false">
 	<div class="modal-dialog modal-xl modal-dialog-centered">
 		<div class="modal-content">
 
 		<div class="modal-header">
 			<h5 class="modal-title">Edit Student</h5>
-			<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-			<span aria-hidden="true">&times;</span>
-			</button>
+			<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 		</div>
 
 		<div class="modal-body">
@@ -514,7 +506,7 @@
 			<input type="hidden" id="s_id" name="s_id">
 			<input type="hidden" id="school_id" value="{{ $schoolsId }}">
 
-			<div class="form-row"> 
+			<div class="row"> 
 				<div class="form-group col-md-4">
 				<label for="editStudentAdmissionNo">Admission Number</label>
 				<input type="text" name="editStudentAdmissionNo" id="editStudentAdmissionNo" class="form-control" readonly>
@@ -532,7 +524,7 @@
 				</div>
 			</div>
 
-			<div class="form-row">
+			<div class="row">
 				<div class="form-group col-md-4">
 				<label for="editStudentClass">Class</label>
 				<select name="editStudentClass" id="editStudentClass" class="form-control"></select>
@@ -553,7 +545,7 @@
 				</div>
 			</div>
 
-			<div class="form-row"> 
+			<div class="row"> 
 				<div class="form-group col-md-4">
 				<label for="editStudentDOB">Date of Birth</label>
 				<input type="date" name="editStudentDOB" id="editStudentDOB" class="form-control">
@@ -578,7 +570,7 @@
 
 			</div>
 
-			<div class="form-row"> 
+			<div class="row"> 
 				<div class="form-group col-md-4">
 					<label for="is_pwd">Children with Special Needs</label>
 					<select id="is_pwd" name="is_pwd" class="form-control">
@@ -586,7 +578,7 @@
 						<option value="1">Yes</option>
 					</select>
 				</div>
-				<div class="form-row col-md-12 pwd">
+				<div class="row col-md-12 pwd">
 					<div class="form-group pwd col-md-12">
 						<label for="pwdCategory"></label>
 						<div class="row mx-3" id="pwdContainer"></div>
@@ -597,7 +589,7 @@
 			<div id="selectedPwdTypes" class="d-flex flex-wrap pwd"></div>
 			<div><span id="pwdTypes_errormsg"></span></div>
 
-			<div id="pwdCat7Edit" class="form-row mt-3" style="display:none;">
+			<div id="pwdCat7Edit" class="row mt-3" style="display:none;">
 				<div class="col-md-12">
 					<div class="form-group">
 						<strong>Anthropometric Measurment</strong>
@@ -663,9 +655,7 @@
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title" id="exampleModalLabel">Add Student</h5>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 
 			   
@@ -848,14 +838,12 @@
 
 
 <!-- SuccessModal get POP Up when student get added successfully -->
-<div class="modal fade" id="showMessage" data-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+<div class="modal fade" id="showMessage" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title" id="success_title"> Student Added Sucessfully </h5>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
 				<p>Securely store student login details for future access!</p>
@@ -996,25 +984,46 @@
 			const years = getAcademicYears();
 
 			const toggleHtml = `
-			<div class="text-center academic-toggle-wrapper">
-				<button class="btn ${hasPreviousYearData ? 'btn-primary active' : 'btn-secondary'} toggle-btn"
-						id="previousAcademicYear"
-						data-year="${years.previousAcademicYear}">
-					${years.previousAcademicYear}
-				</button>
-				<button class="btn ${!hasPreviousYearData ? 'btn-primary active' : 'btn-secondary'} toggle-btn"
-						id="academicYear"
-						data-year="${years.academicYear}">
-					${years.academicYear}
-				</button>
-			</div>
+				<div class="text-center academic-toggle-wrapper">
+					<button class="btn btn-secondary toggle-btn"
+							id="previousAcademicYear"
+							data-year="${years.previousAcademicYear}">
+						${years.previousAcademicYear}
+					</button>
+
+					<button class="btn btn-primary active toggle-btn"
+							id="academicYear"
+							data-year="${years.academicYear}">
+						${years.academicYear}
+					</button>
+				</div>
 			`;
+			
+			selectedAcademicYear = years.academicYear;
+			
+			//IMP: do not delete this commented code
+				
+			// const toggleHtml = `
+			// <div class="text-center academic-toggle-wrapper">
+			// 	<button class="btn ${hasPreviousYearData ? 'btn-primary active' : 'btn-secondary'} toggle-btn"
+			// 			id="previousAcademicYear"
+			// 			data-year="${years.previousAcademicYear}">
+			// 		${years.previousAcademicYear}
+			// 	</button>
+			// 	<button class="btn ${!hasPreviousYearData ? 'btn-primary active' : 'btn-secondary'} toggle-btn"
+			// 			id="academicYear"
+			// 			data-year="${years.academicYear}">
+			// 		${years.academicYear}
+			// 	</button>
+			// </div>
+			// `;
+			
+			// selectedAcademicYear = hasPreviousYearData
+			// 	? years.previousAcademicYear
+			// 	: years.academicYear;
+			
 
 			$('#studentTableRecords_wrapper .dt-search').append(toggleHtml);
-
-			selectedAcademicYear = hasPreviousYearData
-				? years.previousAcademicYear
-				: years.academicYear;
 
 			$(document).on('click', '.academic-toggle-wrapper .toggle-btn', function () {
 				$('.academic-toggle-wrapper .toggle-btn')

@@ -180,13 +180,13 @@ $videos = [
 
 
 <div class="modal fade" id="videoModal" tabindex="-1" area-hidden="true" role="dialog"
-     data-backdrop="static"
+     data-bs-backdrop="static"
      data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content bg-dark border-0">
             <div class="modal-header border-0">
                 <h5 class="modal-title text-white"></h5>
-                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-0">
                 <div class="embed-responsive embed-responsive-16by9">

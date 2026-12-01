@@ -1,8 +1,11 @@
- <?php $__env->startSection('title', $title); ?> <?php $__env->startSection('content'); ?>
-
-
+ 
+<?php $__env->startSection('title', $title); ?> 
 <?php $__env->startSection('content'); ?>
-
+<style>
+    #filter-section{
+        width: 100px !important;
+    }
+</style>
 <div class="container">
     <div class="t-mrg2">
 
@@ -31,7 +34,7 @@
 <?php endif; ?>
         </div>
         
-        <div class="container-fluid p-0">
+        <div class="container-fluid p-0 mb-5">
             <?php if (isset($component)) { $__componentOriginal6e8a8d23a0b36e9ac664f3102a2fa4e4 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal6e8a8d23a0b36e9ac664f3102a2fa4e4 = $attributes; } ?>
 <?php $component = App\View\Components\DataListingComponent::resolve(['id' => 'students-sports-mapping-table','headers' => ['Class','Section','Roll No.','Student Name', 'Sport','Mapped By','Mapped Date'],'columns' => [

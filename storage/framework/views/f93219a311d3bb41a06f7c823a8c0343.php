@@ -7,10 +7,8 @@
             
             <input type="hidden" id="title" value="<?php echo e($title); ?>">
 
-            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"
-                style="left:20px; z-index:5; background:#fff;">
-                <span aria-hidden="true">&times;</span>
-            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                style="left:20px; z-index:5;"></button>
 
             <div class="form-row my-2 p-5">
                 
@@ -65,13 +63,11 @@
 
 </div>
 <div class="modal fade bd-scan-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel"
-    aria-hidden="true" data-backdrop="static" data-bs-keyboard="false">
+    aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             
-            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="left:20px; z-index:5; background:#fff;">
-                <span aria-hidden="true">&times;</span>
-            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="left:20px; z-index:5;"></button>
             <div id="my-qr-reader" style="position: relative; padding: 0px; border: 1px solid silver;">                
             </div>
         </div>

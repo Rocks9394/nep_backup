@@ -1,6 +1,6 @@
-<div id="fitnessBenchmark" class="modal" data-backdrop="static" data-bs-keyboard="false">
+<div id="fitnessBenchmark" class="modal" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-content">
-        <span class="close">&times;</span>
+        <button type="button" class="btn-close" aria-label="Close"></button>
         <table border="1" cellpadding="0" cellspacing="0" style="width: 100%; margin-top:30px; border: 0px; font-size: 14px; border-collapse: collapse; color:#333; text-align:left;">
             <tr>
                 <td>

@@ -1,3 +1,5 @@
+@include('layouts.modal-behavior')
+
 @stack('scripts')
 <script>
 

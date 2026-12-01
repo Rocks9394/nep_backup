@@ -1,10 +1,8 @@
 
 
 <form id="trainerSelfRegistrationForm" method="POST" action="{{ route('school.register.trainer') }}">
-    @csrf
-
-    <h5 class="card-title text-start mb-4">Add Trainer</h5>                        
-    <div class="form-row">      
+    @csrf                      
+    <div class="row g-3">
 
         <div class="form-group col-md-9">
             <label for="trainerName">Fullname <span style="color: red; font-weight: bold;" >*</span></label>
@@ -28,7 +26,7 @@
         </div>
     </div>
 
-    <div class="form-row">
+    <div class="row g-3">
         <div class="form-group col-md-4">
             <label for="qualification">Qualification <span style="color: red; font-weight: bold;" >*</span></label>
             <input type="text" class="form-control @error('qualification') is-invalid @enderror" name="qualification" id="qualification" placeholder="Type here" value="{{ old('qualification') }}">
@@ -54,7 +52,7 @@
         </div>
     </div>
     
-    <div class="form-row">
+    <div class="row g-3">
 
         <div class="form-group col-sm-6 col-md-6 col-lg-3">
             <label for="selectState">State <span style="color: red; font-weight: bold;" >*</span></label>
@@ -103,7 +101,7 @@
     <!-- Address -->
 
 
-    <div class="form-row">
+    <div class="row g-3">
         <div class="form-group col-sm-6 col-md-6 col-lg-9">
             <label for="schoolAddress">Address <span style="color: red; font-weight: bold;" >*</span></label>
             <textarea id="schoolAddress" name="address" rows="2" class="form-control  @error('address') is-invalid @enderror">{{ old('address') }}</textarea>
@@ -175,14 +173,12 @@
 
 
 
-    <div class="modal fade" id="registrationSuccessModal" tabindex="-1" role="dialog" aria-labelledby="registrationSuccessLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal fade" id="registrationSuccessModal" tabindex="-1" role="dialog" aria-labelledby="registrationSuccessLabel" aria-hidden="true" data-bs-backdrop="static">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content border-success">
           <div class="modal-header bg-success text-white">
             <h5 class="modal-title" id="registrationSuccessLabel">Registration Successful</h5>
-            <button type="button" class="close text-white" data-bs-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body text-center">
             <p>Thank you for registering!</p>

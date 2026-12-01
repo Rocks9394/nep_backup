@@ -34,40 +34,31 @@ h5.card-title {
 
 </style>
 
-<div class="container all-chaptr-cards mt-5">
-   <div class="row">
-      <div class="col-12">
-        <div class="heading-rw mt-0 mt-md-1 mb-0 p-0">
-          <a href="{{ route('filldart.dashboard') }}"  class="back-button">
-              <span class="arrow">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                    <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                </svg>
-              </span>
-          </a>
-          <h1 class="ml-md-4 mb-0">{{$title}}</h1>
-         </div>
-      </div>
-   </div>
+<div class="container">
+  <div class="t-mrg2 mb-5 pb-5">
 
-   <div class="row senior_card mt-4 mb-5">
+    <div class="all-chaptr-cards mb-4" style="margin: 0;">
+        <div class="row">
+            <x:back-button title="{{$title}}" >
+                
+            </x:back-button>
+        </div>
+    </div>
 
+    <div class="row senior_card mt-4 mb-5">
       <div class="col-6 col-md-6 col-lg-4 mb-3" class="getactive"> 
             <div class="card" style="aspect-ratio:0">
               <div class="card-body p-0">
                 <h5 class="card-title mt-3">Total Students</h5>
-                <p class="card-text mt-2" style="font-weight:600;">
-				
+                <p class="card-text mt-2" style="font-weight:600;">{{ $SchoolData['students']->count() }}</p>
 
-				<a href="javascript:void(0)">{{ $SchoolData['students']->count() }}</a></p>
-
-                 <div class="students_count">
+                <div class="students_count">
                       <p >{{ $SchoolData['students']->where('gender', 'Male')->count() }} Boys</p>
                       /
                       <p >{{ $SchoolData['students']->where('gender', 'Female')->count() }} Girls</p>
                   </div>
               </div>
-             
+            
             </div>   
         </div>
 
@@ -84,31 +75,31 @@ h5.card-title {
         </div>
       
       <div class="col-12 col-md-12 col-lg-4 mb-3" class="getactive"> 
-           <div class="card" style="aspect-ratio:0">
+          <div class="card" style="aspect-ratio:0">
               <div class="card-body p-0"> 
                 <h5 class="card-title mt-3">P.E. And Activities</h5>
                 <p class="card-text mt-2" style="font-weight:600;">{{ $PEActivityCount->count() }}</p> 
                 <div class="students_count">
-					@if($PEActivityCount->groupBy('skill_area_id')->count() > 0)
-						<p>{{ $PEActivityCount->groupBy('skill_area_id')->count() }} Fundamental Movement Skill</p>  
-					@endif
+          @if($PEActivityCount->groupBy('skill_area_id')->count() > 0)
+            <p>{{ $PEActivityCount->groupBy('skill_area_id')->count() }} Fundamental Movement Skill</p>  
+          @endif
 
                     @if( $schoolSportsCount > 0) 
                         /<p> {{ $schoolSportsCount }} Sports</p> 
                     @endif 
                     
                     {{--
-					@if($PEActivityCount->where('skill_area_id', '2')->groupBy('skill_sports_id')->count() > 0) 
-						/<p> {{ $PEActivityCount->where('skill_area_id', '2')->groupBy('skill_sports_id')->count() }} Sports</p> 
-					@endif 
+          @if($PEActivityCount->where('skill_area_id', '2')->groupBy('skill_sports_id')->count() > 0) 
+            /<p> {{ $PEActivityCount->where('skill_area_id', '2')->groupBy('skill_sports_id')->count() }} Sports</p> 
+          @endif 
                     --}}
 
-					@if($PEActivityCount->where('skill_area_id', '6')->groupBy('skill_sports_id')->count() > 0)
-						/<p> {{ $PEActivityCount->where('skill_area_id', '6')->groupBy('skill_sports_id')->count() }} Recreational Activities</p>
-					@endif 
+          @if($PEActivityCount->where('skill_area_id', '6')->groupBy('skill_sports_id')->count() > 0)
+            /<p> {{ $PEActivityCount->where('skill_area_id', '6')->groupBy('skill_sports_id')->count() }} Recreational Activities</p>
+          @endif 
                 </div>
               </div>
-         </div>   
+        </div>   
       </div>
       <div class="col-12 col-md-12 col-lg-12 mb-1" class="getactive"> 
         <div class="responsive mb-4">
@@ -144,7 +135,7 @@ h5.card-title {
       </div>
 
       <div class="col-12 col-md-12 col-lg-6 mb-1"> 
-           <h5 class="card-title mt-0 mb-3">Active Trainers</h5>
+          <h5 class="card-title mt-0 mb-3">Active Trainers</h5>
                 <table class="table table-bordered mb-4">
                   <thead>
                     <tr>
@@ -160,12 +151,12 @@ h5.card-title {
                       <td>{{ $data['total_activities'] }}</td>
                       <td>{{ $data['days_active'] }}</td> 
                     </tr>
-                     @endforeach
+                    @endforeach
                   </tbody>
                 </table>
       </div>
-	  
-	  
+    
+    
     
 
       <div class="col-12 col-md-12 col-lg-6 mb-1" class="getactive" style="overflow:auto"> 
@@ -208,7 +199,8 @@ h5.card-title {
           </tbody>
         </table>  
       </div> 
-   </div>
+    </div>
+  </div> 
 </div>
 
 

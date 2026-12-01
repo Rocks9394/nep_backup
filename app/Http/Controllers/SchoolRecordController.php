@@ -781,9 +781,12 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				->where('school_code', $school->school_code)
 				->where('academic_year', $previousAcademicYear)
 				->exists();
-			$selectedYear = $hasPreviousYearData
-				? $previousAcademicYear
-				: $academicYear;
+				
+			// $selectedYear = $hasPreviousYearData
+			// 	? $previousAcademicYear
+			// 	: $academicYear;
+
+			$selectedYear = $academicYear;
 		}
 
 		$classes = DB::table('schools')
@@ -1075,7 +1078,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
         ->get();
 
 		$title = 'Manage Students';
-		return view('school.managestudent', compact('title','studentsDetails','studentsDetails1','classes','check','classList','logs', 'promotionLog', 'data','pwdDetails','emailGroups','hasPreviousYearData', 'anthropometricData'));
+		return view('school.managestudent', compact('title','studentsDetails','studentsDetails1','classes','check','classList','logs', 'promotionLog', 'data','pwdDetails','emailGroups','hasPreviousYearData', 'anthropometricData','academicYear'));
 	} 	
 
 

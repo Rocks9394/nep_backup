@@ -1,10 +1,8 @@
 
 
 <form id="trainerSelfRegistrationForm" method="POST" action="<?php echo e(route('school.register.trainer')); ?>">
-    <?php echo csrf_field(); ?>
-
-    <h5 class="card-title text-start mb-4">Add Trainer</h5>                        
-    <div class="form-row">      
+    <?php echo csrf_field(); ?>                      
+    <div class="row g-3">
 
         <div class="form-group col-md-9">
             <label for="trainerName">Fullname <span style="color: red; font-weight: bold;" >*</span></label>
@@ -56,7 +54,7 @@ unset($__errorArgs, $__bag); ?>
         </div>
     </div>
 
-    <div class="form-row">
+    <div class="row g-3">
         <div class="form-group col-md-4">
             <label for="qualification">Qualification <span style="color: red; font-weight: bold;" >*</span></label>
             <input type="text" class="form-control <?php $__errorArgs = ['qualification'];
@@ -124,7 +122,7 @@ unset($__errorArgs, $__bag); ?>
         </div>
     </div>
     
-    <div class="form-row">
+    <div class="row g-3">
 
         <div class="form-group col-sm-6 col-md-6 col-lg-3">
             <label for="selectState">State <span style="color: red; font-weight: bold;" >*</span></label>
@@ -229,7 +227,7 @@ unset($__errorArgs, $__bag); ?>
     <!-- Address -->
 
 
-    <div class="form-row">
+    <div class="row g-3">
         <div class="form-group col-sm-6 col-md-6 col-lg-9">
             <label for="schoolAddress">Address <span style="color: red; font-weight: bold;" >*</span></label>
             <textarea id="schoolAddress" name="address" rows="2" class="form-control  <?php $__errorArgs = ['address'];

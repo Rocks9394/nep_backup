@@ -5,6 +5,7 @@
   $.widget.bridge('uibutton', $.ui.button);  
 </script>
 <script src="<?php echo e(asset('resources/js/bootstrap.bundle.min.js')); ?>"></script>
+<?php echo $__env->make('layouts.modal-behavior', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <script src="<?php echo e(asset('admin-assets/plugins/daterangepicker/daterangepicker.js')); ?>"></script>
 <!--<script src="<?php echo e(asset('admin-assets/plugins/summernote/summernote-bs4.min.js')); ?>"></script> -->
 <script src="<?php echo e(asset('admin-assets/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js')); ?>"></script>

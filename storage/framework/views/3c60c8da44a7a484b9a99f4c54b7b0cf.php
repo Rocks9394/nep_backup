@@ -103,7 +103,7 @@
                 <!-- <h2>Activity Info</h2> -->
                 <h3 class="modal-title" id="model-title-id"></h3>
              </div>
-             <button type="button" class="close" data-bs-dismiss="modal">×</button>
+             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
              <div id="modal-image-id"></div>
              <!-- Modal body -->
              <div class="modal-body pt-0 pb-4 px-4 mt-3">

@@ -362,12 +362,12 @@
 
   
   <!-- Add Activity Sports Skill Modal -->
-  <div class="modal fade" id="actskillModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="conmyModalLabel" aria-hidden="true" style="width:100%;display: none;">
+  <div class="modal fade" id="actskillModal" data-bs-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="conmyModalLabel" aria-hidden="true" style="width:100%;display: none;">
 	<div class="modal-dialog">
 		<div class="modal-content" style="width: 800px;margin: 0px auto;">
 			<div class="modal-header"><strong>Sports Skill and Technique bs cmpy</strong>
 				
-				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
 
@@ -495,7 +495,7 @@
 		<div class="modal-content" style="width: 800px;margin: 0px auto;">
 			<div class="modal-header"><strong>Add Academic Concept</strong>
 				<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
 				<form id="actconmy_form" name="actconmy_form" method="POST">

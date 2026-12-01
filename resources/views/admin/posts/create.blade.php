@@ -317,7 +317,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add Subject To Class</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">			
 			  <form id="stoclsmy_form" method="POST">				   
@@ -381,7 +381,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add New Concept</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">			
 			  <form id="mychp_form" method="POST">				   
@@ -479,7 +479,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add New Chapter</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">			
 			  <form id="mychp_form" method="POST">				   
@@ -565,7 +565,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add New Subject</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">			
 			  <form id="mysubject_form" method="POST">				   
@@ -624,7 +624,7 @@
 		<div class="modal-content">
 			<div class="modal-header"><strong>Add New Class</strong>
 			<div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-				<button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">			
 			  <form id="myclass_form" method="POST">
@@ -686,7 +686,7 @@
 		<div class="modal-content" style="width: 800px;margin: 0px auto;">
 		  <div class="modal-header"><strong>Add Activity Concept</strong>		  
 		   <div class="alert alert-success" id="add-new-alert" style="display:none"></div>
-			 <button type="button" class="close" data-bs-dismiss="modal" aria-hidden="true">×</button>
+			 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
 			<div class="col-md-10"><center>Please Select Activity</center></div>

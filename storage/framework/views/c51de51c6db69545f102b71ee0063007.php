@@ -1,6 +1,6 @@
-<div id="bmiModal" class="modal" data-backdrop="static" data-bs-keyboard="false">
+<div id="bmiModal" class="modal" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-content">
-        <span class="close">&times;</span>
+        <button type="button" class="btn-close" aria-label="Close"></button>
         <table border="1" cellpadding="0" cellspacing="0" style="width: 100%; margin-top:30px; border: 0px; font-size: 14px; border-collapse: collapse; color:#333; text-align:left;">
             <tr style="background-color: #ccc;">
                 <td style="padding: 5px 10px; font-weight: bold; color:#000; font-size: 16px;" colspan="8">BMI Benchmarks for <?php echo e($studentAge); ?> years <?php echo e($studentData->gender); ?></td>
