@@ -95,11 +95,6 @@ Route::middleware('auth:admin')->group(function () {
 	});	
 });
 		
-
-
-// 23-09 trainer profile update 
-Route::get('editprofile', [App\Http\Controllers\ViewTrainerController::class, 'trainerProfile'])->name('editprofile');
-Route::post('update-profile',[App\Http\Controllers\ViewTrainerController::class, 'trainerUpdate'])->name('update-profile');
 Route::post('getReport',[App\Http\Controllers\ViewTrainerController::class, 'getReport'])->name('getReport');
 Route::get('showlist',[App\Http\Controllers\ViewTrainerController::class, 'showlist'])->name('showlist');
 

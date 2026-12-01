@@ -120,6 +120,8 @@ class FillDartController extends Controller
 
         $normalStudents = $studentCategoryCounts->normal_students;
         $cwsnStudents = $studentCategoryCounts->cwsn_students;
+        $hasNormalStudents = (int) $normalStudents > 0;
+        $hasCwsnStudents = (int) $cwsnStudents > 0;
 
         $currentTermId = $this->getTermId($schoolId);
         $termIds = $this->getCurrentAndPreviousTermIds($schoolId, (int) $currentTermId);
@@ -216,6 +218,7 @@ class FillDartController extends Controller
         $data = DB::table('SeniorTestResults as str')
             ->join('skill_reports as sr', 'sr.id', '=', 'str.TestTypeID')
             ->join('students', 'students.id', '=', 'str.StudentID')
+            ->where('students.is_pwd', '0')
             ->select(
                 'sr.skill_name',
                 'str.level',
@@ -272,14 +275,23 @@ class FillDartController extends Controller
         }
 
         $cwsnFitnessColumns = $this->cwsnFitnessTestColumns();
-        $cwsnFitnessTests = DB::table('skill_reports as sr')
-            ->join('TestTypeMaster as ttm', 'ttm.TestTypeID', '=', 'sr.TestTypeMasterID')
-            ->join('cwsn_fitness_benchmarks as b', 'b.test_type_id', '=', 'ttm.TestTypeID')
-            ->whereIn('sr.id', array_keys($cwsnFitnessColumns))
-            ->select('sr.id', 'sr.skill_name')
-            ->distinct()
-            ->orderBy('sr.skill_name')
-            ->get();
+        if ($hasCwsnStudents) {
+            $cwsnFitnessTests = DB::table('skill_reports as sr')
+                ->join('TestTypeMaster as ttm', 'ttm.TestTypeID', '=', 'sr.TestTypeMasterID')
+                ->join('cwsn_fitness_benchmarks as b', 'b.test_type_id', '=', 'ttm.TestTypeID')
+                ->whereIn('sr.id', array_keys($cwsnFitnessColumns))
+                ->select('sr.id', 'sr.skill_name')
+                ->distinct()
+                ->orderBy('sr.skill_name')
+                ->get();
+            $cwsnSkillAnalysis = $this->getCwsnSkillAnalysis($schoolId, (int) $selectedTerm);
+        } else {
+            $cwsnFitnessTests = collect();
+            $cwsnSkillAnalysis = [
+                'labels' => [],
+                'datasets' => [],
+            ];
+        }
 
         // echo"<pre>";print_r($categories);exit();
         $totalStudents = $totals->total_students;
@@ -349,12 +361,15 @@ class FillDartController extends Controller
             'totalStudents',
             'normalStudents',
             'cwsnStudents',
+            'hasNormalStudents',
+            'hasCwsnStudents',
             'totalCompleted',
             'totalOngoing',
             'totalYetToStart',
             'healthData',
             'healthBreakdown',
             'cwsnFitnessTests',
+            'cwsnSkillAnalysis',
             'categories',
             'levelNames',
             'levelColors',
@@ -390,6 +405,177 @@ class FillDartController extends Controller
             56 => 'reverse_curl',
             57 => 'modified_pullup',
             58 => '40m_push_walk',
+        ];
+    }
+
+    /**
+     * @return array{
+     *     labels: array<int, string>,
+     *     recordCounts: array<int, int>,
+     *     datasets: array<string, array{counts: array<int, int>, percentages: array<int, float|int>}>
+     * }
+     */
+    private function getCwsnSkillAnalysis(int $schoolId, int $termId): array
+    {
+        $testColumns = $this->cwsnFitnessTestColumns();
+        $testTypes = DB::table('skill_reports as sr')
+            ->join('TestTypeMaster as ttm', 'ttm.TestTypeID', '=', 'sr.TestTypeMasterID')
+            ->whereIn('sr.id', array_keys($testColumns))
+            ->select('sr.id', 'sr.skill_name', 'ttm.TestTypeID as test_type_id')
+            ->orderBy('sr.skill_name')
+            ->get();
+
+        $benchmarksByType = DB::table('cwsn_fitness_benchmarks')
+            ->whereIn('test_type_id', $testTypes->pluck('test_type_id')->unique())
+            ->get()
+            ->groupBy('test_type_id')
+            ->map(fn (Collection $benchmarks) => $benchmarks->keyBy(
+                fn (object $benchmark) => $benchmark->age.'|'.strtolower($benchmark->gender)
+            ));
+
+        $availableTestColumns = [];
+        $testNames = [];
+        $benchmarksByTest = [];
+
+        foreach ($testTypes as $testType) {
+            $testId = (int) $testType->id;
+            $benchmarks = $benchmarksByType->get($testType->test_type_id);
+
+            if (! $benchmarks || ! isset($testColumns[$testId])) {
+                continue;
+            }
+
+            $availableTestColumns[$testId] = $testColumns[$testId];
+            $testNames[$testId] = $testType->skill_name;
+            $benchmarksByTest[$testId] = $benchmarks;
+        }
+
+        if ($availableTestColumns === []) {
+            return [
+                'labels' => [],
+                'recordCounts' => [],
+                'datasets' => [],
+            ];
+        }
+
+        $query = DB::table('CwsnTestResultSummary as r')
+            ->join('students as s', 's.id', '=', 'r.student_id')
+            ->where('r.term_id', $termId)
+            ->where('s.school_id', $schoolId)
+            ->where('s.is_pwd', '1')
+            ->whereIn('s.class_id', [5, 6, 7, 8, 9, 10, 11, 12])
+            ->whereNotIn('s.status', ['transfer', 'deactivated'])
+            ->select('s.dob', 's.gender');
+
+        foreach ($availableTestColumns as $testId => $scoreColumn) {
+            $query->addSelect("r.$scoreColumn as cwsn_test_$testId");
+        }
+
+        $query->where(function ($scoreQuery) use ($availableTestColumns): void {
+            foreach ($availableTestColumns as $scoreColumn) {
+                $scoreQuery->orWhereNotNull("r.$scoreColumn");
+            }
+        });
+
+        return $this->summarizeCwsnSkillAnalysisRows(
+            $query->get(),
+            $availableTestColumns,
+            $testNames,
+            $benchmarksByTest
+        );
+    }
+
+    /**
+     * @param  array<int, string>  $testColumns
+     * @param  array<int, string>  $testNames
+     * @param  array<int, Collection>  $benchmarksByTest
+     * @return array{
+     *     labels: array<int, string>,
+     *     recordCounts: array<int, int>,
+     *     datasets: array<string, array{counts: array<int, int>, percentages: array<int, float|int>}>
+     * }
+     */
+    private function summarizeCwsnSkillAnalysisRows(
+        Collection $rows,
+        array $testColumns,
+        array $testNames,
+        array $benchmarksByTest
+    ): array {
+        $outcomes = ['NI', 'AFZ', 'HFZ'];
+        $countsByTest = array_fill_keys(
+            array_keys($testColumns),
+            array_fill_keys($outcomes, 0)
+        );
+        $recordCountsByTest = array_fill_keys(array_keys($testColumns), 0);
+
+        foreach ($rows as $row) {
+            $gender = match (strtolower(trim((string) $row->gender))) {
+                'male' => 'boys',
+                'female' => 'girls',
+                default => null,
+            };
+            $age = $row->dob ? Carbon::parse($row->dob)->age : null;
+
+            foreach ($testColumns as $testId => $scoreColumn) {
+                $score = $row->{"cwsn_test_$testId"};
+                if (! is_numeric($score)) {
+                    continue;
+                }
+
+                $score = (float) $score;
+                if ($testId === 32 && in_array($score, [1000.0, 1001.0, 1002.0], true)) {
+                    continue;
+                }
+
+                $recordCountsByTest[$testId]++;
+
+                if ($age === null || $gender === null) {
+                    continue;
+                }
+
+                $benchmark = $benchmarksByTest[$testId]->get($age.'|'.$gender);
+                if (! $benchmark) {
+                    continue;
+                }
+
+                $outcome = $this->classifyCwsnFitnessOutcome($score, $benchmark);
+                $countsByTest[$testId][$outcome]++;
+            }
+        }
+
+        $testIds = array_keys($testColumns);
+        $datasets = [];
+
+        foreach ($outcomes as $outcome) {
+            $counts = [];
+            $percentages = [];
+
+            foreach ($testIds as $testId) {
+                $testCounts = $countsByTest[$testId];
+                $total = array_sum($testCounts);
+                $count = $testCounts[$outcome];
+                $counts[] = $count;
+                $percentages[] = $total > 0
+                    ? round(($count / $total) * 100, 1)
+                    : 0;
+            }
+
+            $datasets[$outcome] = [
+                'counts' => $counts,
+                'percentages' => $percentages,
+            ];
+        }
+
+        return [
+            'labels' => array_values(array_map(
+                fn (int $testId): string => $testNames[$testId],
+                $testIds
+            )),
+            'recordCounts' => array_values(array_map(
+                fn (int $testId): int => $recordCountsByTest[$testId],
+                $testIds
+            )),
+            'datasets' => $datasets,
         ];
     }
 

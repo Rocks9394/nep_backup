@@ -1,5 +1,13 @@
 <?php $__env->startSection('title', 'Goforfit | ' . $title); ?>
 <?php $__env->startSection('content'); ?>
+<style>
+    .box,
+    .box:hover,
+    .box:focus,
+    .box:visited {
+        text-decoration: none;
+    }
+</style>
 
 <marquee behavior="scroll" direction="left" scrollamount="5" onmouseover="this.stop()" onmouseout="this.start()" style="font-size: 16px;
 	font-weight: 500;
@@ -35,7 +43,7 @@
 
         <div class="row text-center justify-content-md-center">
             <div class="col-12 col-md-10 col-lg-10">
-                <div class="form-row" style="justify-content: center;">
+                <div class="row" style="justify-content: center;">
                     
 
                     <div class="col-4 col-md-3 col-lg-3 col-xl-2 mb-4">

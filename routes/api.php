@@ -11,7 +11,7 @@ use App\Http\Controllers\NativeApi\ActivityController;
 use App\Http\Controllers\ExerciseResultController;
 use App\Http\Controllers\Api\Fitness365Controller;
 use App\Http\Controllers\NativeApi\GeneralController;
-
+use App\Http\Controllers\Api\SchoolIndicatorRankingController;
 
 
 Route::get('/app-version', function () {
@@ -79,7 +79,8 @@ Route::middleware('web')->get('national-fitness-data', [Fitness365Controller::cl
 Route::middleware(['web', 'auth'])->get('cwsn-fitness-analytics', [Fitness365Controller::class, 'cwsnFitnessAnalytics'])
     ->name('api.cwsn-fitness-analytics');
 
-
+Route::middleware(['web', 'auth'])->get('school-indicator-rankings', SchoolIndicatorRankingController::class)
+    ->name('api.school-indicator-rankings');
 
 
 

@@ -307,6 +307,16 @@
       $("input[name='options_bytype']").change(function() {
          loadDataTable($(this).val());
       });
+
+      const $viewTypeOptions = $('#chksubmit_button input[name="options_bytype"]');
+      const syncViewTypeButtons = function() {
+         $viewTypeOptions.each(function() {
+            $(this).closest('label').toggleClass('active', this.checked);
+         });
+      };
+
+      $viewTypeOptions.on('change', syncViewTypeButtons);
+      syncViewTypeButtons();
    });
 
 

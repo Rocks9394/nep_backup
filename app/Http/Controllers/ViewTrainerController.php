@@ -758,7 +758,8 @@ class ViewTrainerController extends Controller
 					'usermetas.experience','usermetas.region_id','usermetas.state_id', 'usermetas.pincode' ,'usermetas.school_id','usermetas.subject','usermetas.dob','usermetas.address','usermetas.district','usermetas.city')
 					->where('users.id',$user_id)
 					->first();
-		return view('viewtrainer.edit-profile',compact('result','regions','schools','states','districts'));
+		$title = "Trainer Profile";
+		return view('viewtrainer.edit-profile',compact('title','result','regions','schools','states','districts'));
 	}
 
 	public function trainerUpdate(Request $request){		

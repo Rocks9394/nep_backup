@@ -240,11 +240,18 @@ Route::group(['middleware' => 'auth'], function () {
 	Route::get('get_students_roll', [AssessorAppController::class, 'getStudentsRoll'])->name('studentRollNo.autocomplete'); //Ok
 	Route::get('fetch-student', [AssessorAppController::class, 'fetchStudentDetail'])->name('fetch.student.detail'); //Ok
 	Route::post('delete-student-test', [AssessorAppController::class, 'clearExistingRecords'])->name('delete-student-test'); //Ok
+	/**
+	* Date : 01-12-2026
+	* Updated Trainers profile
+	* */
+	Route::get('editprofile', [App\Http\Controllers\ViewTrainerController::class, 'trainerProfile'])->name('editprofile');
+	Route::post('update-profile',[App\Http\Controllers\ViewTrainerController::class, 'trainerUpdate'])->name('update-profile');
 
 	/**
 	* Date : 15-10-2026
 	* Updated Route For Handling TestSummaryResult 
 	* */
+
 	Route::get('lowerclass/summary', [ReportController::class, 'LowerClassTestSummary'])->name('lowerclasstestsummary'); //Ok
 	Route::get('higherclass/summary', [ReportController::class, 'HigherClassTestSummary'])->name('higherclasstestsummary');
 	Route::get('cwsn/summary', [ReportController::class, 'cwsnTestSummary'])->name('trainer.cwsn.status'); //Ok

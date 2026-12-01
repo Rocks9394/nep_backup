@@ -114,6 +114,15 @@
 		text-transform: uppercase;
 	}
 
+    .btn.btn-sm{
+        color: #2a1808 !important;
+    }
+
+    .btn.btn-sm:hover{
+        color: #ff7800 !important;
+    }
+    
+
 	.counter {
 		font-size: 2.5rem;
 		font-weight: 700;
@@ -955,6 +964,8 @@
             </div>
         </div>
 
+
+
         <!-- MAIN DASHBOARD -->
         <div class="col pt-3 pb-4 mb-5 main-content">
             <div class="row mb-3">
@@ -983,7 +994,7 @@
 					<div class="stat-card blue">
                         <div class="stat-content">
                             <p>Registered Students</p>
-                            <h3 class="counter" data-bs-target="{{ $totalStudents }}">0</h3>
+                            <h3 class="counter" data-target="{{ $totalStudents }}">0</h3>
                             <small class="student-breakdown">Normal: {{ $normalStudents }} | CWSN: {{ $cwsnStudents }}</small>
                         </div>
                         <div class="stat-icon">
@@ -995,7 +1006,7 @@
 					<div class="stat-card green">
                         <div class="stat-content">                       
                             <p>Completed</p>
-                            <h3 class="counter" data-bs-target="{{ $totalCompleted }}">0</h3>
+                            <h3 class="counter" data-target="{{ $totalCompleted }}">0</h3>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-user-graduate"></i>
@@ -1006,7 +1017,7 @@
 					<div class="stat-card yellow">
                         <div class="stat-content">
                             <p>In Progress</p>
-                            <h3 class="counter" data-bs-target="{{ $totalOngoing }}">0</h3>
+                            <h3 class="counter" data-target="{{ $totalOngoing }}">0</h3>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-hourglass-half"></i>
@@ -1017,7 +1028,7 @@
 					<div class="stat-card red">
                         <div class="stat-content">
                             <p>Not Started</p>
-                            <h3 class="counter" data-bs-target="{{ $totalYetToStart }}">0</h3>
+                            <h3 class="counter" data-target="{{ $totalYetToStart }}">0</h3>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-hourglass-start"></i>
@@ -1026,8 +1037,10 @@
                 </div>                
 				              
 			</div>
+
+
             <div class="row g-3 mb-4">                
-                <div class="col-12 col-md-6">
+			    <div class="col-12 col-md-6">
                     <div class="card shadow p-2" style="height:400px;">
                         <div class="card-header ttl">Health Indicator</div>
                         <div class="card-body p-2">
@@ -1035,6 +1048,7 @@
                         </div>
                     </div>
                 </div>
+                @if ($hasNormalStudents)
 				<div class="col-12 col-md-6">
                   <div class="card shadow p-2" style="height:400px;">   
                     <div class="card-header d-flex justify-content-between align-items-center">
@@ -1052,8 +1066,17 @@
                     </div>
                   </div>
                 </div>
+
+                @elseif ($hasCwsnStudents)
+                <div class="col-12 col-md-6">
+                    @include('fill-darts.cwsn-fitness-indicator-card')
+                </div>
+                @endif
+
             </div>
-            @if (count($categories) > 0)
+
+
+            @if ($hasNormalStudents && count($categories) > 0)
                 <div class="row g-3 mb-4">
                     <div class="col-md-12">
                         <div class="card">
@@ -1062,25 +1085,113 @@
                     </div>
                 </div>
             @endif
+
+            @if ($hasCwsnStudents)
             <div class="row g-3 mb-4">
-                <div class="col-12">
-                    <div class="card shadow p-2">
-                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <span class="ttl">CWSN Fitness Indicator</span>
-                            <select id="cwsnTestFilter" class="form-select form-select-sm" style="width: 240px;" aria-label="Select CWSN fitness test or all tests">
-                                <option value="all" selected>All Tests (Combined)</option>
-                                @foreach ($cwsnFitnessTests as $test)
-                                    <option value="{{ $test->id }}">{{ $test->skill_name }}</option>
-                                @endforeach
-                            </select>
+                <div class="col-12 {{ $hasNormalStudents ? 'col-md-6' : '' }}">
+                    <div class="card shadow p-2" style="height:{{ $hasNormalStudents ? '400px' : '500px' }};">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span class="ttl">CWSN Skill Analysis</span>
+                            <button
+                                id="cwsnSkillAnalysisViewAll"
+                                type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                style="display:none;"
+                                data-toggle="modal"
+                                data-target="#cwsnSkillAnalysisModal"
+                                aria-controls="cwsnSkillAnalysisModal"
+                            >View all</button>
                         </div>
-                        <div id="cwsnFitnessStatus" class="small text-muted px-2 pt-2" role="status"></div>
-                        <div class="card-body p-2" style="height: 360px;">
-                            <canvas id="cwsnFitnessChart"></canvas>
+                        <div id="cwsnSkillAnalysisStatus" class="small text-muted px-2 pt-2" role="status"></div>
+                        <div class="card-body p-2" style="display:flex; flex-direction:column; min-height:0; overflow:hidden;">
+                            <div id="cwsnSkillAnalysisScroll" style="flex:1 1 auto; max-height:{{ $hasNormalStudents ? '252px' : '374px' }}; min-height:0; overflow-y:auto;">
+                                <div id="cwsnSkillAnalysisChartContainer" style="position:relative; min-height:252px;">
+                                    <canvas id="cwsnSkillAnalysisChart" aria-label="CWSN skill analysis by test and fitness zone"></canvas>
+                                </div>
+                            </div>
+
+                            
+                            <div id="cwsnSkillAnalysisAxisFooter" aria-hidden="true" style="flex:none; margin-top:auto; display:none; justify-content:space-between; background:#fff; color:#666; font-size:12px; line-height:34px;">
+                                <span>0%</span>
+                                <span>20%</span>
+                                <span>40%</span>
+                                <span>60%</span>
+                                <span>80%</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @if ($hasNormalStudents)
+                    <div class="col-12 col-md-6">
+                        @include('fill-darts.cwsn-fitness-indicator-card')
+                    </div>
+                @endif
+            </div>
+
+            <div class="modal fade" id="cwsnSkillAnalysisModal" tabindex="-1" role="dialog" aria-labelledby="cwsnSkillAnalysisModalTitle" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="cwsnSkillAnalysisModalTitle">CWSN Skill Analysis - All Tests</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div style="height:60vh; min-height:280px; max-height:600px; display:flex; flex-direction:column; overflow:hidden;">
+                                <div id="cwsnSkillAnalysisModalScroll" style="flex:1; min-height:0; overflow-y:auto;">
+                                    <div id="cwsnSkillAnalysisModalChartContainer" style="position:relative; min-height:252px;">
+                                        <canvas id="cwsnSkillAnalysisModalChart" aria-label="CWSN skill analysis for all tests"></canvas>
+                                    </div>
+                                </div>
+                                <div id="cwsnSkillAnalysisModalAxisFooter" aria-hidden="true" style="flex:none; margin-top:auto; display:none; justify-content:space-between; background:#fff; color:#666; font-size:12px; line-height:20px;">
+                                    <span>0%</span>
+                                    <span>20%</span>
+                                    <span>40%</span>
+                                    <span>60%</span>
+                                    <span>80%</span>
+                                    <span>100%</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+            
+
+            @endif
+
+
+            {{--
+            @if ($hasNormalStudents || $hasCwsnStudents)
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <div class="card shadow p-2">
+                        <div class="card-header ttl">School Indicator Rankings</div>
+                        <p class="small text-muted px-2 pt-2 mb-1">
+                            Rank is based on the percentage of valid results in the positive outcome for the selected term.
+                        </p>
+                        <div id="schoolIndicatorRankingsStatus" class="small text-muted px-2 pt-2" role="status">Loading school rankings...</div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Indicator</th>
+                                        <th>Comparison</th>
+                                        <th>Rank</th>
+                                        <th>Positive outcome</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="schoolIndicatorRankingsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+            --}}
+
             <!-- <div class="row g-3 mb-4">
                 <div class="col-md-12">
                     <div class="card">
@@ -1165,7 +1276,7 @@
 @if($hasSchools)
 
     @if(Auth::user()->role_id == 3 && !Session::get('SelectSchoolId'))
-	<div class="modal fade" id="exampleModal" tabindex="-1" data-bs-backdrop='static' role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal fade" id="exampleModal" tabindex="-1" data-backdrop='static' role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
 		<div class="modal-dialog modal-dialog-centered model-md" role="document">
 		    <div class="modal-content">
 		      <div class="modal-header">
@@ -1220,7 +1331,7 @@
 <script src="https://code.highcharts.com/highcharts-more.js"></script>
 <script src="https://code.highcharts.com/modules/packed-bubble.js"></script>
 <script src="https://code.highcharts.com/modules/no-data-to-display.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 
 <script>
 
@@ -1278,7 +1389,7 @@
 		const counters = document.querySelectorAll('.counter');
 		counters.forEach(counter => {
 			const updateCount = () => {
-				const target = +counter.getAttribute('data-bs-target');
+				const target = +counter.getAttribute('data-target');
 				const count = +counter.innerText.replace(/,/g, '');
 				const increment = Math.ceil(target / 100);
 
@@ -1300,10 +1411,13 @@
         const matrix = @json($matrix); 
         const nationalFitnessApiUrl = @json(route('api.national-fitness-data'));
         const cwsnFitnessApiUrl = @json(route('api.cwsn-fitness-analytics'));
+        const schoolIndicatorRankingsApiUrl = @json(route('api.school-indicator-rankings'));
         const academicYear = @json($academicYear);
         const selectedTermId = @json($selectedTerm);
         const categories = @json($categories);
         const levelColors = @json($levelColors);
+        const hasNormalStudents = @json($hasNormalStudents);
+        const hasCwsnStudents = @json($hasCwsnStudents);
 
         let chart;
         let nationalFitnessResponse = null;
@@ -1510,10 +1624,198 @@
             }
         }
 
-        document.getElementById('skillFilter').addEventListener('change', function () {
-            loadNationalFitnessData(this.value);
-        });
-        loadNationalFitnessData();
+        if (hasNormalStudents) {
+            document.getElementById('skillFilter').addEventListener('change', function () {
+                loadNationalFitnessData(this.value);
+            });
+            loadNationalFitnessData();
+        }
+
+
+        /* CWSN Graph for CWSN Repesentation */
+        const cwsnSkillAnalysis = @json($cwsnSkillAnalysis);
+        const cwsnSkillAnalysisCanvas = document.getElementById('cwsnSkillAnalysisChart');
+        const cwsnSkillAnalysisStatus = document.getElementById('cwsnSkillAnalysisStatus');
+        const cwsnSkillAnalysisChartContainer = document.getElementById('cwsnSkillAnalysisChartContainer');
+        const cwsnSkillAnalysisScroll = document.getElementById('cwsnSkillAnalysisScroll');
+        const cwsnSkillAnalysisAxisFooter = document.getElementById('cwsnSkillAnalysisAxisFooter');
+        const cwsnSkillAnalysisViewAll = document.getElementById('cwsnSkillAnalysisViewAll');
+        const cwsnSkillAnalysisModal = document.getElementById('cwsnSkillAnalysisModal');
+        const cwsnSkillAnalysisModalCanvas = document.getElementById('cwsnSkillAnalysisModalChart');
+        const cwsnSkillAnalysisModalChartContainer = document.getElementById('cwsnSkillAnalysisModalChartContainer');
+        const cwsnSkillAnalysisModalScroll = document.getElementById('cwsnSkillAnalysisModalScroll');
+        const cwsnSkillAnalysisModalAxisFooter = document.getElementById('cwsnSkillAnalysisModalAxisFooter');
+        const cwsnSkillOutcomeColors = {
+            NI: '#ec0000',
+            AFZ: '#efdf00',
+            HFZ: '#039a48'
+        };
+        function renderCwsnSkillAnalysisChart(canvas, scrollContainer, chartContainer, axisFooter, labels, datasets) {
+            chartContainer.style.height = `${Math.max(252, labels.length * 42)}px`;
+            axisFooter.style.display = 'flex';
+
+            const axisFooterPlugin = {
+                id: 'cwsnSkillAxisFooter',
+                afterLayout(chart) {
+                    const scrollbarWidth = scrollContainer.offsetWidth - scrollContainer.clientWidth;
+                    axisFooter.style.marginLeft = `${chart.chartArea.left}px`;
+                    axisFooter.style.marginRight =
+                        `${chart.width - chart.chartArea.right + scrollbarWidth}px`;
+                }
+            };
+
+            return new Chart(canvas, {
+                type: 'bar',
+                data: { labels, datasets },
+                plugins: [ChartDataLabels, axisFooterPlugin],
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            stacked: true,
+                            title: { display: false, text: 'Students (%)' },
+                            ticks: { display: false, stepSize: 20 },
+                            grid: { display: false }
+                        },
+                        y: {
+                            stacked: true,
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false, position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label(context) {
+                                    if (context.dataset.label === 'No records') {
+                                        return `${context.label}: No test records`;
+                                    }
+
+                                    const count = context.dataset.counts[context.dataIndex];
+                                    return `${context.dataset.label}: ${count} Students (${context.parsed.x}%)`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            anchor: 'center',
+                            align: 'center',
+                            color: '#fff',
+                            font: { weight: 'bold', size: 10 },
+                            display: context =>
+                                context.dataset.data[context.dataIndex] >= 30,
+                            formatter: (value, context) => context.dataset.label
+                        }
+                    }
+                }
+            });
+        }
+
+        if (
+            cwsnSkillAnalysisCanvas &&
+            cwsnSkillAnalysisStatus &&
+            cwsnSkillAnalysisChartContainer &&
+            cwsnSkillAnalysisScroll &&
+            cwsnSkillAnalysisAxisFooter &&
+            cwsnSkillAnalysisViewAll &&
+            cwsnSkillAnalysisModal &&
+            cwsnSkillAnalysisModalCanvas &&
+            cwsnSkillAnalysisModalChartContainer &&
+            cwsnSkillAnalysisModalScroll &&
+            cwsnSkillAnalysisModalAxisFooter &&
+            cwsnSkillAnalysis.labels.length > 0
+        ) {
+            const cwsnSkillAnalysisSourceDatasets = Object.entries(cwsnSkillAnalysis.datasets);
+            const cwsnSkillAnalysisIndexesWithResults = cwsnSkillAnalysis.labels
+                .map((_, index) => index)
+                .filter(index => cwsnSkillAnalysisSourceDatasets.some(([, summary]) => summary.counts[index] > 0));
+            const showTestsWithoutResults = !hasNormalStudents;
+            const cwsnSkillAnalysisIndexesToShow = showTestsWithoutResults
+                ? cwsnSkillAnalysis.labels
+                    .map((_, index) => index)
+                    .sort((firstIndex, secondIndex) => {
+                        const firstHasRecords = Number(cwsnSkillAnalysis.recordCounts[firstIndex] || 0) > 0;
+                        const secondHasRecords = Number(cwsnSkillAnalysis.recordCounts[secondIndex] || 0) > 0;
+
+                        return Number(secondHasRecords) - Number(firstHasRecords);
+                    })
+                : cwsnSkillAnalysisIndexesWithResults;
+            const visibleTestLimit = showTestsWithoutResults ? 9 : 6;
+
+            if (cwsnSkillAnalysisIndexesToShow.length === 0) {
+                cwsnSkillAnalysisStatus.textContent = 'No valid CWSN fitness results are available for this school and term.';
+            } else {
+                const buildCwsnSkillDatasets = indexes => {
+                    const datasets = cwsnSkillAnalysisSourceDatasets.map(([outcome, summary]) => ({
+                        label: outcome,
+                        data: indexes.map(index => summary.percentages[index]),
+                        counts: indexes.map(index => summary.counts[index]),
+                        backgroundColor: cwsnSkillOutcomeColors[outcome]
+                    }));
+
+                    if (showTestsWithoutResults) {
+                        datasets.push({
+                            label: 'No records',
+                            data: indexes.map(index =>
+                                Number(cwsnSkillAnalysis.recordCounts[index] || 0) === 0 ? 100 : 0
+                            ),
+                            counts: indexes.map(() => 0),
+                            backgroundColor: '#b8bec7'
+                        });
+                    }
+
+                    return datasets;
+                };
+                const cwsnSkillAnalysisLabelsToShow = cwsnSkillAnalysisIndexesToShow
+                    .map(index => cwsnSkillAnalysis.labels[index]);
+                const cwsnSkillDatasets = buildCwsnSkillDatasets(cwsnSkillAnalysisIndexesToShow);
+                const hasMoreCwsnSkillAnalysisTests =
+                    cwsnSkillAnalysisIndexesToShow.length > visibleTestLimit;
+
+                cwsnSkillAnalysisStatus.textContent = '';
+                if (hasMoreCwsnSkillAnalysisTests) {
+                    cwsnSkillAnalysisViewAll.textContent =
+                        `View all (${cwsnSkillAnalysisIndexesToShow.length})`;
+                    cwsnSkillAnalysisViewAll.style.display = 'inline-block';
+                } else {
+                    cwsnSkillAnalysisViewAll.style.display = 'none';
+                }
+
+                renderCwsnSkillAnalysisChart(
+                    cwsnSkillAnalysisCanvas,
+                    cwsnSkillAnalysisScroll,
+                    cwsnSkillAnalysisChartContainer,
+                    cwsnSkillAnalysisAxisFooter,
+                    cwsnSkillAnalysisLabelsToShow,
+                    cwsnSkillDatasets
+                );
+
+                if (hasMoreCwsnSkillAnalysisTests) {
+                    let cwsnSkillAnalysisModalChart;
+
+                    $(cwsnSkillAnalysisModal).on('shown.bs.modal', function () {
+                        if (!cwsnSkillAnalysisModalChart) {
+                            cwsnSkillAnalysisModalChart = renderCwsnSkillAnalysisChart(
+                                cwsnSkillAnalysisModalCanvas,
+                                cwsnSkillAnalysisModalScroll,
+                                cwsnSkillAnalysisModalChartContainer,
+                                cwsnSkillAnalysisModalAxisFooter,
+                                cwsnSkillAnalysisIndexesToShow
+                                    .map(index => cwsnSkillAnalysis.labels[index]),
+                                buildCwsnSkillDatasets(cwsnSkillAnalysisIndexesToShow)
+                            );
+                        } else {
+                            cwsnSkillAnalysisModalChart.resize();
+                        }
+                    });
+                }
+            }
+        } else if (cwsnSkillAnalysisStatus) {
+            cwsnSkillAnalysisStatus.textContent = 'No benchmark-supported CWSN fitness tests are configured.';
+        }
 
         const cwsnTestFilter = document.getElementById('cwsnTestFilter');
         const cwsnFitnessStatus = document.getElementById('cwsnFitnessStatus');
@@ -1651,8 +1953,143 @@
             }
         }
 
-        cwsnTestFilter.addEventListener('change', loadCwsnFitnessAnalytics);
-        loadCwsnFitnessAnalytics();
+        if (cwsnTestFilter && cwsnFitnessStatus && cwsnFitnessCanvas) {
+            cwsnTestFilter.addEventListener('change', loadCwsnFitnessAnalytics);
+            loadCwsnFitnessAnalytics();
+        }
+
+        const schoolIndicatorRankingsStatus = document.getElementById('schoolIndicatorRankingsStatus');
+        const schoolIndicatorRankingsBody = document.getElementById('schoolIndicatorRankingsBody');
+        let schoolIndicatorRankingsRequestId = 0;
+
+        function renderSchoolIndicatorRankings(rankings) {
+            const rankingGroups = [];
+
+            if (hasNormalStudents) {
+                rankingGroups.push(
+                    { label: 'Health Indicator - Normal students', data: rankings.health.normal },
+                    { label: 'Fitness Indicator', data: rankings.fitness.normal }
+                );
+            }
+
+            if (hasCwsnStudents) {
+                rankingGroups.push(
+                    { label: 'Health Indicator - CWSN students', data: rankings.health.cwsn },
+                    { label: 'CWSN Fitness Indicator', data: rankings.cwsn_fitness.cwsn }
+                );
+            }
+
+            const skillFilter = document.getElementById('skillFilter');
+            const cwsnSelectedTest = cwsnTestFilter?.selectedOptions[0]?.textContent?.trim();
+            if (hasNormalStudents && skillFilter?.value) {
+                rankingGroups.find(group => group.label === 'Fitness Indicator').label =
+                    `Fitness Indicator - ${skillFilter.selectedOptions[0].textContent.trim()}`;
+            }
+            if (hasCwsnStudents && cwsnSelectedTest && cwsnTestFilter.value !== 'all') {
+                rankingGroups.find(group => group.label === 'CWSN Fitness Indicator').label =
+                    `CWSN Fitness Indicator - ${cwsnSelectedTest}`;
+            }
+
+            const scopes = [
+                ['national', 'National'],
+                ['regional', 'Regional'],
+                ['zonal', 'Zonal']
+            ];
+            schoolIndicatorRankingsBody.replaceChildren();
+
+            rankingGroups.forEach(group => {
+                scopes.forEach(([scopeKey, scopeLabel]) => {
+                    const ranking = group.data[scopeKey];
+                    const row = document.createElement('tr');
+                    const indicatorCell = document.createElement('td');
+                    const scopeCell = document.createElement('td');
+                    const rankCell = document.createElement('td');
+                    const percentageCell = document.createElement('td');
+
+                    indicatorCell.textContent = group.label;
+                    scopeCell.textContent = ranking.location
+                        ? `${scopeLabel} - ${ranking.location}`
+                        : scopeLabel;
+                    if (ranking.rank !== null) {
+                        rankCell.textContent = `#${ranking.rank} of ${ranking.total_schools} schools`;
+                    } else if (scopeKey !== 'national' && !ranking.location) {
+                        rankCell.textContent = `Unavailable - school ${scopeKey} is not configured`;
+                    } else {
+                        rankCell.textContent = 'Unavailable - no comparable results';
+                    }
+
+                    percentageCell.textContent = ranking.positive_percentage === null
+                        ? '—'
+                        : `${ranking.positive_percentage}% (${ranking.positive_count}/${ranking.total_results})`;
+
+                    row.append(indicatorCell, scopeCell, rankCell, percentageCell);
+                    schoolIndicatorRankingsBody.appendChild(row);
+                });
+            });
+
+            schoolIndicatorRankingsStatus.textContent = '';
+        }
+
+        async function loadSchoolIndicatorRankings() {
+            if (!schoolIndicatorRankingsStatus || !schoolIndicatorRankingsBody) {
+                return;
+            }
+
+            const requestId = ++schoolIndicatorRankingsRequestId;
+            schoolIndicatorRankingsStatus.textContent = 'Loading school rankings...';
+            const params = new URLSearchParams({
+                term_id: String(selectedTermId),
+                cwsn_test_id: cwsnTestFilter?.value || 'all'
+            });
+            const skillFilter = document.getElementById('skillFilter');
+            if (skillFilter?.value) {
+                params.set('skill', skillFilter.value);
+            }
+
+            try {
+                const response = await fetch(`${schoolIndicatorRankingsApiUrl}?${params.toString()}`, {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin'
+                });
+                if (requestId !== schoolIndicatorRankingsRequestId) {
+                    return;
+                }
+                if (!response.ok) {
+                    throw new Error(`School ranking API returned HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (requestId !== schoolIndicatorRankingsRequestId) {
+                    return;
+                }
+                if (
+                    Number(result.term_id) !== Number(selectedTermId) ||
+                    !result.rankings?.health?.normal ||
+                    !result.rankings?.health?.cwsn ||
+                    !result.rankings?.fitness?.normal ||
+                    !result.rankings?.cwsn_fitness?.cwsn
+                ) {
+                    throw new Error('School ranking API returned an invalid response');
+                }
+
+                renderSchoolIndicatorRankings(result.rankings);
+            } catch (error) {
+                if (requestId !== schoolIndicatorRankingsRequestId) {
+                    return;
+                }
+
+                console.error('Failed to load school indicator rankings:', error);
+                schoolIndicatorRankingsStatus.textContent = 'Unable to load school rankings.';
+            }
+        }
+
+        if (schoolIndicatorRankingsStatus && schoolIndicatorRankingsBody) {
+            document.getElementById('skillFilter')?.addEventListener('change', loadSchoolIndicatorRankings);
+            cwsnTestFilter?.addEventListener('change', loadSchoolIndicatorRankings);
+            loadSchoolIndicatorRankings();
+        }
+
+
 
 		// api data in high chart 
         const stateCodeMap = {
@@ -1984,82 +2421,6 @@
         const currentTermId = @json($selectedTerm);                
         const currentTermSeries = skillSeries.filter(s => s.name.startsWith(`Term ${currentTermId} -`));
 
-        // if (document.getElementById('skillChart')) {
-        //     try {
-        //         Highcharts.chart('skillChart', {
-        //             chart: { 
-        //                 type: 'bar',
-        //                 backgroundColor: '#ffffff',
-        //                 plotBackgroundColor: '#ffffff',
-        //              },
-        //             title: { text: 'Skill Analysis',
-        //                 style: {
-        //                     color: '#000000'
-        //                 }
-        //              },
-        //             xAxis: {
-        //                 categories: skillCategories,
-        //                 labels: {
-        //                     style: {
-        //                         fontSize: '13px',
-        //                         fontWeight: '500',
-        //                         color: '#000000'
-        //                     }
-        //                 },
-        //                 lineWidth: 0,
-        //                 gridLineWidth: 0
-        //             },
-        //             yAxis: {
-        //                 min: 0,
-        //                 labels: { formatter() { return Math.round(this.value); } },
-        //                 gridLineWidth: 0,
-        //                 title: { text: null }
-        //             },
-        //             legend: { enabled: false },
-        //             plotOptions: {
-        //                 series: {
-        //                     stacking: 'percent',                            
-        //                     pointPadding: 0,
-        //                     groupPadding: 0,
-        //                     borderWidth: 1,
-        //                     dataLabels: {
-        //                         enabled: true,
-        //                         formatter: function () {
-        //                             const level = this.series.name.split(' - ')[1] || this.series.name;
-        //                             return `${level} (${Math.round(this.percentage)}%)`;
-        //                         },
-        //                         style: { textOutline: 'none', fontSize: '12px' }
-        //                     },
-        //                     states: { inactive: { opacity: 1 } },
-        //                     point: {
-        //                         events: {
-        //                             mouseOver: function () {
-        //                                 const chart = this.series.chart;
-        //                                 chart.series.forEach((s) => {
-        //                                     s.group.attr({ opacity: s.index === this.series.index ? 1 : 0.2 });
-        //                                 });
-        //                             }
-        //                         }
-        //                     },
-        //                     events: {
-        //                         mouseOut: function () {
-        //                             this.chart.series.forEach(s => s.group.attr({ opacity: 1 }));
-        //                         }
-        //                     }
-        //                 }
-        //             },
-        //             tooltip: {
-        //                 formatter: function() {
-        //                     return `Students: ${this.y} (${Math.round(this.percentage)}%)`;
-        //                 }
-        //             },
-        //             series: currentTermSeries
-        //         });
-        //     } catch (error) {
-        //         console.error('Skill Chart Error:', error);
-        //         document.getElementById('skillChart').innerHTML = '<div class="map-error">Error loading skill chart</div>';
-        //     }
-        // }
 
         if (document.getElementById('skillChart')) {
 

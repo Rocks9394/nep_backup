@@ -10,69 +10,74 @@
   }
 </style>
 
-<div>
-	<div class="t-mrg2">
-        <div class="container all-chaptr-cards">	
+<div class="container">
+	<div class="t-mrg2 mb-5 pb-5">
+
+		<div class="all-chaptr-cards mb-4" style="margin: 0;">
 			<div class="row">
-				<div class="col">
-					<div class="heading-rw mt-0 mt-md-1 mb-0 p-0">
-					<a href="#a" onclick="history.back()" class="back-button">
-						<span class="arrow">
-							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-								<path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-							</svg>
-						</span>
-					</a>
-						<h1 class="mt-2 mt-md-0 ml-md-4 mb-0"><?php echo e($title); ?></h1>
-					</div>
-
-
-				</div>
-
-				<div class="col">
-					<?php if(session('success')): ?>
-						<script>
-							Swal.fire({
-								title: `<?php echo e(session('success')); ?>`,
-								icon: "success",
-								draggable: true
-								});
-						</script>
-					<?php endif; ?>
-
-					<?php if($errors->any()): ?>
-						<div class="alert alert-danger alert-dismissible fade show" role="alert" id="error-alert">
-							<ul>
-								<?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-									<li><?php echo e($error); ?></li>
-								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-							</ul>
-							<button type="button" class="close" data-bs-dismiss="alert">&times;</button>
-						</div>
-					<?php endif; ?>
-				</div>
+				<?php if (isset($component)) { $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.back-button','data' => ['title' => ''.e($title).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('back-button'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => ''.e($title).'']); ?>
+				 <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
+<?php $attributes = $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
+<?php unset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
+<?php $component = $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
+<?php unset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
+<?php endif; ?>
 			</div>
-				
-			
-			<div class="row">
-				<div class="col-12">               
-					<div class="all-chaptr-cards1 filter-bx1 from__bx mt-4">
+		</div>			
+		<div class="col">
+			<?php if(session('success')): ?>
+				<script>
+					Swal.fire({
+						title: `<?php echo e(session('success')); ?>`,
+						icon: "success",
+						draggable: true
+						});
+				</script>
+			<?php endif; ?>
 
-						<form id="schoolSelfRegistrationForm" method="post" action="<?php echo e(route('school.profile.update', $schoolData->id)); ?>" enctype="multipart/form-data">
-							<?php echo csrf_field(); ?>
-							<?php echo method_field('PUT'); ?>
-							
-							<h2 class="card-title text-start mt-1 mb-4">School Details</h2> 
-							<!-- School Code (readonly) -->
-							<div class="form-row">
-								<div class="form-group col-md-3">
-									<label for="schoolCode">School Code (U-DISE Code) </label>
-									<input type="text" class="form-control" id="schoolCode" name="school_code"
-										value="<?php echo e($schoolData->school_code); ?>" readonly>
-								</div>
-								<div class="form-group col-md-9">
-									<label for="schoolName">School Name </label>
-									<input type="text" class="form-control <?php $__errorArgs = ['schoolName'];
+			<?php if($errors->any()): ?>
+				<div class="alert alert-danger alert-dismissible fade show" role="alert" id="error-alert">
+					<ul>
+						<?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<li><?php echo e($error); ?></li>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</ul>
+					<button type="button" class="close" data-bs-dismiss="alert">&times;</button>
+				</div>
+			<?php endif; ?>
+		</div>
+		<div class="row">
+			<div class="col-12">               
+				<div class="all-chaptr-cards1 filter-bx1 from__bx mt-4">
+
+					<form id="schoolSelfRegistrationForm" method="post" action="<?php echo e(route('school.profile.update', $schoolData->id)); ?>" enctype="multipart/form-data">
+						<?php echo csrf_field(); ?>
+						<?php echo method_field('PUT'); ?>
+						
+						<h2>School Details</h2> 
+						<!-- School Code (readonly) -->
+						<div class="row">
+							<div class="form-group col-md-3">
+								<label for="schoolCode">School Code (U-DISE Code) </label>
+								<input type="text" class="form-control" id="schoolCode" name="school_code"
+									value="<?php echo e($schoolData->school_code); ?>" readonly>
+							</div>
+							<div class="form-group col-md-9">
+								<label for="schoolName">School Name </label>
+								<input type="text" class="form-control <?php $__errorArgs = ['schoolName'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -80,26 +85,26 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>" 
-										id="schoolName" name="school_name" value="<?php echo e(old('school_name', $schoolData->school_name)); ?>" readonly>
-									<?php $__errorArgs = ['schoolName'];
+									id="schoolName" name="school_name" value="<?php echo e(old('school_name', $schoolData->school_name)); ?>" readonly>
+								<?php $__errorArgs = ['schoolName'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-										<div class="invalid-feedback"><?php echo e($message); ?></div>
-									<?php unset($message);
+									<div class="invalid-feedback"><?php echo e($message); ?></div>
+								<?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-								</div>
 							</div>
-							<!-- Region, State, District, City -->
-							
-							<!-- Region -->
-							<div class="form-row">
-								<div class="form-group col-md-3">
-									<label for="selectRegion">Region </label>
-									<select id="selectRegion" name="region" class="form-control <?php $__errorArgs = ['region'];
+						</div>
+						<!-- Region, State, District, City -->
+						
+						<!-- Region -->
+						<div class="row">
+							<div class="form-group col-md-3">
+								<label for="selectRegion">Region </label>
+								<select id="selectRegion" name="region" class="form-control <?php $__errorArgs = ['region'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -107,16 +112,16 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>">
-										<option value="">Select...</option>
-										<?php $__currentLoopData = $regions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $region): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-											<option value="<?php echo e($region->name); ?>"
-												<?php echo e((old('region') ?? $schoolData->region) == $region->name ? 'selected' : ''); ?>>
-												<?php echo e($region->name); ?>
+									<option value="">Select...</option>
+									<?php $__currentLoopData = $regions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $region): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+										<option value="<?php echo e($region->name); ?>"
+											<?php echo e((old('region') ?? $schoolData->region) == $region->name ? 'selected' : ''); ?>>
+											<?php echo e($region->name); ?>
 
-											</option>
-										<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-									</select>
-									<?php $__errorArgs = ['region'];
+										</option>
+									<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+								</select>
+								<?php $__errorArgs = ['region'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -124,104 +129,58 @@ $message = $__bag->first($__errorArgs[0]); ?> <div class="invalid-feedback"><?ph
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-								</div>
-
-								<!-- State -->
-								<div class="form-group col-md-3">
-									<label for="selectState">State </label>
-									<select id="selectState" name="state" class="form-control <?php $__errorArgs = ['state'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>">
-										<option value="">Choose...</option>
-										<?php $__currentLoopData = $states; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $state): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-											<option value="<?php echo e($state->id ?? ''); ?>|<?php echo e($state->name); ?>"
-												<?php echo e((old('state') ?? $schoolData->state) == $state->name ? 'selected' : ''); ?>>
-												<?php echo e($state->name); ?>
-
-											</option>
-										<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-									</select>
-									<?php $__errorArgs = ['state'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <div class="invalid-feedback"><?php echo e($message); ?></div> <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-								</div>
-
-								<div class="form-group col-md-3">
-									<label for="selectDistrict">District <span style="color: red; font-weight: bold;">*</span></label>
-									<select id="selectDistrict" name="district" class="form-control <?php $__errorArgs = ['district'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>">
-										<option value="" <?php echo e((old('district') ?? $schoolData->district ?? '') == '' ? 'selected' : ''); ?>>Select</option>
-										<?php $__currentLoopData = $districts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $district): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-											<option value="<?php echo e($district->id ?? ''); ?>"
-												<?php echo e((old('district') ?? $schoolData->district) == $district->name ? 'selected' : ''); ?>>
-												<?php echo e($district->name); ?>
-
-											</option>
-										<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-									</select>
-									<?php $__errorArgs = ['district'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-										<div class="invalid-feedback"><?php echo e($message); ?></div>
-									<?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-								</div>
-
-								<!-- City -->
-								<div class="form-group col-md-3">
-									<label for="city">City </label>
-									<input type="text" class="form-control <?php $__errorArgs = ['city'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>"
-										id="city" name="city" value="<?php echo e(old('city', $schoolData->city)); ?>">
-									<?php $__errorArgs = ['city'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <div class="invalid-feedback"><?php echo e($message); ?></div> <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-								</div>
 							</div>
 
-							<!-- Address -->
-							<div class="form-group">
-								<label for="schoolAddress">School Address <span class="text-danger">*</span></label>
-								<textarea id="schoolAddress" name="school_address" rows="2"  class="form-control <?php $__errorArgs = ['school_address'];
+							<!-- State -->
+							<div class="form-group col-md-3">
+								<label for="selectState">State </label>
+								<select id="selectState" name="state" class="form-control <?php $__errorArgs = ['state'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
-unset($__errorArgs, $__bag); ?>"><?php echo e(old('school_address') ?? $schoolData->s_address ?? 'N.A.'); ?></textarea>
-								<?php $__errorArgs = ['school_address'];
+unset($__errorArgs, $__bag); ?>">
+									<option value="">Choose...</option>
+									<?php $__currentLoopData = $states; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $state): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+										<option value="<?php echo e($state->id ?? ''); ?>|<?php echo e($state->name); ?>"
+											<?php echo e((old('state') ?? $schoolData->state) == $state->name ? 'selected' : ''); ?>>
+											<?php echo e($state->name); ?>
+
+										</option>
+									<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+								</select>
+								<?php $__errorArgs = ['state'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <div class="invalid-feedback"><?php echo e($message); ?></div> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="selectDistrict">District <span style="color: red; font-weight: bold;">*</span></label>
+								<select id="selectDistrict" name="district" class="form-control <?php $__errorArgs = ['district'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>">
+									<option value="" <?php echo e((old('district') ?? $schoolData->district ?? '') == '' ? 'selected' : ''); ?>>Select</option>
+									<?php $__currentLoopData = $districts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $district): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+										<option value="<?php echo e($district->id ?? ''); ?>"
+											<?php echo e((old('district') ?? $schoolData->district) == $district->name ? 'selected' : ''); ?>>
+											<?php echo e($district->name); ?>
+
+										</option>
+									<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+								</select>
+								<?php $__errorArgs = ['district'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -233,11 +192,57 @@ endif;
 unset($__errorArgs, $__bag); ?>
 							</div>
 
-							<!-- School Contact-->
-							<div class="form-row">
-								<div class="form-group col-md-5">
-									<label for="schoolEmail">Email <span class="text-danger">*</span></label>
-									<input type="email" class="form-control <?php $__errorArgs = ['schoolEmail'];
+							<!-- City -->
+							<div class="form-group col-md-3">
+								<label for="city">City </label>
+								<input type="text" class="form-control <?php $__errorArgs = ['city'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"
+									id="city" name="city" value="<?php echo e(old('city', $schoolData->city)); ?>">
+								<?php $__errorArgs = ['city'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <div class="invalid-feedback"><?php echo e($message); ?></div> <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+							</div>
+						</div>
+
+						<!-- Address -->
+						<div class="form-group">
+							<label for="schoolAddress">School Address <span class="text-danger">*</span></label>
+							<textarea id="schoolAddress" name="school_address" rows="2"  class="form-control <?php $__errorArgs = ['school_address'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"><?php echo e(old('school_address') ?? $schoolData->s_address ?? 'N.A.'); ?></textarea>
+							<?php $__errorArgs = ['school_address'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+								<div class="invalid-feedback"><?php echo e($message); ?></div>
+							<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+						</div>
+
+						<!-- School Contact-->
+						<div class="row">
+							<div class="form-group col-md-5">
+								<label for="schoolEmail">Email <span class="text-danger">*</span></label>
+								<input type="email" class="form-control <?php $__errorArgs = ['schoolEmail'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -245,21 +250,21 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>" id="schoolEmail" name="school_email" value="<?php echo e(old('schoolEmail') ?? $schoolData->s_email ?? ''); ?>" required>
-									<?php $__errorArgs = ['school_email'];
+								<?php $__errorArgs = ['school_email'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-										<div class="invalid-feedback"><?php echo e($message); ?></div>
-									<?php unset($message);
+									<div class="invalid-feedback"><?php echo e($message); ?></div>
+								<?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-								</div>
+							</div>
 
-								<div class="form-group col-md-4">
-									<label for="schoolPhone">School Contact Number <span class="text-danger">*</span></label>
-									<input type="text" class="form-control <?php $__errorArgs = ['mobile'];
+							<div class="form-group col-md-4">
+								<label for="schoolPhone">School Contact Number <span class="text-danger">*</span></label>
+								<input type="text" class="form-control <?php $__errorArgs = ['mobile'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -267,21 +272,21 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>"  id="schoolPhone" name="school_phone" value="<?php echo e(old('school_phone') ?? $schoolData->s_contact ?? ''); ?>">
-									<?php $__errorArgs = ['school_phone'];
+								<?php $__errorArgs = ['school_phone'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-										<div class="invalid-feedback"><?php echo e($message); ?></div>
-									<?php unset($message);
+									<div class="invalid-feedback"><?php echo e($message); ?></div>
+								<?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-								</div>
+							</div>
 
-								<div class="form-group col-md-3">
-					            <label for="schoolShift">Shift <span class="text-danger">*</span></label>
-					            <select name="school_shift" id="schoolShift" class="form-control <?php $__errorArgs = ['schoolShift'];
+							<div class="form-group col-md-3">
+							<label for="schoolShift">Shift <span class="text-danger">*</span></label>
+							<select name="school_shift" id="schoolShift" class="form-control <?php $__errorArgs = ['schoolShift'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -289,29 +294,29 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>">
-					                <option value="">Select</option>
-					                <option value="Morning" <?php echo e((old('schoolShift') ?? $schoolData->shift ?? '') == 'Morning' ? 'selected' : ''); ?>>Morning</option>
-					                <option value="Evening" <?php echo e((old('schoolShift') ?? $schoolData->shift ?? '') == 'Evening' ? 'selected' : ''); ?>>Evening</option>
-					            </select>
-					            <?php $__errorArgs = ['schoolShift'];
+								<option value="">Select</option>
+								<option value="Morning" <?php echo e((old('schoolShift') ?? $schoolData->shift ?? '') == 'Morning' ? 'selected' : ''); ?>>Morning</option>
+								<option value="Evening" <?php echo e((old('schoolShift') ?? $schoolData->shift ?? '') == 'Evening' ? 'selected' : ''); ?>>Evening</option>
+							</select>
+							<?php $__errorArgs = ['schoolShift'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-					                <div class="invalid-feedback"><?php echo e($message); ?></div>
-					            <?php unset($message);
+								<div class="invalid-feedback"><?php echo e($message); ?></div>
+							<?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-					        </div>
+						</div>
 
-							</div>
-							<!-- Website & Logo -->
-							<div class="form-group">
-								<div class="row align-items-end">
-									<div class="col-md-6">
-										<label for="schoolWebsite">School Website Address</label>
-										<input type="text" class="form-control <?php $__errorArgs = ['website'];
+						</div>
+						<!-- Website & Logo -->
+						<div class="form-group">
+							<div class="row align-items-end">
+								<div class="col-md-6">
+									<label for="schoolWebsite">School Website Address</label>
+									<input type="text" class="form-control <?php $__errorArgs = ['website'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -319,165 +324,7 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>" id="schoolWebsite" name="school_url" value="<?php echo e($schoolData->school_url); ?>">
-										<?php $__errorArgs = ['school_url'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> 
-											<div class="invalid-feedback"><?php echo e($message); ?></div> 
-										<?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-									</div>
-
-									<div class="col-md-4">
-										<label for="imageUpload">Upload Logo</label>
-										<input class="form-control <?php $__errorArgs = ['school_logo'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" type="file" accept=".jpg,.jpeg,.png" id="imageUpload" name="school_logo" onchange="previewImage(event)">
-										<?php $__errorArgs = ['school_logo'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-											<div class="invalid-feedback"><?php echo e($message); ?></div>
-										<?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-									</div>
-
-
-									<div class="col-md-2">
-										<?php if($schoolData->logo): ?>
-											<img src="<?php echo e(asset('assets/uploads/logos/' . $schoolData->logo)); ?>" id="imagePreview" class="preview-img img-thumbnail" />
-										<?php else: ?> .
-											<img id="imagePreview" class="preview-img img-thumbnail d-none" />
-										<?php endif; ?>
-									</div>					           
-								</div>
-							</div>
-
-							
-							<h2 class="mt-4">Academic Year Details</h2>
-									
-							<?php
-								[$startYear, $endYear] = explode('-', $academicYear);
-								$nextAcademicYear = ($startYear + 1) . '-' . ($endYear + 1);
-								$academicStart = "$startYear-04-01";
-								$academicEnd   = "$endYear-03-31";
-							?>
-
-							<div class="row">
-								<div class="form-group col-md-4">
-									<label>Academic Year</label>
-									<select id="academic_year" name="academic_year" class="form-control">
-										<option value="<?php echo e($academicYear); ?>"><?php echo e($academicYear); ?></option>
-										<option value="<?php echo e($nextAcademicYear); ?>"><?php echo e($nextAcademicYear); ?></option>
-									</select>
-								</div>
-
-								<div class="form-group col-md-4">
-									<label>Start Date</label>
-									<input type="date" name="academic_year_start" id="academic_year_start" class="form-control" value="<?php echo e(\Carbon\Carbon::parse($terms[0]->academic_year_start)->format('Y-m-d')); ?>">
-								</div>
-
-								<div class="form-group col-md-4">
-									<label>End Date</label>
-									<input type="date" name="academic_year_end" id="academic_year_end" class="form-control" value="<?php echo e(\Carbon\Carbon::parse($terms[0]->academic_year_end)->format('Y-m-d')); ?>">
-								</div>
-							</div>
-
-							<h5 class="mt-4">Terms Details</h5>
-
-							<div id="existing-terms" class="current-year-terms">
-							<?php $__currentLoopData = $terms ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $term): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-								<div class="form-row existing-term-row" data-last="<?php echo e($loop->last); ?>">
-									<div class="form-group col-md-4">
-										<label>Term Name</label>
-										<input type="text" name="terms[<?php echo e($index); ?>][term_name]" class="form-control" value="<?php echo e($term->term_name); ?>" readonly>
-									</div>
-									<div class="form-group col-md-4">
-										<label>Start Date</label>
-										<input type="date" name="terms[<?php echo e($index); ?>][start_date]" class="form-control" value="<?php echo e(\Carbon\Carbon::parse($term->term_start_date)->format('Y-m-d')); ?>">
-
-									</div>
-									<div class="form-group col-md-4">
-										<label>End Date</label>
-										<input type="date" name="terms[<?php echo e($index); ?>][end_date]" class="form-control existing-end-date" 
-											value="<?php echo e(\Carbon\Carbon::parse($term->term_end_date)->format('Y-m-d')); ?>"
-											<?php echo e(!$loop->last ? 'readonly' : ''); ?>>
-									</div>
-								</div>
-							<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-							</div>
-							<div id="terms-wrapper"></div>
-
-
-							
-
-							<h2 class="mt-4">School Admin Details</h2>					
-							<div class="form-row">
-								<div class="form-group col-md-3">
-									<label for="principalName">HM/Principal <span class="text-danger">*</span></label>
-									<input type="text" class="form-control <?php $__errorArgs = ['principalName'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>" 
-										id="principalName" name="principalName" value="<?php echo e(old('principalName') ?? $schoolData->p_name ?? ''); ?>">
-									<?php $__errorArgs = ['principalName'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-										<div class="invalid-feedback"><?php echo e($message); ?></div>
-									<?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>	
-								</div>
-
-								<div class="form-group col-md-3">
-									<label for="principalEmail">Email <span class="text-danger">*</span></label>
-									<input type="email" class="form-control <?php $__errorArgs = ['principalEmail'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>"  id="principalEmail" name="principalEmail" value="<?php echo e(old('principalEmail') ?? $schoolData->p_email ?? ''); ?>" required>
-									<?php $__errorArgs = ['principalEmail'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> <div class="invalid-feedback"><?php echo e($message); ?></div>
-									<?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
-								</div>
-								<div class="col-md-3">
-									<label for="principalContact">Principal Contact Number</label>
-									<input type="text" class="form-control <?php $__errorArgs = ['principal_contact'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>"  id="principalContact" name="principal_contact"    value="<?php echo e(old('p_contact') ?? $schoolData->p_contact ?? ''); ?> ">
-									<?php $__errorArgs = ['principal_contact'];
+									<?php $__errorArgs = ['school_url'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -488,22 +335,18 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
 								</div>
-								<div class="form-group col-md-3">
-									<label for="gender">Gender <span class="text-danger">*</span></label>
-									<select name="gender" id="gender" class="form-control <?php $__errorArgs = ['gender'];
+
+								<div class="col-md-4">
+									<label for="imageUpload">Upload Logo</label>
+									<input class="form-control <?php $__errorArgs = ['school_logo'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
-unset($__errorArgs, $__bag); ?>">
-										<option value="3">Select</option>
-										<option value="Male" <?php echo e($schoolData->p_gender == 'Male' ? 'selected' : ''); ?>>Male</option>
-										<option value="Female" <?php echo e($schoolData->p_gender == 'Female' ? 'selected' : ''); ?>>Female</option>
-										<option value="TransGender" <?php echo e($schoolData->p_gender == 'TransGender' ? 'selected' : ''); ?>>TransGender</option>
-									</select>
-									<?php $__errorArgs = ['gender'];
+unset($__errorArgs, $__bag); ?>" type="file" accept=".jpg,.jpeg,.png" id="imageUpload" name="school_logo" onchange="previewImage(event)">
+									<?php $__errorArgs = ['school_logo'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -514,16 +357,145 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
 								</div>
+
+
+								<div class="col-md-2">
+									<?php if($schoolData->logo): ?>
+										<img src="<?php echo e(asset('assets/uploads/logos/' . $schoolData->logo)); ?>" id="imagePreview" class="preview-img img-thumbnail" />
+									<?php else: ?> .
+										<img id="imagePreview" class="preview-img img-thumbnail d-none" />
+									<?php endif; ?>
+								</div>					           
+							</div>
+						</div>
+
+						
+						<h2 class="mt-4">Academic Year Details</h2>
+								
+						<?php
+							[$startYear, $endYear] = explode('-', $academicYear);
+							$nextAcademicYear = ($startYear + 1) . '-' . ($endYear + 1);
+							$academicStart = "$startYear-04-01";
+							$academicEnd   = "$endYear-03-31";
+						?>
+
+						<div class="row">
+							<div class="form-group col-md-4">
+								<label>Academic Year</label>
+								<select id="academic_year" name="academic_year" class="form-control">
+									<option value="<?php echo e($academicYear); ?>"><?php echo e($academicYear); ?></option>
+									<option value="<?php echo e($nextAcademicYear); ?>"><?php echo e($nextAcademicYear); ?></option>
+								</select>
 							</div>
 
+							<div class="form-group col-md-4">
+								<label>Start Date</label>
+								<input type="date" name="academic_year_start" id="academic_year_start" class="form-control" value="<?php echo e(\Carbon\Carbon::parse($terms[0]->academic_year_start)->format('Y-m-d')); ?>">
+							</div>
 
-							<div class="form-group">
-								<div class="row align-items-end">
-									
-									<div class="form-group col-md-2">
-										<label for="schoolAdminDesignation">Designation <span class="text-danger">*</span></label>
-										<select name="schoolAdminDesignation" id="schoolAdminDesignation" 
-												class="form-control <?php $__errorArgs = ['schoolAdminDesignation'];
+							<div class="form-group col-md-4">
+								<label>End Date</label>
+								<input type="date" name="academic_year_end" id="academic_year_end" class="form-control" value="<?php echo e(\Carbon\Carbon::parse($terms[0]->academic_year_end)->format('Y-m-d')); ?>">
+							</div>
+						</div>
+
+						<h5 class="mt-4">Terms Details</h5>
+
+						<div id="existing-terms" class="current-year-terms">
+						<?php $__currentLoopData = $terms ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $term): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<div class="row existing-term-row" data-last="<?php echo e($loop->last); ?>">
+								<div class="form-group col-md-4">
+									<label>Term Name</label>
+									<input type="text" name="terms[<?php echo e($index); ?>][term_name]" class="form-control" value="<?php echo e($term->term_name); ?>" readonly>
+								</div>
+								<div class="form-group col-md-4">
+									<label>Start Date</label>
+									<input type="date" name="terms[<?php echo e($index); ?>][start_date]" class="form-control" value="<?php echo e(\Carbon\Carbon::parse($term->term_start_date)->format('Y-m-d')); ?>">
+
+								</div>
+								<div class="form-group col-md-4">
+									<label>End Date</label>
+									<input type="date" name="terms[<?php echo e($index); ?>][end_date]" class="form-control existing-end-date" 
+										value="<?php echo e(\Carbon\Carbon::parse($term->term_end_date)->format('Y-m-d')); ?>"
+										<?php echo e(!$loop->last ? 'readonly' : ''); ?>>
+								</div>
+							</div>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+						</div>
+						<div id="terms-wrapper"></div>
+
+
+						
+
+						<h2 class="mt-4">School Admin Details</h2>					
+						<div class="row">
+							<div class="form-group col-md-3">
+								<label for="principalName">HM/Principal <span class="text-danger">*</span></label>
+								<input type="text" class="form-control <?php $__errorArgs = ['principalName'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>" 
+									id="principalName" name="principalName" value="<?php echo e(old('principalName') ?? $schoolData->p_name ?? ''); ?>">
+								<?php $__errorArgs = ['principalName'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+									<div class="invalid-feedback"><?php echo e($message); ?></div>
+								<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>	
+							</div>
+
+							<div class="form-group col-md-3">
+								<label for="principalEmail">Email <span class="text-danger">*</span></label>
+								<input type="email" class="form-control <?php $__errorArgs = ['principalEmail'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"  id="principalEmail" name="principalEmail" value="<?php echo e(old('principalEmail') ?? $schoolData->p_email ?? ''); ?>" required>
+								<?php $__errorArgs = ['principalEmail'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> <div class="invalid-feedback"><?php echo e($message); ?></div>
+								<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+							</div>
+							<div class="col-md-3">
+								<label for="principalContact">Principal Contact Number</label>
+								<input type="text" class="form-control <?php $__errorArgs = ['principal_contact'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"  id="principalContact" name="principal_contact"    value="<?php echo e(old('p_contact') ?? $schoolData->p_contact ?? ''); ?> ">
+								<?php $__errorArgs = ['principal_contact'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> 
+									<div class="invalid-feedback"><?php echo e($message); ?></div> 
+								<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+							</div>
+							<div class="form-group col-md-3">
+								<label for="gender">Gender <span class="text-danger">*</span></label>
+								<select name="gender" id="gender" class="form-control <?php $__errorArgs = ['gender'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -531,25 +503,58 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>">
-											<option value="0">Select</option>
-											<option value="HM" <?php echo e($schoolData->p_designation == 'HM' ? 'selected' : ''); ?>>HM</option>
-											<option value="Principal" <?php echo e($schoolData->p_designation == 'Principal' ? 'selected' : ''); ?>>Principal</option>
-										</select>
-										<?php $__errorArgs = ['schoolAdminDesignation'];
+									<option value="3">Select</option>
+									<option value="Male" <?php echo e($schoolData->p_gender == 'Male' ? 'selected' : ''); ?>>Male</option>
+									<option value="Female" <?php echo e($schoolData->p_gender == 'Female' ? 'selected' : ''); ?>>Female</option>
+									<option value="TransGender" <?php echo e($schoolData->p_gender == 'TransGender' ? 'selected' : ''); ?>>TransGender</option>
+								</select>
+								<?php $__errorArgs = ['gender'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-											<div class="invalid-feedback"><?php echo e($message); ?></div>
-										<?php unset($message);
+									<div class="invalid-feedback"><?php echo e($message); ?></div>
+								<?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-									</div>								
+							</div>
+						</div>
 
-									<div class="form-group col-md-3">
-										<label for="profilePicture">Profile Picture</label>
-										<input class="form-control <?php $__errorArgs = ['profile_picture'];
+
+						<div class="form-group">
+							<div class="row align-items-end">
+								
+								<div class="form-group col-md-2">
+									<label for="schoolAdminDesignation">Designation <span class="text-danger">*</span></label>
+									<select name="schoolAdminDesignation" id="schoolAdminDesignation" 
+											class="form-control <?php $__errorArgs = ['schoolAdminDesignation'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>">
+										<option value="0">Select</option>
+										<option value="HM" <?php echo e($schoolData->p_designation == 'HM' ? 'selected' : ''); ?>>HM</option>
+										<option value="Principal" <?php echo e($schoolData->p_designation == 'Principal' ? 'selected' : ''); ?>>Principal</option>
+									</select>
+									<?php $__errorArgs = ['schoolAdminDesignation'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+										<div class="invalid-feedback"><?php echo e($message); ?></div>
+									<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+								</div>								
+
+								<div class="form-group col-md-3">
+									<label for="profilePicture">Profile Picture</label>
+									<input class="form-control <?php $__errorArgs = ['profile_picture'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -557,29 +562,29 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>" type="file" accept=".jpg,.jpeg,.png" id="profilePicture" name="profilePicture" onchange="previewImage(event)">
-										<?php $__errorArgs = ['profile_picture'];
+									<?php $__errorArgs = ['profile_picture'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-											<div class="invalid-feedback"><?php echo e($message); ?></div>
-										<?php unset($message);
+										<div class="invalid-feedback"><?php echo e($message); ?></div>
+									<?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-									</div>
+								</div>
 
-									<div class="form-group col-md-2" style="text-align:center">
-										<?php if($schoolData->profile_picture): ?>
-											<img src="<?php echo e(asset('assets/uploads/profilePictures/users/' . $schoolData->profile_picture)); ?>" id="profilePicturePreview" class="preview-img img-thumbnail" />
-										<?php else: ?> .
-											<img id="profilePicturePreview" class="preview-img img-thumbnail d-none" />
-										<?php endif; ?>
-									</div>
+								<div class="form-group col-md-2" style="text-align:center">
+									<?php if($schoolData->profile_picture): ?>
+										<img src="<?php echo e(asset('assets/uploads/profilePictures/users/' . $schoolData->profile_picture)); ?>" id="profilePicturePreview" class="preview-img img-thumbnail" />
+									<?php else: ?> .
+										<img id="profilePicturePreview" class="preview-img img-thumbnail d-none" />
+									<?php endif; ?>
+								</div>
 
-									<div class="form-group col-md-3">
-										<label for="principalSign">Upload Signature</label>
-										<input class="form-control <?php $__errorArgs = ['principal_signature'];
+								<div class="form-group col-md-3">
+									<label for="principalSign">Upload Signature</label>
+									<input class="form-control <?php $__errorArgs = ['principal_signature'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -587,37 +592,36 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>" type="file" accept=".jpg,.jpeg,.png" id="principalSign" name="principal_signature" onchange="previewImage(event)">
-										<?php $__errorArgs = ['principal_signature'];
+									<?php $__errorArgs = ['principal_signature'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-											<div class="invalid-feedback"><?php echo e($message); ?></div>
-										<?php unset($message);
+										<div class="invalid-feedback"><?php echo e($message); ?></div>
+									<?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-									</div>
+								</div>
 
-									<div class="form-group col-md-2" style="text-align:center">
-										<?php if($schoolData->signature): ?>
-											<img src="<?php echo e(asset('assets/uploads/signatures/' . $schoolData->signature)); ?>" id="signaturePreview" class="preview-img img-thumbnail" />
-										<?php else: ?> .
-											<img id="signaturePreview" class="preview-img img-thumbnail d-none" />
-										<?php endif; ?>
-									</div>
+								<div class="form-group col-md-2" style="text-align:center">
+									<?php if($schoolData->signature): ?>
+										<img src="<?php echo e(asset('assets/uploads/signatures/' . $schoolData->signature)); ?>" id="signaturePreview" class="preview-img img-thumbnail" />
+									<?php else: ?> .
+										<img id="signaturePreview" class="preview-img img-thumbnail d-none" />
+									<?php endif; ?>
 								</div>
 							</div>
+						</div>
 
 
-							<!-- Submit Buttons -->
-							<div class="d-flex justify-content-end mt-5">
-								<a type="button" class="btn btn-secondary me-2" href="<?php echo e(route('filldart.dashboard')); ?>">Cancel</a>
-								<button type="submit" class="btn btn-primary">Update Profile</button>
-							</div>
-						</form>
+						<!-- Submit Buttons -->
+						<div class="d-flex justify-content-end mt-5">
+							<a type="button" class="btn btn-secondary me-2" href="<?php echo e(route('filldart.dashboard')); ?>">Cancel</a>
+							<button type="submit" class="btn btn-primary">Update Profile</button>
+						</div>
+					</form>
 
-					</div>
 				</div>
 			</div>
 		</div>
@@ -750,7 +754,7 @@ unset($__errorArgs, $__bag); ?>
 	function createTermRow(index, startDate, endDate, editableStart, editableEnd) {
 		const { end } = getAcademicDates();
 		const row = document.createElement('div');
-		row.className = 'form-row term-row';
+		row.className = 'row term-row';
 		row.dataset.index = index;
 
 		row.innerHTML = `

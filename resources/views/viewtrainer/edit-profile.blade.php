@@ -8,55 +8,51 @@
   }
 </style>
 
+
 <div class="container">
-	<div class="t-mrg">	
-		<div class="row">
-			<div class="col">
-				<a href="#a" onclick="history.back()" class="back-button">
-					<span class="arrow">
-						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-							<path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-						</svg>
-					</span>
-				</a>
-			</div>
+	<div class="t-mrg2 mb-5 pb-5">
 
-			<div class="col">
-				@if(session('success'))
-					<script>
-						Swal.fire({
-							  title: `{{ session('success') }}`,
-							  icon: "success",
-							  draggable: true
-							});
-					</script>
-				@endif
-
-				@if ($errors->any())
-				    <div class="alert alert-danger alert-dismissible fade show" role="alert" id="error-alert">
-				        <ul>
-				            @foreach ($errors->all() as $error)
-				                <li>{{ $error }}</li>
-				            @endforeach
-				        </ul>
-				        <button type="button" class="close" data-bs-dismiss="alert">&times;</button>
-				    </div>
-				@endif
+		<div class="all-chaptr-cards mb-4" style="margin: 0;">
+			<div class="row">
+				<x:back-button title="{{$title}}" >
+				</x:back-button>
 			</div>
+		</div>
+
+		<div class="col">
+			@if(session('success'))
+				<script>
+					Swal.fire({
+						  title: `{{ session('success') }}`,
+						  icon: "success",
+						  draggable: true
+						});
+				</script>
+			@endif
+
+			@if ($errors->any())
+				<div class="alert alert-danger alert-dismissible fade show" role="alert" id="error-alert">
+					<ul>
+						@foreach ($errors->all() as $error)
+							<li>{{ $error }}</li>
+						@endforeach
+					</ul>
+					<button type="button" class="close" data-bs-dismiss="alert">&times;</button>
+				</div>
+			@endif
 		</div>
 		{{-- Route::post('get-district', [RegisterController::class,'getDistrict'])->name('getdistrict'); --}}
 			
 		
         <div class="row">
             <div class="col-12">               
-				<h5 class="card-title text-center mb-0">Update Trainer's Profile</h5> 
                 <div class="all-chaptr-cards filter-bx mt-4">
 					{{-- <form method="POST" action="{{ url('update-profile') }}/{{ Auth::user()->id }}">		 --}}
 					<form id="updateProfileForm">
 						@csrf
 						@method('POST')
 						
-						<div class="form-row">
+						<div class="row">
 							<div class="form-group col-md-3">
 								<label for="self_registrationId">Self Registration Id <span class="text-danger">*</span></label>
 								<input type="text" class="form-control" id="self_registrationId" name="self_registrationId"
@@ -92,7 +88,7 @@
 							</div>
 						</div>
 						
-						<div class="form-row">
+						<div class="row">
 							<div class="form-group col-md-3">
 								<label for="email">Email <span class="text-danger">*</span></label>
 								<input type="email" class="form-control @error('email') is-invalid @enderror" data-email = "{{ old('email') ?? $result->email ?? '' }}"  id="email" name="email" value="{{ old('email') ?? $result->email ?? '' }}">
@@ -127,7 +123,7 @@
 						<!-- Region, State, District, City -->
 						
 						<!-- Region -->
-						<div class="form-row">
+						<div class="row">
 							<div class="form-group col-md-3">
 								<label for="selectRegion">Region <span class="text-danger">*</span></label>
 								<select id="selectRegion" name="region" class="form-control @error('region') is-invalid @enderror">
@@ -188,7 +184,7 @@
 
 							
 						</div>
-						<div class="form-row">							
+						<div class="row">							
 							<div class="form-group col-md-3">
 								<label for="qualification">Quaification<span class="text-danger">*</span></label>
 								<input type="text" class="form-control @error('qualification') is-invalid @enderror"  id="qualification" name="qualification"    value="{{$result->qualification }} ">
