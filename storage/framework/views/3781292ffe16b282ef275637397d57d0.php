@@ -18,14 +18,14 @@
                </a>
                <?php endif; ?>
          
-               <h1 class="ml-md-4 mb-0"><?php echo e($title); ?></h1>
+               <h1 class="ml-md-4 px-4 mb-0"><?php echo e($title); ?></h1>
          </div>
       
       </div>
    </div>
    <div class="row">
       <div class="col-12">
-         <div class="mt-5">
+         <div class="mt-4">
             <div class="stu__report__area">
                <div class="stu__bmi">
                   <div class="std-report-info">
@@ -42,9 +42,9 @@
 
 				  
                </div>
-               <div class="stu__report mt-3">
+               <div class="stu__report">
                   <!--<h2>FMS Development Report</h2>-->
-                  <h3 class="mt-3 mb-0">Locomotor Skills</h3>
+                  <h3 class="mb-0">Locomotor Skills</h3>
                   <div class="test__tble mt-3">
                      <?php if(!empty($ReportDetail) && count($ReportDetail) > 0): ?>
 

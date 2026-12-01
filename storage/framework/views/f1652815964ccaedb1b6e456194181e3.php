@@ -391,7 +391,7 @@
         ?>
 
         
-        <div class="form-row download-report mb-5">
+        <div class="row download-report mb-5">
             <div class="col-12 col-sm-4 col-lg-4 mb-3">
                 
                 <a href="<?php echo e($view_link); ?>" class="btn btn-primary btn-lg w-100" target="_blank">

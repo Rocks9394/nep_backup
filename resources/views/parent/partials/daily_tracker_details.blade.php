@@ -9,22 +9,22 @@
 
                     <div class="activity-img" onclick="modelContent({{ $detail['activity_id'] }}, '{{ $detail['skillsport'] }}',  '{{ $sport }}', '{{ $detail['techniques'] }}', '{{ $dailyReportCard['studentProfile']['class']  }} - {{$dailyReportCard['studentProfile']['section'] ?? '' }}', true)">
                         <div class="class">
-                            <div class="date col py-1">{{ date('d-M-Y', strtotime($detail['date'])) ?? 'N.A' }}</div>
-                            <div class="prd col py-1">Period {{ $detail['period'] ?? 'N.A' }}</div>
+                            <div class="date col p-1">{{ date('d-M-Y', strtotime($detail['date'])) ?? 'N.A' }}</div>
+                            <div class="prd col p-1">Period {{ $detail['period'] ?? 'N.A' }}</div>
                         </div>
 
                         @php 
                             if($detail['image'] == ''){
-                               $imagepath = 'change-activities/default_activity_img.svg'; 
+                               $imagepath = asset('change-activities/default_activity_img.svg'); 
                             } else {
                                 if(str_starts_with($detail['image'], 'https')){
-                                    $imagepath = $detail['image'];
+                                    $imagepath = asset($detail['image']);
                                 }else{
                                     $file = 'uploads/'.$detail['image'];
                                     if (file_exists($file)) {                                                        
-                                        $imagepath = 'uploads/'.$detail['image'];
+                                        $imagepath = asset('uploads/'.$detail['image']);
                                     } else {
-                                       $imagepath = 'change-activities/default_activity_img.svg';
+                                       $imagepath = asset('change-activities/default_activity_img.svg');
                                     }
                                 }
                             } 
@@ -40,11 +40,11 @@
                             <span class="rating" style="position: relative; top: -5px;">
                                 <span class="stars" style="margin-right: 0px;">
                                     <?php for ($i=0; $i < $detail['level'] ; $i++) {  ?>
-                                      <img alt="star" src="{{'change-activities/star_fill-o.svg'}}" class="img-fluid">
+                                      <img alt="star" src="{{asset('change-activities/star_fill-o.svg')}}" class="img-fluid">
                                     <?php } ?>
                                       
                                     <?php for ($i=0 ; $i < 7-$detail['level'] ; $i++ ) { ?>
-                                        <img alt="star" src="{{'change-activities/star_border-o.svg'}}" class="img-fluid">
+                                        <img alt="star" src="{{asset('change-activities/star_border-o.svg')}}" class="img-fluid">
                                     <?php } ?>
                                 </span>
                             </span>
