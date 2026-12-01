@@ -272,132 +272,119 @@
 
 </style>
 
-
-
 <div class="container">
-    <div class="t-mrg2">
-        <div class=" all-chaptr-cards" style="margin: 0;">
+    <div class="t-mrg2 mb-5 pb-5">
+
+        <div class="all-chaptr-cards mb-4" style="margin: 0;">
             <div class="row">
-                    <div class="col">
-                        <div class="heading-rw mt-0 mt-md-1 mb-0 p-0">
-                            <a href="{{ route('filldart.dashboard') }}" class="back-button">
-                                <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                        <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                                    </svg>
-                                </span>
-                            </a>
-                            <h1 class="mt-2 mt-md-0 ml-md-4 mb-0">{{$title}}</h1>
-                        </div>
-                    </div>
-                    <div class="col-auto">
-                        <a type="button" id="upload_btn" class="btn btn-primary text-light text-center custome-btn-i w-100 me-2"
-                        data-bs-toggle="modal" data-bs-target="#exampleModalLong">
-                        <i class="fa-solid fa-upload"></i>Upload
-                        </a>                       
-                    </div>
-                </div>
+                <x:back-button title="{{$title}}" >
+                    <x-slot name="actionsOutside">			        	
+                        <a type="button" id="upload_btn" class="btn btn-primary text-light text-center custome-btn-i w-100 me-2" data-bs-toggle="modal" data-bs-target="#exampleModalLong">
+                        <i class="fa-solid fa-upload"></i>Upload</a>  
+                    </x-slot>
+                </x:back-button>
             </div>
-            <div class="row">
-                <div class="col-12">
-                    <div class="tabs-pnl text-center mt-4">
-                        <ul class="nav nav-pills mb-3 justify-content-center" id="pills-tab" role="tablist">
-                            <li class="nav-item mx-1">
-                                <a class="nav-link active" id="pills-media-tab" data-bs-toggle="pill" href="#pills-media" role="tab" aria-controls="pills-media" aria-selected="true">Photos</a>
-                            </li>
-                            <li class="nav-item mx-1">
-                                <a class="nav-link" id="pills-videos-tab" data-bs-toggle="pill" href="#pills-videos" role="tab" aria-controls="pills-videos" aria-selected="false">Videos</a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="tab-content-pnl my-4 text-center">
-                        <div class="tab-content" id="pills-tabContent">
-                            <div class="tab-pane fade show active" id="pills-media" role="tabpanel" aria-labelledby="pills-media-tab">
-                            <div class="media-grid mb-5">
-                                    
-                                    <div class="gallery-container">
-                                        <div class="media-row gallery">
-                                            @php
-                                                $imageMedia = $media->where('media_type', 'image');
-                                                $imageGroups = $imageMedia->groupBy(function($item) {
-                                                    return ($item->activity_id ?? 'no-activity') . '-' . ($item->class_id ?? 'no-class');
-                                                });
-                                            @endphp
-                                            @foreach($imageGroups as $group)
-                                            <div class="list d-flex justify-content-center">
-                                                <div class="card media-card" data-media-type="image" onclick="openCardMedia(this)">
-                                                    
-                                                    <div class="cover-photo">
-                                                        @if($group->first())
-                                                            <img src="{{ $group->first()->url ?? asset('/assets/media/photo-001.jpg') }}" class="gallery-cover" />
-                                                        @else
-                                                            <img src="{{ asset('/assets/media/photo-001.jpg') }}" class="gallery-cover" />
-                                                        @endif
-                                                    </div>
-
-                                                    <div class="card-body text-start">
-                                                        <h5 class="card-title">
-                                                            {{ $group->first()->activity ? $group->first()->activity->title : 'Activity' }}
-                                                        </h5>
-
-                                                        <div class="card-text d-flex justify-content-between flex-wrap">
-                                                            <span>Date: {{ optional($group->first()->date)->format('d M Y') ?? 'N/A' }}</span>
-                                                            <span>Class: {{ $group->first()->class_id ?? 'N/A' }}</span>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="group-media d-none">
-                                                        @foreach($group as $item)
-                                                            <img data-type="image" data-src="{{ $item->url }}" data-date="{{ optional($item->date)->format('d M Y') ?? 'N/A' }}" />
-                                                        @endforeach
-                                                    </div>
-
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="tabs-pnl text-center mt-4">
+                    <ul class="nav nav-pills mb-3 justify-content-center" id="pills-tab" role="tablist">
+                        <li class="nav-item mx-1">
+                            <a class="nav-link active" id="pills-media-tab" data-bs-toggle="pill" href="#pills-media" role="tab" aria-controls="pills-media" aria-selected="true">Photos</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="nav-link" id="pills-videos-tab" data-bs-toggle="pill" href="#pills-videos" role="tab" aria-controls="pills-videos" aria-selected="false">Videos</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="tab-content-pnl my-4 text-center">
+                    <div class="tab-content" id="pills-tabContent">
+                        <div class="tab-pane fade show active" id="pills-media" role="tabpanel" aria-labelledby="pills-media-tab">
+                        <div class="media-grid mb-5">
+                                
+                                <div class="gallery-container">
+                                    <div class="media-row gallery">
+                                        @php
+                                            $imageMedia = $media->where('media_type', 'image');
+                                            $imageGroups = $imageMedia->groupBy(function($item) {
+                                                return ($item->activity_id ?? 'no-activity') . '-' . ($item->class_id ?? 'no-class');
+                                            });
+                                        @endphp
+                                        @foreach($imageGroups as $group)
+                                        <div class="list d-flex justify-content-center">
+                                            <div class="card media-card" data-media-type="image" onclick="openCardMedia(this)">
+                                                
+                                                <div class="cover-photo">
+                                                    @if($group->first())
+                                                        <img src="{{ $group->first()->url ?? asset('/assets/media/photo-001.jpg') }}" class="gallery-cover" />
+                                                    @else
+                                                        <img src="{{ asset('/assets/media/photo-001.jpg') }}" class="gallery-cover" />
+                                                    @endif
                                                 </div>
+
+                                                <div class="card-body text-start">
+                                                    <h5 class="card-title">
+                                                        {{ $group->first()->activity ? $group->first()->activity->title : 'Activity' }}
+                                                    </h5>
+
+                                                    <div class="card-text d-flex justify-content-between flex-wrap">
+                                                        <span>Date: {{ optional($group->first()->date)->format('d M Y') ?? 'N/A' }}</span>
+                                                        <span>Class: {{ $group->first()->class_id ?? 'N/A' }}</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="group-media d-none">
+                                                    @foreach($group as $item)
+                                                        <img data-type="image" data-src="{{ $item->url }}" data-date="{{ optional($item->date)->format('d M Y') ?? 'N/A' }}" />
+                                                    @endforeach
+                                                </div>
+
                                             </div>
-                                            @endforeach
                                         </div>
+                                        @endforeach
                                     </div>
                                 </div>
                             </div>
-                            <div class="tab-pane fade" id="pills-videos" role="tabpanel" aria-labelledby="pills-videos-tab">
-                                <div class="media-grid">
-                                    <div class="gallery-container">
-                                        <div class="media-row gallery">
-                                            @php
-                                                $videoMedia = $media->where('media_type', 'video');
-                                                $videoGroups = $videoMedia->groupBy(function($item) {
-                                                    return ($item->activity_id ?? 'no-activity') . '-' . ($item->class_id ?? 'no-class');
-                                                });
-                                            @endphp
-                                            @foreach($videoGroups as $group)
-                                            <div class="list">
-                                                <div class="card p-0 media-card" data-media-type="video" onclick="openCardMedia(this)">
-                                                    <div class="cover-photo">
-                                                        @if($group->first())
-                                                        <video class="gallery-cover" muted playsinline controls preload="metadata" style="display:block;">
-                                                            <source src="{{ $group->first()->url ?? asset('/assets/media/dummy-video.mp4') }}" type="video/mp4" >
-                                                        </video>
-                                                        @else
-                                                        <video class="gallery-cover" muted playsinline controls preload="metadata" style="max-height:220px; display:block;">
-                                                            <source src="{{ asset('/assets/media/dummy-video.mp4') }}" type="video/mp4" >
-                                                        </video>
-                                                        @endif
-                                                    </div>
-                                                    <div class="card-body text-start">
-                                                        <h5 class="card-title">{{ $group->first()->activity ? $group->first()->activity->title : 'Activity Video' }}</h5>
-                                                        <div class="card-text d-flex justify-content-between">
-                                                            <span>Date: {{ optional($group->first()->date)->format('d M Y') ?? 'N/A' }}</span>
-                                                            <span>Class: {{ $group->first()->class_id ?? 'N/A' }}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="group-media d-none">
-                                                        @foreach($group as $item)
-                                                        <div data-type="video" data-src="{{ $item->url }}" data-date="{{ optional($item->date)->format('d M Y') ?? 'N/A' }}"></div>
-                                                        @endforeach
+                        </div>
+                        <div class="tab-pane fade" id="pills-videos" role="tabpanel" aria-labelledby="pills-videos-tab">
+                            <div class="media-grid">
+                                <div class="gallery-container">
+                                    <div class="media-row gallery">
+                                        @php
+                                            $videoMedia = $media->where('media_type', 'video');
+                                            $videoGroups = $videoMedia->groupBy(function($item) {
+                                                return ($item->activity_id ?? 'no-activity') . '-' . ($item->class_id ?? 'no-class');
+                                            });
+                                        @endphp
+                                        @foreach($videoGroups as $group)
+                                        <div class="list">
+                                            <div class="card p-0 media-card" data-media-type="video" onclick="openCardMedia(this)">
+                                                <div class="cover-photo">
+                                                    @if($group->first())
+                                                    <video class="gallery-cover" muted playsinline controls preload="metadata" style="display:block;">
+                                                        <source src="{{ $group->first()->url ?? asset('/assets/media/dummy-video.mp4') }}" type="video/mp4" >
+                                                    </video>
+                                                    @else
+                                                    <video class="gallery-cover" muted playsinline controls preload="metadata" style="max-height:220px; display:block;">
+                                                        <source src="{{ asset('/assets/media/dummy-video.mp4') }}" type="video/mp4" >
+                                                    </video>
+                                                    @endif
+                                                </div>
+                                                <div class="card-body text-start">
+                                                    <h5 class="card-title">{{ $group->first()->activity ? $group->first()->activity->title : 'Activity Video' }}</h5>
+                                                    <div class="card-text d-flex justify-content-between">
+                                                        <span>Date: {{ optional($group->first()->date)->format('d M Y') ?? 'N/A' }}</span>
+                                                        <span>Class: {{ $group->first()->class_id ?? 'N/A' }}</span>
                                                     </div>
                                                 </div>
+                                                <div class="group-media d-none">
+                                                    @foreach($group as $item)
+                                                    <div data-type="video" data-src="{{ $item->url }}" data-date="{{ optional($item->date)->format('d M Y') ?? 'N/A' }}"></div>
+                                                    @endforeach
+                                                </div>
                                             </div>
-                                            @endforeach
                                         </div>
+                                        @endforeach
                                     </div>
                                 </div>
                             </div>
@@ -436,6 +423,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="exampleModalLongTitle">Upload Activity Media</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <div class="modal-body p-4">
@@ -494,7 +482,7 @@
                                     }
                                 }
                             ?>
-                            <div class="form-row">
+                            <div class="row">
                                 <div class="col-12 col-md-4 mb-3">
                                     <label for="Date">Date</label><br>
                                     <input class="form-control mx-0 w-100" type="date" max="<?php echo date("Y-m-d"); ?>" id="date" name="date" required>
@@ -533,7 +521,7 @@
                                 </div>
 
                             </div>
-                            <div class="form-row">
+                            <div class="row">
                                 <div class="col-12 col-md-3 mb-3">
                                     <label for="skillarea">Skill Area</label><br>
                                     <select class="form-control mx-0 w-100" id="skillarea0" name="skillarea" onchange="getskillsports(0,this.value)" required>

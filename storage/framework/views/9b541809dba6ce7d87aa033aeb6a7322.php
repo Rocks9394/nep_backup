@@ -16,15 +16,12 @@
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes(['title' => ''.e($title).'']); ?>
-					 <?php $__env->slot('actionsOutside', null, []); ?> 
-				        <div >				        	
-				        	<button class="btn btn-sm btn-primary" onclick="openAvailableDownloads()">Available Download</button>
-				        	<?php echo $__env->make('reports.modals.check-downloads', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>		
-							
+					 <?php $__env->slot('actionsOutside', null, []); ?> 		        	
+						<button class="btn btn-sm btn-primary" onclick="openAvailableDownloads()">Available Download</button>
+						<?php echo $__env->make('reports.modals.check-downloads', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>		
+						
 
-							
-
-				        </div>
+						
 				     <?php $__env->endSlot(); ?>
 				 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>

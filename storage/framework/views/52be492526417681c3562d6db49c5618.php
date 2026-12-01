@@ -70,122 +70,122 @@
 
 
 </style>
-<div class="all-chaptr-cards">
-    <div class="container">
-        <div class="t-mrg2 mb-5 pb-5">
-            <div class="row">
+<div class="container">
+	<div class="t-mrg2 mb-5 pb-5">
+		<div class="all-chaptr-cards mb-4" style="margin: 0;">
+			<div class="row">
+				<?php if (isset($component)) { $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.back-button','data' => ['title' => ''.e($title).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('back-button'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => ''.e($title).'']); ?>
+					 <?php $__env->slot('actionsOutside', null, []); ?> 	
+				     <?php $__env->endSlot(); ?>
+				 <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
+<?php $attributes = $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
+<?php unset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
+<?php $component = $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
+<?php unset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
+<?php endif; ?>
+			</div>
+		</div>
+
+        <form method="POST" name="<?php echo e($TestTypeId); ?>" id="<?php echo e($TestTypeId); ?>" action="javascript:void(0);">
+            <?php echo e(method_field('post')); ?>
+
+            <?php echo csrf_field(); ?>
+
+            <input type="hidden" name="skillReportId" value="<?php echo e($skillReportId); ?>"  id="skillReportId"> 
+            <input type="hidden" name="TestTypeMasterID" value="<?php echo e($TestTypeMasterID); ?>">
+            <input type="hidden" name="SchoolId" id="SchoolId" value="<?php echo e($SchoolId); ?>">
+        
+
+            <div class="form-row my-2">
                 <div class="col-12">
-                    <div class="heading-rw mt-0 mt-md-1 mb-0 p-0">
-                    <?php if(auth()->guard('web')->check()): ?>
-                    
-                        <a href="javascript:history.back()" class="back-button">
-                            <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                    <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                                </svg></span> 
-                        </a>
+                    <div class="lanes">
+                        <h3 class="mb-2 mt-1 text-start"><strong>Select no. of athletes to track</strong></h3>
 
-                    <?php elseif(auth()->guard('sstudent')->check()): ?>
-                        <a href="javascript:history.back()" class="back-button">
-                            <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                    <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                                </svg></span> 
-                        </a>                    
-                    <?php endif; ?>
+                        <ul id="select_lane">
+                            <li><a href="javascript:void(0)" data-lane-no="1">1</a></li>
+                            <li><a href="javascript:void(0)" data-lane-no="2">2</a></li>
+                            <li><a href="javascript:void(0)" data-lane-no="3">3</a></li>
+                            <li><a href="javascript:void(0)" data-lane-no="4">4</a></li>
+                            <li><a href="javascript:void(0)" data-lane-no="5">5</a></li>
+                            <li><a href="javascript:void(0)" data-lane-no="6">6</a></li>
+                            <li><a href="javascript:void(0)" data-lane-no="7">7</a></li>
+                            <li><a href="javascript:void(0)" data-lane-no="8">8</a></li>
+                        </ul>
 
-                    
-                        <h1 class="ml-md-4 mb-0"><?php echo e($title); ?></h1> 
                     </div>
                 </div>
+
+                <div class="col-12">
+                    <div class="form">
+                        <h2 class="mb-2 mt-4 text-center"><?php echo e($title); ?> Score</h2>
+                        <div class="input-group input-group__2 mb-3">
+                            <span class="form-control">
+                                <label for="minuteId" class="form-label">min</label>
+                                <input type="number" name="total_min" class="form-control form-control-lg" id="minuteId"
+                                    placeholder="00" readonly>
+                            </span>
+                            <span class="form-control">
+                                <label for="secondId" class="form-label">sec</label>
+                                <input type="number" name="total_sec" class="form-control form-control-lg" id="secondId"
+                                    placeholder="00" readonly>
+                            </span>
+                            <span class="form-control">
+                                <label for="milisecondId" class="form-label">msec</label>
+                                <input type="number" name="total_mili" class="form-control form-control-lg"
+                                    id="milisecondId" placeholder="00" readonly>
+                            </span>
+                        </div>
+                        <div class="actions">
+                            <a href="javascript:void(0)" id="startTimerBtn"
+                                class="btn btn-success py-2 w-100 d-flex justify-content-center" style="gap: 10px;">
+                                <i class="bi bi-stopwatch"></i><span id="timerLabel">Start Timer</span></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+
+                    <div class="rankings mt-3" style="display:none">
+                        <ul class="list-group" id="laneList">
+                        </ul>
+                    </div>
+
+                </div>
+
             </div>
 
-
-            <form method="POST" name="<?php echo e($TestTypeId); ?>" id="<?php echo e($TestTypeId); ?>" action="javascript:void(0);">
-                <?php echo e(method_field('post')); ?>
-
-                <?php echo csrf_field(); ?>
-
-                <input type="hidden" name="skillReportId" value="<?php echo e($skillReportId); ?>"  id="skillReportId"> 
-                <input type="hidden" name="TestTypeMasterID" value="<?php echo e($TestTypeMasterID); ?>">
-                <input type="hidden" name="SchoolId" id="SchoolId" value="<?php echo e($SchoolId); ?>">
-            
-
-                <div class="form-row my-2">
-                    <div class="col-12">
-                        <div class="lanes">
-                            <h3 class="mb-2 mt-1 text-start"><strong>Select no. of athletes to track</strong></h3>
-
-                            <ul id="select_lane">
-                                <li><a href="javascript:void(0)" data-lane-no="1">1</a></li>
-                                <li><a href="javascript:void(0)" data-lane-no="2">2</a></li>
-                                <li><a href="javascript:void(0)" data-lane-no="3">3</a></li>
-                                <li><a href="javascript:void(0)" data-lane-no="4">4</a></li>
-                                <li><a href="javascript:void(0)" data-lane-no="5">5</a></li>
-                                <li><a href="javascript:void(0)" data-lane-no="6">6</a></li>
-                                <li><a href="javascript:void(0)" data-lane-no="7">7</a></li>
-                                <li><a href="javascript:void(0)" data-lane-no="8">8</a></li>
-                            </ul>
-
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <div class="form">
-                            <h2 class="mb-2 mt-4 text-center"><?php echo e($title); ?> Score</h2>
-                            <div class="input-group input-group__2 mb-3">
-                                <span class="form-control">
-                                    <label for="minuteId" class="form-label">min</label>
-                                    <input type="number" name="total_min" class="form-control form-control-lg" id="minuteId"
-                                        placeholder="00" readonly>
-                                </span>
-                                <span class="form-control">
-                                    <label for="secondId" class="form-label">sec</label>
-                                    <input type="number" name="total_sec" class="form-control form-control-lg" id="secondId"
-                                        placeholder="00" readonly>
-                                </span>
-                                <span class="form-control">
-                                    <label for="milisecondId" class="form-label">msec</label>
-                                    <input type="number" name="total_mili" class="form-control form-control-lg"
-                                        id="milisecondId" placeholder="00" readonly>
-                                </span>
-                            </div>
-                            <div class="actions">
-                                <a href="javascript:void(0)" id="startTimerBtn"
-                                    class="btn btn-success py-2 w-100 d-flex justify-content-center" style="gap: 10px;">
-                                    <i class="bi bi-stopwatch"></i><span id="timerLabel">Start Timer</span></a>
+            <footer class="container-fluid position-fixed bg-white p-0"
+                style="bottom: 0; left: 0; right: 0; z-index: 100;">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="action-bar py-3 p-0 actions">
+                                <button type="reset" id="speed_reset_id"
+                                    class="btn py-2 px-5 btn btn-outline-secondary" onclick="resetAll();">Reset </button>
+                                <button type="submit" id="speed_submit_id"
+                                    class="btn py-2 px-5 btn-primary">Save</button>
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-12">
-
-                        <div class="rankings mt-3" style="display:none">
-                            <ul class="list-group" id="laneList">
-                            </ul>
-                        </div>
-
-                    </div>
-
                 </div>
-
-                <footer class="container-fluid position-fixed bg-white p-0"
-                    style="bottom: 0; left: 0; right: 0; z-index: 100;">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="action-bar py-3 p-0 actions">
-                                    <button type="reset" id="speed_reset_id"
-                                        class="btn py-2 px-5 btn btn-outline-secondary" onclick="resetAll();">Reset </button>
-                                    <button type="submit" id="speed_submit_id"
-                                        class="btn py-2 px-5 btn-primary">Save</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </footer>
-            </form>
-            
-            <?php  $type = "cwsnlist"; ?>
-            <?php if (isset($component)) { $__componentOriginal016b88e15a9cad113d0a9f61c3b4ea89 = $component; } ?>
+            </footer>
+        </form>
+        
+        <?php  $type = "cwsnlist"; ?>
+        <?php if (isset($component)) { $__componentOriginal016b88e15a9cad113d0a9f61c3b4ea89 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal016b88e15a9cad113d0a9f61c3b4ea89 = $attributes; } ?>
 <?php $component = App\View\Components\SpeedGetStudents::resolve(['classes' => $classes,'type' => $type,'cwsnType' => $pwd_category_id,'title' => $title] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('speed-get-students'); ?>
@@ -205,7 +205,6 @@
 <?php $component = $__componentOriginal016b88e15a9cad113d0a9f61c3b4ea89; ?>
 <?php unset($__componentOriginal016b88e15a9cad113d0a9f61c3b4ea89); ?>
 <?php endif; ?>
-        </div>
     </div>
 </div>
 

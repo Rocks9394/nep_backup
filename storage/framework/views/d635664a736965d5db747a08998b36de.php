@@ -6,7 +6,7 @@
 
 <div class="mt-4">
     <!-- I begin to speak only when I am certain what I will say is not better left unsaid. - Cato the Younger -->
-    <div class="form-row my-2">
+    <div class="row my-2">
         <input type="hidden" id="all_classes" value='<?php echo json_encode($classes, 15, 512) ?>'>
         <input type="hidden" id="cwsn_type" value="<?php echo e($cwsnType ?? 'None Specified'); ?>">
 

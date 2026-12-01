@@ -213,9 +213,9 @@
                 <!-- Modal Header -->
                 <div class="modal-header">
                     <h3 class="modal-title" id="model-title-id"></h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 <div id="modal-image-id"></div>
 
                 <!-- Modal body -->

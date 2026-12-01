@@ -7,18 +7,15 @@
 		<div class="all-chaptr-cards mb-4" style="margin: 0;">
 			<div class="row">
 				<x:back-button title="{{$title}}" >
-					<x-slot name="actionsOutside">
-				        <div >				        	
-				        	<button class="btn btn-sm btn-primary" onclick="openAvailableDownloads()">Available Download</button>
-				        	@include('reports.modals.check-downloads')		
-							
+					<x-slot name="actionsOutside">		        	
+						<button class="btn btn-sm btn-primary" onclick="openAvailableDownloads()">Available Download</button>
+						@include('reports.modals.check-downloads')		
+						
 
-							{{--	        	
-				        	<button class="btn btn-sm btn-primary" onclick="checkSentReportStatus()">Check Email Status</button>
-				        	@include('reports.modals.check-sent-reports') @endif
-				        	--}}
-
-				        </div>
+						{{--	        	
+						<button class="btn btn-sm btn-primary" onclick="checkSentReportStatus()">Check Email Status</button>
+						@include('reports.modals.check-sent-reports') @endif
+						--}}
 				    </x-slot>
 				</x:back-button>
 			</div>

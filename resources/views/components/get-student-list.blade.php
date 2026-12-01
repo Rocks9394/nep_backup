@@ -6,7 +6,7 @@
 
 <div class="mt-4">
     <!-- I begin to speak only when I am certain what I will say is not better left unsaid. - Cato the Younger -->
-    <div class="form-row my-2">
+    <div class="row my-2">
         <input type="hidden" id="all_classes" value='@json($classes)'>
         <input type="hidden" id="cwsn_type" value="{{ $cwsnType ?? 'None Specified' }}">
 

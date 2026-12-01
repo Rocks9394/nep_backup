@@ -7,11 +7,9 @@
 		<div class="all-chaptr-cards mb-4" style="margin: 0;">
 			<div class="row">
 				<x:back-button title="{{$title}}" >
-					<x-slot name="actionsOutside">
-				        <div >				        	
+					<x-slot name="actionsOutside">		        	
 				        	<button class="btn btn-sm btn-primary" onclick="openAvailableDownloads()">Available Download</button>
 				        	@include('reports.modals.available-downloads')
-				        </div>
 				    </x-slot>
 				</x:back-button>
 			</div>

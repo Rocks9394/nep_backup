@@ -30,7 +30,7 @@
                                     </span> 
                                 </a>
 
-                                <h1 class="ml-md-4 mb-0"><?php echo e($title); ?></h1>
+                                <h1 class="ml-md-4 px-4 mb-0"><?php echo e($title); ?></h1>
                             </div>
                         </div>
                     </div>

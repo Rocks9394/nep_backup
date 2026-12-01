@@ -6,6 +6,9 @@
        text-align: center;
        text-align: left !important;
    }
+   #chksubmit_button input[type="radio"] {
+      display: none;
+   }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <div class="container" >
@@ -24,7 +27,7 @@
                         </span>
                      </a>
                   
-                     <h1 class="ml-md-4 mb-0"><?php echo e($title); ?></h1>
+                     <h1 class="ml-md-4 px-4 mb-0"><?php echo e($title); ?></h1>
                   </div>
                </div>
                <div class="col-auto col-md-auto">
@@ -57,53 +60,57 @@
                <div class="col-12">
                   <div id="activity_from_div" class="sports-filtr overlay mt-3">
                         <div class="from__bx">
-                           <div class="form-row">
-                              <div class="col-12 col-md-12 col-lg-10">
-                                 <div  id="form-fields" class="form-row">
+                           
+                           <div class="row align-items-end">
 
-                                    <div class="col-12 col-md-12 col-lg-3 mb-3"  id="by-trainer" >
-                                       <label for="Class">By Trainer</label><br>
-                                       <select class="form-control mx-0 w-100" name="trainer_id" id="trainer_id">
-                                          <option value="">All Trainer</option>
-                                          <?php $__currentLoopData = $trainerList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $trainer): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                          <option value="<?php echo e($trainer->trainer_id); ?>"><?php echo e($trainer->name); ?></option>
-                                          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                       </select>
-                                    </div>
-                                    <div class="col-6 col-md-6 col-lg-3 mb-3" id="from-date">
-                                       <label for="skillarea">From Date</label><br>
-                                       <input type="date" class="form-control mx-0 w-100" value="" id="from_date_id" name="from_date">
-                                    </div>
-                                    <div class="col-6 col-md-6 col-lg-3 mb-3" id="last-date">
-                                       <label for="sports">To Date</label><br>
-                                       <input type="date" class="form-control selctopt" value="" id="to_date_id" name="to_date">
-                                    </div>
+                              <div class="col-12 col-lg-10">
+                                 <div id="form-fields" class="row">
 
+                                       <div class="col-12 col-md-6 col-lg-3 mb-3" id="by-trainer">
+                                          <label for="trainer_id">By Trainer</label>
+                                          <select class="form-control w-100" name="trainer_id" id="trainer_id">
+                                             <option value="">All Trainer</option>
+                                             <?php $__currentLoopData = $trainerList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $trainer): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                   <option value="<?php echo e($trainer->trainer_id); ?>"><?php echo e($trainer->name); ?></option>
+                                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                          </select>
+                                       </div>
 
-                                    <div class="col-12 col-md-12 col-lg-3 mb-3" id="by-class">
-                                       <label for="Period">By Class</label><br>
-                                       <select class="form-control mx-0 w-100" name="custom_class_id" id="custom_class_id">
-                                          <option value="">All Class</option>
-                                          <?php $__currentLoopData = $classList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $class): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                          <option value="<?php echo e($class->class_id); ?>-<?php echo e($class->id); ?> "><?php echo e($class->name); ?>-<?php echo e($class->section); ?> </option>
-                                          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                       </select>
-                                    </div>
+                                       <div class="col-6 col-md-6 col-lg-3 mb-3" id="from-date">
+                                          <label for="from_date_id">From Date</label>
+                                          <input type="date" class="form-control w-100" id="from_date_id" name="from_date">
+                                       </div>
+
+                                       <div class="col-6 col-md-6 col-lg-3 mb-3" id="last-date">
+                                          <label for="to_date_id">To Date</label>
+                                          <input type="date" class="form-control w-100" id="to_date_id" name="to_date">
+                                       </div>
+
+                                       <div class="col-12 col-md-6 col-lg-3 mb-3" id="by-class">
+                                          <label for="custom_class_id">By Class</label>
+                                          <select class="form-control w-100" name="custom_class_id" id="custom_class_id">
+                                             <option value="">All Class</option>
+                                             <?php $__currentLoopData = $classList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $class): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                                   <option value="<?php echo e($class->class_id); ?>-<?php echo e($class->id); ?>"><?php echo e($class->name); ?>-<?php echo e($class->section); ?></option>
+                                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                          </select>
+                                       </div>
 
                                  </div>
                               </div>
-                              <div class="col-12 col-md-12 col-lg-2 mt-0 mb-1 mt-md-0 mt-md-1 mt-lg-4 pt-0">
-                                 <button type="submit" name="filldata" id="activity_fillter" value="filldatasubmit"
-                                    class="btn btn-primary d-block w-100 mt-2 submit_btn"><i class="fa fa-filter" aria-hidden="true"></i> View Report
+
+                              <div class="col-12 col-lg-2 mb-3">
+                                 <button type="submit" name="filldata" id="activity_fillter" value="filldatasubmit" class="btn btn-primary w-100">
+                                       <i class="fa fa-filter" aria-hidden="true"></i> View Report
                                  </button>
-                                 <!-- <a  class="btn btn-primary mt-1" href="">Reset</a>  -->
                               </div>
-                        </div>
+
+                           </div>
+
                      </div>
                   </div>
                </div>
             </div>
-            <!---->
          </form>
          <p id="load_more_button"></p>
 
