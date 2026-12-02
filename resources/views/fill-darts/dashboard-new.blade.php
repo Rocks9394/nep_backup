@@ -8,12 +8,6 @@
         margin: 0;
         overflow: hidden;
     }
-    .box,
-    .box:hover,
-    .box:focus,
-    .box:visited {
-        text-decoration: none;
-    }
 	.stat-card {
         border-radius: 6px;
         padding: 5px 10px;
@@ -83,25 +77,9 @@
         flex: 1;
         overflow: hidden;
     }
-    .sidebar {
-        width: 150px;
-        min-width: 150px;
-        height: 88%;
-        overflow-y: auto;
-        background: #f8f9fa;
-        border-right: 1px solid #e5e5e5;
-    }
     .main-content {
         height: 88%;
         overflow-y: auto;
-    }
-    .sidebar::-webkit-scrollbar {
-        width: 5px;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb {
-        background: #ccc;
-        border-radius: 10px;
     }
     .card-text { font-size: 29px; text-align: center; margin-top: 20px; }
     .card-title { text-align: center; margin-top: 23px; }
@@ -313,8 +291,6 @@
        MOBILE NAVIGATION - 768px AND BELOW
     ========================================================= */
     .mobile-topbar,
-    .mobile-sidebar-overlay,
-    .mobile-sidebar-header,
     .mobile-bottom-nav {
         display: none;
     }
@@ -401,163 +377,6 @@
             min-height: calc(100vh - 64px);
             overflow: visible;
             /*padding: 15px 15px 92px !important;*/
-        }
-
-        /* Drawer */
-        .sidebar {
-            position: fixed !important;
-            top: 0;
-            left: 0;
-            width: 290px !important;
-            min-width: 290px !important;
-            height: 100dvh !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: #ffffff;
-            border: 0;
-            transform: translateX(-105%);
-            transition: transform .28s ease;
-            z-index: 1200;
-            overflow-y: auto;
-            box-shadow: 10px 0 30px rgba(0,0,0,.18);
-        }
-
-        .sidebar.mobile-open {
-            transform: translateX(0);
-        }
-
-        .mobile-sidebar-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 64px;
-            padding: 0 16px 0 20px;
-            background: #434386;
-            color: #ffffff;
-            position: sticky;
-            top: 0;
-            z-index: 2;
-        }
-
-        .mobile-sidebar-header span {
-            font-size: 17px;
-            font-weight: 600;
-            letter-spacing: .2px;
-        }
-
-        .mobile-sidebar-close {
-            width: 40px;
-            height: 40px;
-            border: 0;
-            border-radius: 9px;
-            background: rgba(255,255,255,.14);
-            color: #ffffff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            cursor: pointer;
-        }
-
-        .mobile-menu-content {
-            padding: 2px;
-        }
-
-        /* Existing sidebar items become clean horizontal rows */
-       .sidebar .d-flex {
-		    width: 100%;
-		    display: flex !important;
-		    flex-direction: column !important;
-		    align-items: stretch !important;
-		    text-align: left !important;
-		}
-
-		.sidebar .d-flex > div {
-		    width: 100%;
-		}
-
-       .sidebar .box {
-		    width: 100%;
-		    display: flex !important;
-		    align-items: center;
-		    justify-content: flex-start !important;
-		    gap: 16px;
-
-		    min-height: 25px;
-		    padding: 4px 5px;
-		    margin: 0 0 4px;
-
-		    border-radius: 8px;
-		    text-decoration: none;
-
-		    text-align: left !important;
-		    transition: background 0.2s ease;
-		}
-
-		.sidebar .box:hover,
-		.sidebar .box:active {
-		    background: #f5f5f5;
-		}
-
-        .sidebar .box > div {
-		    width: 42px !important;
-		    height: 30px !important;
-		    min-width: 42px !important;
-
-		    display: flex !important;
-		    align-items: center;
-		    justify-content: center;
-
-		    background: transparent !important;
-		    border: none !important;
-		    border-radius: 0 !important;
-		    box-shadow: none !important;
-		}
-
-		.sidebar .box img {
-		    width: 32px !important;
-		    height: 32px !important;
-
-		    max-width: 32px !important;
-		    max-height: 32px !important;
-
-		    object-fit: contain;
-
-		    background: transparent !important;
-		    box-shadow: none !important;
-		    border: none !important;
-		}
-
-		 .sidebar .box span {
-		    display: block;
-
-		    margin: 0 !important;
-		    padding: 0 !important;
-
-		    color: #2f3542;
-		    font-size: 14px;
-		    font-weight: 500;
-
-		    line-height: 1.4;
-
-		    text-align: left !important;
-		}
-
-        /* Overlay */
-        .mobile-sidebar-overlay {
-            display: block;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,.45);
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity .28s ease, visibility .28s ease;
-            z-index: 1190;
-        }
-
-        .mobile-sidebar-overlay.active {
-            opacity: 1;
-            visibility: visible;
         }
 
         /* Bottom navigation */
@@ -709,262 +528,11 @@
     </div>
 </div>
 
-<div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
-
 <div class="container-fluid">
     <div class="row">
+        @php  $getActiveTerm = \App\Helpers\Helper::getActiveTerm();  @endphp
 
-        <!-- SIDEBAR -->
-        <div class="col-auto sidebar pt-4 pb-4">
-            <div class="mobile-sidebar-header">
-                <span>Menu</span>
-                <button type="button" class="mobile-sidebar-close" id="mobileSidebarClose" aria-label="Close menu">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-
-            <div class="mobile-menu-content">
-                <div class="d-flex flex-column justify-content-md-center text-center">
-            
-                @php  $getActiveTerm = \App\Helpers\Helper::getActiveTerm();  @endphp
-
-                    
-	                    
-                    @if((Auth::user()->role_id == '3' && $hasSchools) && (Auth::user()->role_id == '3' && $getActiveTerm))
-                        
-                        <!-- A. PLANNING & LEARNING -->
-                        <div>
-                            <a href="{{ route('learn.sports') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/Learn-Sports.svg') }}"></div><span>Learn Sports</span></a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route('activity.according.to.class') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/activities.svg') }}"></div><span>Activity Planner</span></a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route('test.videos') }}" class="box">
-                                <div><img class="img-fluid" alt="" src="{{ asset('uploads/icons/test-demo.svg') }}"></div>
-                                <span>Battery of Tests</span>
-                            </a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route('admin.manual') }}" target="_blank" class="box">
-                                <div><img class="img-fluid" alt="" src="{{ asset('uploads/icons/trainer-manual2.svg') }}"></div>
-                                <span>Training Manual</span>
-                            </a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route('getactive') }}" class="box">
-                                <div><img class="img-fluid" alt="" src="{{ asset('uploads/icons/Get-Active.svg') }}"></div>
-                                <span>Get Active</span>
-                            </a>
-                        </div>
-
-                        <!-- B. EXECUTION -->
-
-                        <div>
-                            <a href="{{ route('map.sports') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/MAP-Students.svg') }}"></div><span>Map Students</span></a>
-                        </div>                      
-             
-	                    <div>
-	                        <a href="{{ route('all-test') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/taketest.svg') }}"></div><span>Take Test</span></a>
-	                    </div>   
-
-	                    <div data-id="{{ Auth::user()->role_id }}">
-	                        <a href="{{ route('fill.dart') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/Dart.svg') }}"></div><span>Fill DART</span></a>
-	                    </div>
-
-                        <!-- C. REPORTS & MONITORING -->
-
-	                    <div>
-	                        <a href="{{ route('viewschooldart') }}" data-id="" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/viewDart.svg') }}"></div><span>View DART</span></a>
-	                    </div>
-	              
-	                    <div>
-                            <a href="{{ route('lowerclasstestsummary') }}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/lc_test-status.svg') }}"></div><span>Test Summary <br> (Upto Class-3)</span></a>
-                        </div>
-	                    
-                        <div>
-                            <a href="{{ route('higherclasstestsummary') }}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/hc_test-status.svg') }}"></div><span>
-                            Test Summary <br> (Class-4 & Above)</span></a>
-                        </div>                
-	                                           
-                        <div>
-                            <a href="{{ route ('trainer.cwsn.status')}}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/hc_test-status.svg') }}"></div><span>CWSN Summary <br> (Class-5 & Above)</span></a>
-                        </div>						
-					@endif
-
-					<!-- School Dashboard -->
-                    @if(Auth::user()->role_id == '4')
-
-                        <!-- A. SETTING UP -->                        
-                        <div>
-                            <a href="{{ route('schoolDashboard') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/Dashboard.svg') }}"></div><span>Dashboard</span></a>
-                        </div>
-
-	                    <div>
-	                        <a href="{{ route('managestudent') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/manage-stds.svg') }}"></div><span>Manage Students</span></a>
-	                    </div>
-                        
-	                    <div>
-	                        <a href="{{ route('mapping.trainer') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/MAP-Students.svg') }}"></div><span>Manage Trainers</span></a>
-	                    </div>
-
-                        <div>
-                            <a href="{{ route('mapping.sports') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/mapSports.svg') }}"></div><span>Map Sports</span></a>
-                        </div>      
-
-                        <div>
-                            <a href="{{ route('students-sports-mapping') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/activities.svg') }}"></div><span>Students Sport Mapping</span></a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route('view.school.admin') }}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/manage-stds.svg') }}"></div><span> Delegate Portal Access </span></a>
-                        </div>
-
-                        <!-- B. PLANNING & LEARNING -->
-
-                        <div>
-                            <a href="{{ route('learn.sports') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/Learn-Sports.svg') }}"></div><span>Learn Sports</span></a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route('activity.according.to.class') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/activities.svg') }}"></div><span>Activity Planner</span></a>
-	                    </div>
-
-                        <div>
-                            <a href="{{ route('test.videos') }}" class="box">
-                                <div><img class="img-fluid" alt="" src="{{ asset('uploads/icons/test-demo.svg') }}"></div>
-                                <span>Battery of Tests</span>
-                            </a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route('admin.manual') }}" target="_blank" class="box">
-                                <div><img class="img-fluid" alt="" src="{{ asset('uploads/icons/trainer-manual2.svg') }}"></div>
-                                <span>Training Manual</span>
-                            </a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route('getactive') }}" class="box">
-                                <div><img class="img-fluid" alt="" src="{{ asset('uploads/icons/Get-Active.svg') }}"></div>
-                                <span>Get Active</span>
-                            </a>
-                        </div>
-                       
-                        <!-- C. EXECUTION & DATA ENTRY -->
-
-                        <div>
-                            <a href="{{ route('upload.test.data') }}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/taketest.svg') }}"></div><span>Upload Test Data</span></a>
-                        </div> 
-
-                        <!-- D. MONITORING & REPORTS -->
-
-                        <div>
-                            <a href="{{ route('viewschooldart') }}" class="box"><div><img class="img-fluid" alt="" src="{{asset('uploads/icons/viewDart.svg') }}" ></div><span>View DART</span></a>
-                        </div>
-                        
-                        <div>
-                            <a href="{{ route('fitness.report') }}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/fa.svg') }}"></div><span>Assessment Reports</span></a>
-                        </div>
-
-                        <!-- On Development Phase -->
-                        @if(Auth::user()->id == 974 || Auth::user()->id == 995)
-                            <div id="activity_gallary">
-                                <a  href="{{ route('activity.gallary') }}"  class="box" ><div>
-                                <img class="img-fluid" alt="" src="{{asset('uploads/icons/age-report.svg') }}"></div><span>Activity Gallery</span></a>
-                            </div>
-                           <div>
-                                <a  href="{{ route('skill.reports')}}"  class="box" ><div>
-                                <img class="img-fluid" alt="" src="{{asset('uploads/icons/skills-report.svg') }}"></div><span>Skill Report</span></a>
-                            </div>
-                        @endif
-
-                        <div>
-                            <a href="{{ route ('lowerclasstestsummary')}}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/lc_test-status.svg') }}"></div><span>Test Summary <br> (Upto Class-3)</span></a>
-                        </div>
-
-                        <div>
-                            <a href="{{ route ('higherclasstestsummary')}}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/hc_test-status.svg') }}"></div><span>
-                            Test Summary <br> (Class-4 & Above)</span></a>
-                        </div> 
-
-                        <div>
-                            <a href="{{ route ('trainer.cwsn.status')}}" class="box"><div>
-                            <img class="img-fluid" alt="" src="{{asset('uploads/icons/hc_test-status.svg') }}"></div><span>CWSN Summary <br> (Class-5 & Above)</span></a>
-                        </div>
-
-                     
-					    <!-- Future Development Phase -->
-						{{-- <div>
-							<a href="{{ route('fms.report') }}" class="box"><div>
-							<img class="img-fluid" alt="" src="{{asset('uploads/icons/fms-report.svg') }}"></div><span>FMS Development </span></a>
-						</div>
-						
-						
-						<div>
-							<a href="{{ route('test.relay.auth') }}?p=2" class="box"><div>
-							<img class="img-fluid" alt="" src="{{asset('uploads/icons/age-report.svg') }}"></div><span>Age Wise Performance</span></a>
-						</div>
-						
-						
-						<div>
-							<a href="{{ route('test.relay.auth') }}?p=3" class="box"><div>
-							<img class="img-fluid" alt="" src="{{asset('uploads/icons/School-Reports.svg') }}"></div><span>Institute Wise Performance</span></a>
-						</div> 
-						
-
-						 <div>
-							<a href="{{ route('test.relay.auth') }}?p=1" class="box"><div>
-							<img class="img-fluid" alt="" src="{{asset('uploads/icons/fa.svg') }}"></div><span>Fitness Assessment</span></a>
-						</div>
-
-
-						<div>
-							<a href="{{ route('test.relay.auth') }}?p=4" class="box"><div>
-							<img class="img-fluid" alt="" src="{{asset('uploads/icons/top-performers.svg') }}"></div><span>Top Performers</span></a>
-						</div>  
-
-						<div>
-							<a href="{{ route('showholiday') }}" class="box"><div>
-							<img class="img-fluid" alt="" src="{{asset('uploads/icons/viewDart.svg') }}"></div><span> Manage Calendar</span></a>
-						</div>
-						--}}
-
-                    @endif
-
-                    {{-- super admin dashboard --}}
-					@if(Auth::user()->role_id == '8')
-					    @forelse($dashboardModules as $module)
-							<div>
-								<a href="{{ route($module->route_name) }}" class="box"><div>
-								<img class="img-fluid" alt="{{ $module->name }}" src="{{ asset('uploads/icons/'.$module->icon) }}"></div><span>{{ $module->name }} </span></a>
-							</div>
-					    @empty
-					        <div class="alert alert-warning text-center mt-4 fixed-bottom">
-					            <h6>No Modules Assigned</h6>
-					            <p>Please contact your school administration to have your modules assigned.</p>
-					        </div>
-					    @endforelse
-					@endif
-                    
-                </div>
-
-            </div>
-        </div>
-
-
+        @include('fill-darts.layouts.sidebar')
 
         <!-- MAIN DASHBOARD -->
         <div class="col pt-3 pb-4 mb-5 main-content">
@@ -1042,7 +610,19 @@
             <div class="row g-3 mb-4">                
 			    <div class="col-12 col-md-6">
                     <div class="card shadow p-2" style="height:400px;">
-                        <div class="card-header ttl">Health Indicator</div>
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span class="ttl">Health Indicator</span>
+                            <select
+                                id="healthCategoryFilter"
+                                class="form-select form-select-sm"
+                                style="width: 180px;"
+                                aria-label="Filter health indicator by student category"
+                            >
+                                <option value="all">All Category (Combined)</option>
+                                <option value="normal">Normal Students</option>
+                                <option value="cwsn">CWSN Students</option>
+                            </select>
+                        </div>
                         <div class="card-body p-2">
                             <canvas id="healthSummaryChart"></canvas>
                         </div>
@@ -1097,27 +677,45 @@
                                 type="button"
                                 class="btn btn-sm btn-outline-primary"
                                 style="display:none;"
-                                data-toggle="modal"
-                                data-target="#cwsnSkillAnalysisModal"
+                                data-bs-toggle="modal"
+                                data-bs-target="#cwsnSkillAnalysisModal"
                                 aria-controls="cwsnSkillAnalysisModal"
                             >View all</button>
                         </div>
                         <div id="cwsnSkillAnalysisStatus" class="small text-muted px-2 pt-2" role="status"></div>
                         <div class="card-body p-2" style="display:flex; flex-direction:column; min-height:0; overflow:hidden;">
-                            <div id="cwsnSkillAnalysisScroll" style="flex:1 1 auto; max-height:{{ $hasNormalStudents ? '252px' : '374px' }}; min-height:0; overflow-y:auto;">
+                            <div id="cwsnSkillAnalysisScroll" 
+                            style="
+                            flex:1 1 auto; 
+                            max-height:{{ $hasNormalStudents ? '252px' : '335px' }}; 
+                            min-height:0; overflow-y:auto;"
+                            >
                                 <div id="cwsnSkillAnalysisChartContainer" style="position:relative; min-height:252px;">
                                     <canvas id="cwsnSkillAnalysisChart" aria-label="CWSN skill analysis by test and fitness zone"></canvas>
                                 </div>
                             </div>
 
                             
-                            <div id="cwsnSkillAnalysisAxisFooter" aria-hidden="true" style="flex:none; margin-top:auto; display:none; justify-content:space-between; background:#fff; color:#666; font-size:12px; line-height:34px;">
-                                <span>0%</span>
-                                <span>20%</span>
-                                <span>40%</span>
-                                <span>60%</span>
-                                <span>80%</span>
-                                <span>100%</span>
+                            <div id="cwsnSkillAnalysisAxisFooter" aria-hidden="true" style="flex:none; margin-top:auto; display:none; flex-direction:column; background:#fff; color:#666;">
+                                <div style="display:flex; justify-content:space-between;">
+                                    <span style="font-size:{{ $hasNormalStudents ? '15px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '35px' : '35px' }} !important;">0%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '15px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '35px' : '35px' }} !important;">20%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '15px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '35px' : '35px' }} !important;">40%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '15px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '35px' : '35px' }} !important;">60%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '15px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '35px' : '35px' }} !important;">80%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '15px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '35px' : '35px' }} !important;">100%</span>
+                                </div>
+                                <div style="
+                                    display:flex; 
+                                    flex-wrap:wrap; 
+                                    justify-content:center; 
+                                    gap:{{ $hasNormalStudents ? '2px 6px' : '4px 12px' }};
+                                    text-align:center;
+                                ">
+                                    <span style="font-size:{{ $hasNormalStudents ? '12px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '30px' : '36px' }} !important;"><strong>NI</strong> - Needs Improvement</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '12px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '30px' : '36px' }} !important;"><strong>AFZ</strong> - Adopted Fitness Zone</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '12px' : '15px' }} !important; line-height:{{ $hasNormalStudents ? '30px' : '36px' }} !important;"><strong>HFZ</strong> - Healthy Fitness Zone</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1130,28 +728,32 @@
             </div>
 
             <div class="modal fade" id="cwsnSkillAnalysisModal" tabindex="-1" role="dialog" aria-labelledby="cwsnSkillAnalysisModalTitle" aria-hidden="true">
-                <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="cwsnSkillAnalysisModalTitle">CWSN Skill Analysis - All Tests</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <div style="height:60vh; min-height:280px; max-height:600px; display:flex; flex-direction:column; overflow:hidden;">
-                                <div id="cwsnSkillAnalysisModalScroll" style="flex:1; min-height:0; overflow-y:auto;">
-                                    <div id="cwsnSkillAnalysisModalChartContainer" style="position:relative; min-height:252px;">
-                                        <canvas id="cwsnSkillAnalysisModalChart" aria-label="CWSN skill analysis for all tests"></canvas>
-                                    </div>
+                            <div id="cwsnSkillAnalysisModalScroll" style="position:relative;">
+                                <div id="cwsnSkillAnalysisModalChartContainer" style="position:relative; min-height:252px;">
+                                    <canvas id="cwsnSkillAnalysisModalChart" aria-label="CWSN skill analysis for all tests"></canvas>
                                 </div>
-                                <div id="cwsnSkillAnalysisModalAxisFooter" aria-hidden="true" style="flex:none; margin-top:auto; display:none; justify-content:space-between; background:#fff; color:#666; font-size:12px; line-height:20px;">
-                                    <span>0%</span>
-                                    <span>20%</span>
-                                    <span>40%</span>
-                                    <span>60%</span>
-                                    <span>80%</span>
-                                    <span>100%</span>
+                            </div>
+                            <div id="cwsnSkillAnalysisModalAxisFooter" aria-hidden="true" style="display:none; flex-direction:column; background:#fff; color:#666;">
+                                <div style="display:flex; justify-content:space-between;">
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '12px' }} !important; line-height:{{ $hasNormalStudents ? '18px' : '24px' }} !important;">0%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '12px' }} !important; line-height:{{ $hasNormalStudents ? '18px' : '24px' }} !important;">20%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '12px' }} !important; line-height:{{ $hasNormalStudents ? '18px' : '24px' }} !important;">40%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '12px' }} !important; line-height:{{ $hasNormalStudents ? '18px' : '24px' }} !important;">60%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '12px' }} !important; line-height:{{ $hasNormalStudents ? '18px' : '24px' }} !important;">80%</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '12px' }} !important; line-height:{{ $hasNormalStudents ? '18px' : '24px' }} !important;">100%</span>
+                                </div>
+                                <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:{{ $hasNormalStudents ? '2px 6px' : '4px 12px' }}; font-size:{{ $hasNormalStudents ? '9px' : '11px' }}; line-height:{{ $hasNormalStudents ? '12px' : '16px' }}; text-align:center;">
+
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '10px' }} !important; line-height:{{ $hasNormalStudents ? '32px' : '16px' }} !important;"><strong>NI</strong> - Needs Improvement</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '10px' }} !important; line-height:{{ $hasNormalStudents ? '32px' : '16px' }} !important;"><strong>AFZ</strong> - Adopted Fitness Zone</span>
+                                    <span style="font-size:{{ $hasNormalStudents ? '14px' : '10px' }} !important; line-height:{{ $hasNormalStudents ? '32px' : '16px' }} !important;"><strong>HFZ</strong> - Healthy Fitness Zone</span>
                                 </div>
                             </div>
                         </div>
@@ -1650,6 +1252,7 @@
             AFZ: '#efdf00',
             HFZ: '#039a48'
         };
+        
         function renderCwsnSkillAnalysisChart(canvas, scrollContainer, chartContainer, axisFooter, labels, datasets) {
             chartContainer.style.height = `${Math.max(252, labels.length * 42)}px`;
             axisFooter.style.display = 'flex';
@@ -1704,7 +1307,7 @@
                             anchor: 'center',
                             align: 'center',
                             color: '#fff',
-                            font: { weight: 'bold', size: 10 },
+                            font: { weight: 'bold', size: 11 },
                             display: context =>
                                 context.dataset.data[context.dataIndex] >= 30,
                             formatter: (value, context) => context.dataset.label
@@ -1796,7 +1399,7 @@
                 if (hasMoreCwsnSkillAnalysisTests) {
                     let cwsnSkillAnalysisModalChart;
 
-                    $(cwsnSkillAnalysisModal).on('shown.bs.modal', function () {
+                    cwsnSkillAnalysisModal.addEventListener('shown.bs.modal', function () {
                         if (!cwsnSkillAnalysisModalChart) {
                             cwsnSkillAnalysisModalChart = renderCwsnSkillAnalysisChart(
                                 cwsnSkillAnalysisModalCanvas,
@@ -1871,11 +1474,11 @@
                     maintainAspectRatio: false,
                     scales: {
                         x: {
-                            title: { display: true, text: 'CWSN fitness outcome' },
+                            title: { display: false, text: 'CWSN fitness outcome' },
                             grid: { display: false }
                         },
                         y: {
-                            beginAtZero: true,
+                            beginAtZero: true, grace: '5%',
                             title: { display: true, text: 'Students (%)' },
                             ticks: { callback: value => `${value}%` },
                             grid: { display: false }
@@ -2817,35 +2420,31 @@
             return nationalPercent;
         }
         const termKeys = Object.keys(healthData).filter(key => key !== 'labels');
-        const termPercent = {};
-        termKeys.forEach(termKey => {
-            const total = healthData[termKey].reduce((a,b) => a + b, 0);
-            termPercent[termKey] = healthData[termKey].map(val =>
-                total ? (val / total * 100).toFixed(1) : 0
-            );
-        });
-
         const colorsLight = ['#b1dea1', '#82fcb9', '#ffe380', '#ff8080'];
         const colorsDark  = ['#6bc04b', '#039a48', '#ffcb08', '#ec0000'];
-        
-        const datasets = [
-            {
-                label: 'Previous Term',
-                data: termPercent[termKeys[1]],
-                backgroundColor: colorsLight,
-                rawCounts: healthData[termKeys[1]],
-                rawBreakdown: healthBreakdown[termKeys[1]],
-                order: 1
-            },
-            {
-                label: 'Current Term',
-                data: termPercent[termKeys[0]],
-                backgroundColor: colorsDark,
-                rawCounts: healthData[termKeys[0]],
-                rawBreakdown: healthBreakdown[termKeys[0]],
-                order: 5
-            }
-        ];
+        const healthCategoryFilter = document.getElementById('healthCategoryFilter');
+
+        function buildHealthTermDataset(termKey, label, backgroundColor, order) {
+            const selectedCategory = healthCategoryFilter.value;
+            const termCounts = healthData[termKey] || [];
+            const rawCounts = healthData.labels.map((level, index) => {
+                if (selectedCategory === 'all') {
+                    return Number(termCounts[index] || 0);
+                }
+
+                return Number(healthBreakdown[termKey]?.[level]?.[selectedCategory] || 0);
+            });
+            const total = rawCounts.reduce((sum, count) => sum + count, 0);
+
+            return {
+                label,
+                data: rawCounts.map(count => total ? (count / total * 100).toFixed(1) : 0),
+                backgroundColor,
+                rawCounts,
+                rawBreakdown: healthBreakdown[termKey],
+                order
+            };
+        }
 
         const drawLineOnTopPlugin = {
             id: 'drawLineOnTop',
@@ -2875,13 +2474,15 @@
             order: 10
         };
 
-        const allDatasets = [...datasets, bellCurveDataset];
-
-        new Chart(document.getElementById('healthSummaryChart'), {
+        const healthSummaryChart = new Chart(document.getElementById('healthSummaryChart'), {
             type: 'bar',
             data: {
                 labels: healthData.labels, 
-                datasets: allDatasets
+                datasets: [
+                    buildHealthTermDataset(termKeys[1], 'Previous Term', colorsLight, 1),
+                    buildHealthTermDataset(termKeys[0], 'Current Term', colorsDark, 5),
+                    bellCurveDataset
+                ]
             },
             options: {
                 responsive: true,
@@ -2902,12 +2503,14 @@
                                 }
                                 const count = context.dataset.rawCounts?.[context.dataIndex];
                                 const breakdown = context.dataset.rawBreakdown?.[label] || {};
-                                const tooltipLines = [
-                                    `${label}: ${count} Students (${percent}%)`,
-                                    `Normal: ${breakdown.normal || 0}, CWSN: ${breakdown.cwsn || 0}`
-                                ];
-                                if (breakdown.other) {
-                                    tooltipLines.push(`Unclassified: ${breakdown.other}`);
+                                const tooltipLines = [`${label}: ${count} Students (${percent}%)`];
+                                if (healthCategoryFilter.value === 'all') {
+                                    tooltipLines.push(
+                                        `Normal: ${breakdown.normal || 0}, CWSN: ${breakdown.cwsn || 0}`
+                                    );
+                                    if (breakdown.other) {
+                                        tooltipLines.push(`Unclassified: ${breakdown.other}`);
+                                    }
                                 }
 
                                 return tooltipLines;
@@ -2942,7 +2545,16 @@
                 }
             },
             plugins: [drawLineOnTopPlugin]
-        });     
+        });
+
+        healthCategoryFilter.addEventListener('change', () => {
+            healthSummaryChart.data.datasets = [
+                buildHealthTermDataset(termKeys[1], 'Previous Term', colorsLight, 1),
+                buildHealthTermDataset(termKeys[0], 'Current Term', colorsDark, 5),
+                bellCurveDataset
+            ];
+            healthSummaryChart.update();
+        });
         
     });
 </script>

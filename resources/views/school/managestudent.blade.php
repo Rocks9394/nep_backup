@@ -140,6 +140,10 @@
 	#studentTableRecords td:last-child {
 		text-align: center;
 	}
+
+	.upload input[type=file] {
+		max-width: 420px !important;
+	}
 	@media (max-width: 1200px) {
 		#studentTableRecords {
 			font-size: 0.9rem;
@@ -491,7 +495,7 @@
 
 
 {{-- edit student details modal  --}}
-<div class="modal fade" id="editStudentModal" data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal fade" id="editStudentModal" data-backdrop="static" data-keyboard="false">
 	<div class="modal-dialog modal-xl modal-dialog-centered">
 		<div class="modal-content">
 
@@ -567,6 +571,11 @@
 					</select>					
 					<span id="editStudentStatus_errormsg"></span>
 				</div>
+				<div class="form-group col-md-4">
+					<label for="editStudentapaarId">Apaar ID</label>
+					<input type="text" name="editStudentapaarId" id="editStudentapaarId" class="form-control" maxlength="12" inputmode="numeric" pattern="[0-9]{12}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12);">
+					<span id="editStudentapaarId_errormsg"></span>
+				</div>
 
 			</div>
 
@@ -579,9 +588,9 @@
 					</select>
 				</div>
 				<div class="row col-md-12 pwd">
-					<div class="form-group pwd col-md-12">
+					<div class="form-group pwd px-5 col-md-12">
 						<label for="pwdCategory"></label>
-						<div class="row mx-3" id="pwdContainer"></div>
+						<div class="row" id="pwdContainer"></div>
 					</div>
 				</div>				
 			</div>
@@ -631,7 +640,7 @@
 					</div>
 				</div>
 			</div>
-			
+
 			<div class="modal-footer d-flex justify-content-between align-items-center mt-3">
 				<span class="text-danger" id="ageSuggetion" style="opacity: 0.92;"></span>
 				<div>
@@ -669,14 +678,14 @@
 					<div class="row">
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="studentName">Student Name</label>
+								<label for="studentName">Student Name<span style="color: red; font-weight: bold;" >*</span></label>
 								<input class="form-control form-control-sm" id="studentName" type="text" name="student_name" placeholder="Enter Name">
 								<span id="student_name_errormsg"></span>
 							</div>
 						</div>
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="studentGender">Gender</label>
+								<label for="studentGender">Gender<span style="color: red; font-weight: bold;" >*</span></label>
 								<select class="form-control form-control-sm" name="gender">
 									<option value="">Select Gender</option>
 									<option value="Male">Male</option>
@@ -687,7 +696,7 @@
 						</div>
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="studentDob">Date Of Birth</label>
+								<label for="studentDob">Date Of Birth<span style="color: red; font-weight: bold;" >*</span></label>
 								<input class="form-control form-control-sm" id="studentDob" name="dob" type="date">
 								<span id="dob_errormsg"></span>
 							</div>
@@ -696,14 +705,14 @@
 					<div class="row">
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="studentEmail">Email</label>
+								<label for="studentEmail">Email<span style="color: red; font-weight: bold;" >*</span></label>
 								<input class="form-control form-control-sm" id="studentEmail" name="email" type="email" placeholder="Enter Email" aria-describedby="emailHelp">
 								<span id="email_errormsg"></span>
 							</div>
 						</div>
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="studentClass">Class</label>
+								<label for="studentClass">Class<span style="color: red; font-weight: bold;" >*</span></label>
 								<select class="form-control form-control-sm" name="class" id="studentClass">
 									<option value="">Select Class</option>
 									@foreach($classes as $class)
@@ -717,7 +726,7 @@
 
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="studentSection">Section</label>
+								<label for="studentSection">Section<span style="color: red; font-weight: bold;" >*</span></label>
 								<select class="form-control form-control-sm" name="section" id="sectionDropdown">
 									<option value="">Select Section</option>
 								</select>
@@ -726,26 +735,35 @@
 						</div>
 					</div>
 					<div class="row">
-						<div class="col-md-4">
-							<div class="form-group">
-								<label for="studentRollno">Roll Number</label>
-								<input class="form-control form-control-sm" id="studentRollno" name="rollno" type="text" placeholder="Roll Number">
-								<span id="rollno_errormsg"></span>
-							</div>
-						</div>
+
 
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="studentUserId">School Code</label>
-								<input class="form-control form-control-sm" type="text" name="school_code" value="{{ $studentsDetails[0]->school_code  ?? ''}}" readonly>
+								<label for="studentRollno">Roll Number<span style="color: red; font-weight: bold;" >*</span></label>
+								<input class="form-control form-control-sm" id="studentRollno" name="rollno" type="text" placeholder="Roll Number">
+								<span id="rollno_errormsg"></span>
 							</div>
 						</div>				
 
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="studentRegistration">Student Registration</label>
+								<label for="studentRegistration">Student Registration<span style="color: red; font-weight: bold;" >*</span></label>
 								<input class="form-control form-control-sm" id="studentRegistration" name="student_uid" type="text" placeholder="Enter Registration No.">
 								<span id="student_uid_errormsg"></span>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label for="apaarId">Apaar ID</label>
+								<input class="form-control form-control-sm" id="apaarId" name="apaarId" type="text" placeholder="Enter Apaar ID" maxlength="12" inputmode="numeric" pattern="[0-9]{12}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12);">
+								<span id="apaarId_errormsg"></span>
+							</div>
+						</div>						
+
+						<div class="col-md-4">
+							<div class="form-group">
+								<label for="studentUserId">School Code</label>
+								<input class="form-control form-control-sm" type="text" name="school_code" value="{{ $studentsDetails[0]->school_code  ?? ''}}" readonly>
 							</div>
 						</div>
 
@@ -761,7 +779,7 @@
 					<div class="row">
 						<div class="col-md-4">
 							<div class="form-group">
-								<label for="is_pwd_add">Children with Special Needs</label>
+								<label for="is_pwd_add">Children with Special Needs<span style="color: red; font-weight: bold;" >*</span></label>
 								<select id="is_pwd_add" name="is_pwd_add" class="form-control">
 									<option value="0">No</option>
 									<option value="1">Yes</option>
@@ -771,9 +789,9 @@
 					</div>
 					<div class="row">
 						<div class="col-md-12 pwd_add">
-							<div class="form-group col-md-12 pwd_add ">
+							<div class="form-group col-md-12 px-5 pwd_add ">
 								<label for="pwdContainerForAdd"></label>
-								<div class="row mx-3" id="pwdContainerForAdd"></div>
+								<div class="row" id="pwdContainerForAdd"></div>
 							</div>
 						</div>
 						<div id="selectedPwdTypes_foradd" class="d-flex flex-wrap pwd px-3"></div>
@@ -828,7 +846,7 @@
 				</div>
 
 				<div class="modal-footer">
-					<button type="submit" class="btn btn-md btn-primary">Save</button>
+					<button type="submit" class="btn btn-sm btn-primary">Save</button>
 				</div>
 			</form>
 		</div>
@@ -836,6 +854,27 @@
 </div>
 <!-- EndOfTheModal -->
 
+<!-- add new section modal -->
+<div class="modal fade" id="addSectionModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Section</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Section Name</label>
+                    <input type="text" class="form-control" id="newSectionName" placeholder="Enter Section Name" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="submitSection">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- SuccessModal get POP Up when student get added successfully -->
 <div class="modal fade" id="showMessage" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
@@ -850,7 +889,7 @@
 				<div id="logindetails"> </div>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-sm btn-secondary textareacopybtn" onclick="copyToClipboard()">Copy</button>
+				<button type="button" class="btn btn-sm btn-dark textareacopybtn" onclick="copyToClipboard()">Copy</button>
 			</div>
 		</div>
 	</div>
@@ -1667,6 +1706,7 @@
 			$('#editStudentRollno').val(student.rollno);
 			$('#editStudentAdmissionNo').val(student.admissionnumber);
 			$('#editStudentStatus').val(student.status);
+			$('#editStudentapaarId').val(student.apaarId);
 			$('#is_pwd').val(student.is_pwd);
 
 			pwdDivs.forEach(div => {
@@ -2546,6 +2586,8 @@
 				$.each(response.data, function (index, value) {
 					$(targetDropdown).append(`<option value="${value.section}">${value.section}</option>`);
 				});
+				$(targetDropdown).append('<option value="add_section">Add Section</option>');
+				
 
 				if (response.suggestion && response.suggestion.length === 2) {
 					$('#ageSuggetion').html(
@@ -2559,6 +2601,96 @@
 				console.error(xhr.responseText);
 			}
 		});
+	});
+
+	// add new section modal
+	$(document).on('change', '#sectionDropdown, #editStudentSection', function () {
+		if ($(this).val() === 'add_section') {
+			// Store target dropdown
+			$('#addSectionModal').data('target', $(this).attr('id'));
+			// Open modal
+			$('#addSectionModal').modal('show');
+			// Reset dropdown
+			$(this).val('');
+		}
+	});
+	// add new section
+	$(document).on('click', '#submitSection', function () {
+
+		var sectionName = $('#newSectionName').val().trim();
+		var targetDropdown = $('#addSectionModal').data('target');
+
+		var classId = '';
+
+		if (targetDropdown === 'sectionDropdown') {
+			classId = $('#studentClass').val();
+		}
+		else if (targetDropdown === 'editStudentSection') {
+			classId = $('#editStudentClass').val();
+		}
+
+		$.ajax({
+			headers: {
+				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+			},
+
+			url: "{{ route('add.new.section') }}",
+			method: "POST",
+
+			data: {
+				classId: classId,
+				section: sectionName
+			},
+
+			success: function (response) {
+
+				if (response.status) {
+
+					// Add section only after successful database save
+					var newOption = new Option(
+						response.section,
+						response.section,
+						true,
+						true
+					);
+
+					$('#' + targetDropdown + ' option[value="add_section"]')
+						.before(newOption);
+
+					$('#addSectionModal').modal('hide');
+
+					$('#newSectionName').val('');
+					Swal.fire({
+						icon: 'success',
+						title: 'Success',
+						text: response.message,
+						confirmButtonText: 'OK',
+						allowOutsideClick: false
+					});
+
+				} else {
+					Swal.fire({
+						icon: 'error',
+						title: 'Failed',
+						text: response.message,
+						confirmButtonText: 'OK',
+						allowOutsideClick: false
+					});
+				}
+			},
+
+			error: function (xhr) {
+				console.error(xhr.responseText);
+				Swal.fire({
+					icon: 'error',
+					title: 'Failed',
+					text: 'Section Not Added',
+					confirmButtonText: 'OK',
+					allowOutsideClick: false
+				});
+			}
+		});
+
 	});
 
 
@@ -3136,13 +3268,13 @@
 		if (!email) {
 			Swal.fire({
 				icon: 'warning',
-				title: 'Missing Email',
-				text: 'Please enter a valid email ID before updating.',
-				allowOutsideClick: false,
-				showConfirmButton: true
+				title: 'Email Required',
+				text: 'Please enter an email address.',
+				allowOutsideClick: false
 			});
 			return;
 		}
+
 		$.ajax({
 			url: "{{ route('update.email') }}",
 			type: "POST",
@@ -3151,42 +3283,49 @@
 				student_id: id,
 				email: email
 			},
+
 			success: function (res) {
 
 				if (res.status === 'success') {
+
 					Swal.fire({
 						icon: 'success',
-						title: 'Updated',
+						title: 'Updated Successfully',
 						text: res.message,
-						allowOutsideClick: false,
-						showConfirmButton: true
+						allowOutsideClick: false
 					}).then((result) => {
 						if (result.isConfirmed) {
 							location.reload();
 						}
 					});
+
 				} else {
+
 					Swal.fire({
 						icon: 'error',
-						title: 'Failed',
+						title: 'Update Failed',
 						text: res.message,
-						allowOutsideClick: false,
-						showConfirmButton: true
+						allowOutsideClick: false
 					});
 				}
 			},
 
-			error: function () {
+			error: function (xhr) {
+
+				let message = 'Something went wrong while updating the email address.';
+
+				if (xhr.responseJSON && xhr.responseJSON.message) {
+					message = xhr.responseJSON.message;
+				}
+
 				Swal.fire({
 					icon: 'error',
-					title: 'Server Error',
-					text: 'Something went wrong while updating email.',
-					allowOutsideClick: false,
-					showConfirmButton: true
+					title: xhr.status === 422 ? 'Validation Error' : 'Update Failed',
+					text: message,
+					allowOutsideClick: false
 				});
 			}
 		});
-
 	});
 </script>
 

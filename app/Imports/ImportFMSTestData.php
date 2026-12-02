@@ -155,11 +155,12 @@ class ImportFMSTestData implements ToCollection, WithHeadingRow, WithChunkReadin
 
             if (!empty($this->insertData)) {
                 if ($this->action === 'override') {
+                    $validStudentIds = array_column($this->insertData, 'student_id');
                     DB::table('skillreport_skilltype_termtype_mapping')
                         ->where('school_id', $this->school_id)  
                         ->where('skill_report_id', $this->skillId)
                         ->where('term_master_id', $this->termMasterId)
-                        ->whereIn('student_id', $studentIds)
+                        ->whereIn('student_id', $validStudentIds)
                         ->delete();
                 }
 

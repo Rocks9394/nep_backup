@@ -120,7 +120,7 @@
     </div>
 
 
-    <div class="">
+    <div class="mt-3">
 
         <div class="form-check">
             <input class="form-check-input @error('privacy_policy') is-invalid @enderror" type="checkbox" id="privacy_policy" name="privacy_policy" value="1"  {{ old('privacy_policy') ? 'checked' : '' }} >

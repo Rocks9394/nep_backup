@@ -30,7 +30,7 @@
                                             <!-- <span class="back-txt">Back</span> -->
                                         </a>
                                     
-                                        <h1 class="mt-2 mt-md-0 ml-md-4 mb-0">{{$title}}</h1>
+                                        <h1 class="mt-2 mt-md-0 px-4 ml-md-4 mb-0">{{$title}}</h1>
                                     </div>
                                 </div>
                                 <!-- Success message -->
@@ -85,7 +85,7 @@
                                         <div class="row">
                                             <div class="col-12">
                                                 <div class="w-100 studs-list my-4">
-                                                    <h3 class="list-heading mb-4" style="display:none" id="student-map-id">Student Map with Sport</h3>
+                                                    <h3 class="list-heading text-center mb-4" style="display:none" id="student-map-id">Student Map with Sport</h3>
                                                     <ul id="student_id" class="map-student">
                                                     </ul>
                                                 </div>

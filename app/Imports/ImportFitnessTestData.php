@@ -276,11 +276,12 @@ class ImportFitnessTestData implements ToCollection, WithHeadingRow, WithChunkRe
             if (!empty($this->insertData)) {
 
                 if ($this->action === 'override') {
+                    $validStudentIds = array_column($this->insertData, 'StudentID');
                     DB::table('SeniorTestResults')
                         ->where('SchoolID', $this->school_id)
                         ->where('TestTypeID', $this->skillId)
                         ->where('TermId', $this->termMasterId)
-                        ->whereIn('StudentID', $studentIds)
+                        ->whereIn('StudentID', $validStudentIds)
                         ->delete();
                 }
                 

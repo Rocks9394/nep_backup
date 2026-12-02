@@ -171,10 +171,17 @@ class MapStudentController extends Controller
 		$custm_cls_id  = $myArray[0];
 		$class_id      = $myArray[1];
 
+		$year = date('Y');
+		$month = date('m');
+		$academicYear = ($month >= 4)
+			? $year . '-' . ($year + 1)
+			: ($year - 1) . '-' . $year;
+
 		// Retrieve students according to class
 		$gtstud = DB::table('students')
 			->select('students.id', 'student_name')
 			->where('school_id', $school_id)
+			->where('academic_year', $academicYear)
 			->where('custom_class_id', $custm_cls_id)
 			->where('class_id', $class_id)
 			->where('status', 'active')

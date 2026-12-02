@@ -108,6 +108,7 @@ Route::prefix('school')->group(function(){
 
 	//Add Students
 	Route::post('getclasssection', [SchoolRecordController::class, 'getClassSection'])->name('getclasssection'); //Ok
+	Route::post('addnewsection', [SchoolRecordController::class, 'AddSection'])->name('add.new.section'); //Ok
 	Route::post('addstudent',[SchoolRecordController::class, 'addStudent'])->name('addstudent'); //Ok
 	Route::post('edit-student-details', [SchoolRecordController::class, 'EditStudentDetails'])->name('edit.student.details');  //OK
 	Route::post('update-email',[SchoolRecordController::class, 'updateEmailId'])->name('update.email'); //Ok

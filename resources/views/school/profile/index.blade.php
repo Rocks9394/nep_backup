@@ -16,7 +16,7 @@
 <div class="container">
 	<div class="t-mrg2 mb-5 pb-5">
 
-		<div class="all-chaptr-cards mb-4" style="margin: 0;">
+		<div class="all-chaptr-cards" style="margin: 0;">
 			<div class="row">
 				<x:back-button title="{{$title}}" >
 				</x:back-button>
@@ -255,10 +255,11 @@
 
 						{{-- School Admin / Principal Contact & Signature --}}
 
-						<h2 class="mt-4">School Admin Details</h2>					
-						<div class="row">
+						<h5 class="mt-4">School Admin Details</h5>
+
+					    <div class="row">
 							<div class="form-group col-md-3">
-								<label for="principalName">HM/Principal <span class="text-danger">*</span></label>
+								<label for="principalName">Principal/HM <span class="text-danger">*</span></label>
 								<input type="text" class="form-control @error('principalName') is-invalid @enderror" 
 									id="principalName" name="principalName" value="{{ old('principalName') ?? $schoolData->p_name ?? '' }}">
 								@error('principalName')
@@ -272,14 +273,14 @@
 								@error('principalEmail') <div class="invalid-feedback">{{ $message }}</div>
 								@enderror
 							</div>
-							<div class="col-md-3">
+							<div class="col-md-2">
 								<label for="principalContact">Principal Contact Number</label>
 								<input type="text" class="form-control @error('principal_contact') is-invalid @enderror"  id="principalContact" name="principal_contact"    value="{{ old('p_contact') ?? $schoolData->p_contact ?? '' }} ">
 								@error('principal_contact') 
 									<div class="invalid-feedback">{{ $message }}</div> 
 								@enderror
 							</div>
-							<div class="form-group col-md-3">
+							<div class="form-group col-md-2">
 								<label for="gender">Gender <span class="text-danger">*</span></label>
 								<select name="gender" id="gender" class="form-control @error('gender') is-invalid @enderror">
 									<option value="3">Select</option>
@@ -291,28 +292,28 @@
 									<div class="invalid-feedback">{{ $message }}</div>
 								@enderror
 							</div>
+							
+							<div class="form-group col-md-2">
+								<label for="schoolAdminDesignation">Designation <span class="text-danger">*</span></label>
+								<select name="schoolAdminDesignation" id="schoolAdminDesignation" 
+										class="form-control @error('schoolAdminDesignation') is-invalid @enderror">
+									<option value="0">Select</option>
+									<option value="HM" {{ $schoolData->p_designation == 'HM' ? 'selected' : '' }}>HM</option>
+									<option value="Principal" {{ $schoolData->p_designation == 'Principal' ? 'selected' : '' }}>Principal</option>
+								</select>
+								@error('schoolAdminDesignation')
+									<div class="invalid-feedback">{{ $message }}</div>
+								@enderror
+							</div>
 						</div>
 
-
 						<div class="form-group">
-							<div class="row align-items-end">
-								
-								<div class="form-group col-md-2">
-									<label for="schoolAdminDesignation">Designation <span class="text-danger">*</span></label>
-									<select name="schoolAdminDesignation" id="schoolAdminDesignation" 
-											class="form-control @error('schoolAdminDesignation') is-invalid @enderror">
-										<option value="0">Select</option>
-										<option value="HM" {{ $schoolData->p_designation == 'HM' ? 'selected' : '' }}>HM</option>
-										<option value="Principal" {{ $schoolData->p_designation == 'Principal' ? 'selected' : '' }}>Principal</option>
-									</select>
-									@error('schoolAdminDesignation')
-										<div class="invalid-feedback">{{ $message }}</div>
-									@enderror
-								</div>								
+							<div class="row">							
 
-								<div class="form-group col-md-3">
-									<label for="profilePicture">Profile Picture</label>
-									<input class="form-control @error('profile_picture') is-invalid @enderror" type="file" accept=".jpg,.jpeg,.png" id="profilePicture" name="profilePicture" onchange="previewImage(event)">
+								<div class="form-group col-md-4">
+									<label for="profilePicture">Profile Picture <span class="text-info small">(Allowed: JPG, JPEG, PNG, WEBP | Max: 1 MB)</span></label>
+									<input class="form-control @error('profile_picture') is-invalid @enderror" type="file" accept=".jpg,.jpeg,.png" id="profilePicture" name="profilePicture" onchange="previewImage(event); validateFile(this, 300);">
+									<span class="img-error text-danger"></span>
 									@error('profile_picture')
 										<div class="invalid-feedback">{{ $message }}</div>
 									@enderror
@@ -326,9 +327,10 @@
 									@endif
 								</div>
 
-								<div class="form-group col-md-3">
-									<label for="principalSign">Upload Signature</label>
-									<input class="form-control @error('principal_signature') is-invalid @enderror" type="file" accept=".jpg,.jpeg,.png" id="principalSign" name="principal_signature" onchange="previewImage(event)">
+								<div class="form-group col-md-4">
+									<label for="principalSign">Upload Signature <span class="text-info small">(Allowed: JPG, JPEG, PNG, WEBP | Max: 300 KB)</span></label>
+									<input class="form-control @error('principal_signature') is-invalid @enderror" type="file" accept=".jpg,.jpeg,.png" id="principalSign" name="principal_signature" onchange="previewImage(event); validateFile(this, 300);">
+									<span class="img-error text-danger"></span>
 									@error('principal_signature')
 										<div class="invalid-feedback">{{ $message }}</div>
 									@enderror
@@ -342,6 +344,64 @@
 									@endif
 								</div>
 							</div>
+						</div>
+						
+						<h5 class="mt-4">P.E. Head Details</h5>
+						<div class="form-group">
+							<div class="row align-items-end">
+								<div class="col-md-2">
+									<label for="hodName">HOD Name <span class="text-danger">*</span></label>
+									<input type="text" class="form-control @error('hodName') is-invalid @enderror" 
+										id="hodName" name="hodName" value="{{ $hod['name'] ?? '' }}">
+									@error('hodName')
+										<div class="invalid-feedback">{{ $message }}</div>
+									@enderror	
+								</div>
+
+								<div class="col-md-3">
+									<label for="hodEmail">Email </label>
+									<input type="email" class="form-control @error('hodEmail') is-invalid @enderror"
+										id="hodEmail" name="hodEmail" value="{{ $hod['email'] ?? '' }}">
+									@error('hodEmail')
+										<div class="invalid-feedback">{{ $message }}</div>
+									@enderror
+								</div>
+
+								<div class="col-md-2">
+									<label for="hodContact">HOD Contact</label>
+									<input type="text" class="form-control @error('hodContact') is-invalid @enderror"
+										id="hodContact" name="hodContact" value="{{ $hod['contact'] ?? '' }}">
+									@error('hodContact')
+										<div class="invalid-feedback">{{ $message }}</div>
+									@enderror
+								</div>
+
+								<div class="col-md-3">
+									<label for="hodSignature">PE Signature <span class="text-info small">(Allowed: JPG, JPEG, PNG, WEBP | Max: 300 KB)</span></label>
+									<input class="form-control @error('hod_signature') is-invalid @enderror"
+										type="file" accept=".jpg,.jpeg,.png"
+										id="hodSignature" name="hod_signature"
+										onchange="previewImage(event); validateFile(this, 300);">
+									<span class="img-error text-danger"></span>
+									@error('hod_signature')
+										<div class="invalid-feedback">{{ $message }}</div>
+									@enderror
+								</div>
+
+								<div class="col-md-2 d-flex justify-content-center">
+									@if($schoolData->hod_sign)
+										<img src="{{ asset('assets/uploads/hod-signatures/' . $schoolData->hod_sign) }}"
+											id="hodsignaturePreview"
+											class="preview-img img-thumbnail"
+											style="max-height: 80px;">
+									@else
+										<img id="hodsignaturePreview"
+											class="preview-img img-thumbnail d-none"
+											style="max-height: 80px;">
+									@endif
+								</div>
+
+							</div>					
 						</div>
 
 

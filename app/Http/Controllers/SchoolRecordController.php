@@ -379,7 +379,9 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
     			'users.position as p_designation',
     			'users.gender as p_gender',
     			'usermetas.signature',
-				'users.profile_picture'
+				'users.profile_picture',
+    			'usermetas.hod_sign',
+    			'usermetas.shortinfo'
     		)
 
     		->join('users','users.id','=', 'school_reference.school_user_id')
@@ -399,6 +401,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				$academicYear = $year . '-' . ($year + 1);
 			}
 
+			$hod = json_decode($schoolData->shortinfo, true);
 
 			$terms = DB::table('term_masters')
 				->select('id', 'term_name', 'academic_year','academic_year_start','academic_year_end', 'term_start_date', 'term_end_date')
@@ -407,7 +410,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				->where('academic_year', $academicYear)
 				->get();
 
-		return view('school.profile.index', compact('title','board_list','regions','states', 'districts', 'schoolData', 'academicYear', 'terms'));
+		return view('school.profile.index', compact('title','board_list','regions','states', 'districts', 'schoolData', 'academicYear', 'terms', 'hod'));
     }
 
 
@@ -426,25 +429,30 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			'school_email' => 'nullable|email',
 			'school_contact' => 'nullable|digits:10',
 			'school_url' => 'nullable|string',
-			'school_address' => 'required|string',
-			
-			'principalName' => 'required|string',
-			'principalEmail' => 'required|email',
+			'school_address' => 'required|string',			
+			'principalName' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z]+\.?(?:[ .\'][a-zA-Z]+)*$/'],
+			'principalEmail' => 'required|email:rfc,dns',
 			'schoolAdminDesignation' => 'required',
-
 			'gender' => 'required',
 			'principal_contact' => 'nullable|string',
 
-			'school_logo' => 'nullable|image|mimes:jpg,jpeg,png|max:1024',
-			'principal_signature' => 'nullable|file|image|mimes:jpg,jpeg,png|max:300',
-			'profilePicture' => 'nullable|file|image|mimes:jpg,jpeg,png|max:2048',
+			'hodName' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z]+\.?(?:[ .\'][a-zA-Z]+)*$/'],
+			'hodEmail' => 'nullable|email:rfc,dns',
+			'hodContact' => 'nullable|digits:10',
+
+			'school_logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|no_jfif|max:1024',
+			'principal_signature' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|no_jfif|max:300',
+			'hod_signature' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|no_jfif|max:300',
+			'profilePicture' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:1024',
 
 			// 'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/']
 
 		],[
 			'principal_signature.max' => 'The principal\'s signature must not exceed 300KB.',
+			'hod_signature.max' => 'The HOD\'s signature must not exceed 300KB.',
 			'school_logo.max' => 'School logo size must be less than 1MB',
-			'profilePicture.max' => 'Profile image must be smaller than 2MB'
+			'profilePicture.max' => 'Profile image must be smaller than 1MB',
+			'*.no_jfif' => 'JFIF images are not allowed.',
 		]);
 		
 
@@ -455,6 +463,12 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		}
 
 		$districts = DB::table('districts')->where('id', $request->district)->value('name');
+
+		$hodDetails = json_encode([
+			'name'    => $request->hodName,
+			'email'   => $request->hodEmail,
+			'contact' => $request->hodContact,
+		]);
 	
 		$academicYear = $request->input('academic_year');
 		$academicYearStart = Carbon::parse($request->input('academic_year_start'))->startOfDay();
@@ -502,8 +516,6 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			}
 		}
 		
-
-
         DB::table('schools')->where('id', $id)->update([
             // 'school_name'     => $request->school_name,
             'school_email'    => $request->school_email,
@@ -515,7 +527,6 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
             'state'           => $stateName,
             'district'        => $districts,
             'city'            => $request->city,
-
             'school_principal'=> $request->principalName,
             'shift'         => $request->school_shift,
         ]);
@@ -537,7 +548,8 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
             'school_name' 	=> $request->school_name,
             'gender'    	=> $request->gender,
             'dob'           => $request->dob ?? '',
-			'updated_at' => Now(),
+			'shortinfo'		=> $hodDetails,
+			'updated_at' => Now()
         ]);
 
 
@@ -555,15 +567,13 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 	        ]);
         }
 
-
-
-
         if ($request->hasFile('principal_signature')) {
             $signaturePath = $this->resizeAndSaveImage($request->file('principal_signature'), 100, 'signatures' , $id);
             DB::table('usermetas')->where('user_id', $userId)->update([
 	            'signature' => $signaturePath,
 	        ]);
         }
+		
 
 		return redirect()->route('update.profile')->with([
 			'success' => 'School Records updated successfully.',
@@ -571,17 +581,24 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		]);
     }
 
-	private function resizeAndSaveImage($file, $height, $folder, $id)
-	{
-		$path = public_path("assets/uploads/{$folder}/");
-
+	private function resizeAndSaveImage($file, $height, $folder, $id){	
+		$path = public_path("assets/uploads/{$folder}/");		
 		if (!file_exists($path)) {
 			mkdir($path, 0777, true);
 		}
 
+		foreach (glob($path . $id . '_*') as $oldImage) {
+			if (is_file($oldImage)) {
+				unlink($oldImage);
+			}
+		}
+
 		$extension = strtolower($file->getClientOriginalExtension());
-		$filename = $id . '_' . $folder . '.' . $extension;
+		$timestamp = date('Ymd_His');
+		$filename = $id . '_picture_' . $timestamp . '.' . $extension;
 		$destination = $path . $filename;
+
+		// echo "<pre>"; print_r($destination);exit();
 
 		switch ($extension) {
 			case 'jpg':
@@ -597,6 +614,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			default:
 				throw new \Exception("Unsupported file type: $extension");
 		}
+
 
 		$origWidth = imagesx($src);
 		$origHeight = imagesy($src);
@@ -756,6 +774,8 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		}
 
 		$classList = $classList->sortBy('orders')->values();
+		
+		// echo "<pre>"; print_r($classList);exit();
 
 		$classList->prepend((object)[
 	        'class_id' => '',
@@ -826,6 +846,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 			'student_rpwd_mapping.anthropo_wt_id',
 			'students.created_at',
 			'students.academic_year',
+			'students.apaarId',
 			'students.email_flag',
 			DB::raw("CASE 
                     WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
@@ -1295,6 +1316,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				'rollno' => $request->editStudentRollno,
 				'status' => $request->editStudentStatus,
 				'is_pwd' => $request->is_pwd,
+				'apaarId' => $request->editStudentapaarId,
 				'updated_at' => now(),
 			]);
 
@@ -1456,13 +1478,26 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
    	 * Update Email id
    	 * */
 	public function updateEmailId(Request $request){
+		$validator = Validator::make($request->all(), [
+			'student_id' => 'required|integer|exists:students,id',
+			'email' => 'required|email:rfc,dns|max:255',
+		], [
+			'student_id.required' => 'Student ID is required.',
+			'student_id.exists' => 'Student record not found.',
+			'email.required' => 'Please enter an email address.',
+			'email.email' => 'Please enter a valid email address.',
+			'email.max' => 'Email address cannot exceed 255 characters.',
+		]);
+
+		if ($validator->fails()) {
+			return response()->json([
+				'status' => 'fail',
+				'message' => $validator->errors()->first(),
+				'errors' => $validator->errors()
+			], 422);
+		}
 
 		try {
-			$request->validate([
-				'email' => 'required|email'
-			]);
-
-			$studentId = $request->student_id;
 			$email = $request->email;
 			$student = DB::table('students')->where('id', $studentId)->first();
 			// Update Email
@@ -1479,30 +1514,110 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				'message' => 'Email Id updated successfully.'
 			]);
 
-		} catch (\Exception $e) {
+		} catch (Throwable $e) {
 
 			return response()->json([
 				'status' => 'fail',
-				'message' => 'Something went wrong. Please try again.'
-			]);
+				'message' => 'Unable to update email address. Please try again later.'
+			], 500);
 		}
 	}
+
+	/**
+	 * Add New Section
+	 * **/
+	public function AddSection(Request $request){
+		$messages = [
+			'section.regex' => 'Section can only contain letters, numbers and single spaces.',
+		];
+
+		$validator = Validator::make($request->all(), [
+			'classId' => 'required',
+			'section' => [
+				'required',
+				'regex:/^[a-zA-Z0-9]+([ -][a-zA-Z0-9]+)*$/',
+			],
+		], $messages);
+
+		if ($validator->fails()) {
+			return response()->json([
+				'status' => false,
+				'message' => $validator->errors()->first()
+			]);
+		}
+
+		try {
+
+			$userId = Auth::user()->id;
+
+			$schoolId = DB::table('school_reference')
+				->where('school_user_id', $userId)
+				->where('status', 1)
+				->value('school_id');
+
+			if (!$schoolId) {
+				return response()->json([
+					'status' => false,
+					'message' => 'School not found.'
+				]);
+			}
+
+			$checkExistingSection = ScustomClass::where('school_id', $schoolId)
+				->where('class_id', $request->classId)
+				->where('section', $request->section)
+				->exists();
+
+			if ($checkExistingSection) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Section already exists.'
+				]);
+			}
+
+			$nomenclature = ScustomClass::where('class_id', $request->classId)->where('school_id', $schoolId)->value('nomenclature');
+            $maxOrder = ScustomClass::where('school_id', $schoolId)->max('orders') ?? 0;
+            $customClass = ScustomClass::create([
+                'school_id' => $schoolId,
+                'class_id' => $request->classId,
+                'section' => $request->section,
+                'nomenclature' => $nomenclature ?? 'Class ' . $request->classId,
+                'orders' => $maxOrder + 1,
+                'status' => 1,
+            ]);
+
+			return response()->json([
+				'status' => true,
+				'section' => $request->section,
+				'message' => 'Section added successfully.'
+			]);
+
+		} catch (\Exception $e) {
+
+			\Log::error('Add Section Error: ' . $e->getMessage());
+
+			return response()->json([
+				'status' => false,
+				'message' => 'Something went wrong. Please try again.'
+			], 500);
+		}
+	}
+
 
    	/**
    	 * Add or Register New Student Student.
    	 * */
    	public function addStudent(Request $request){
 
-
    		$rules = [
-		    'student_name'  => 'required|string|max:100|regex:/^[a-zA-Z][a-zA-Z\s.]*$/u',		    				
-		    'studentuid'    => 'required|min:8',
-		    'email'         => 'required|email|max:255',
-		    'gender'        => 'required|in:Male,Female',
+		    'student_name'  => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z]+\.?(?:[ .\'][a-zA-Z]+)*$/'],		    				
+		    'studentuid'    => 'required|min:5|max:250',
+		    'email'         => 'required|email:rfc,dns|max:255',
+		    'gender' 		=> 'required|in:Male,Female,Transgender',
 		    'dob'           => 'required|date',
 		    'section'       => 'required|not_in:0',
-		    'class'         => 'required|not_in:0',
-		    'rollno'        => ['required', 'alpha_num','digits_between:1,4',
+		    'class'         => 'required|not_in:0',			
+			'apaarId' 		=> 'nullable|digits:12',
+		    'rollno'        => ['required', 'numeric', 'min:1', 'max:999999',
 		    function ($attribute, $value, $fail) use ($request) {
 		        $exists = Sstudent::where('class_id', $request->input('class'))->where('school_id', $request->input('schools_id'))->where('academic_year', '2026-2027')->where('section_id', $request->input('section'))->where('rollno', $value)->value('student_name');
 
@@ -1511,11 +1626,9 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		            }
 		        }
 		    ],
-
-		    // 'student_uid'   => ['required', 'digits_between:1,12',
 		     'student_uid'   => ['required',
 		        function ($attribute, $value, $fail) use ($request) {
-		            $existingStudent = Sstudent::where('student_uid', $value) ->where('school_id', $request->input('schools_id'))->where('academic_year', '2026-2027')->first();
+		            $existingStudent = Sstudent::where('student_uid', $value) ->where('school_id', $request->input('schools_id'))->where('academic_year', '2026-2027')->whereNotIn('status',['deactivated','inactive'])->first();
 		            if ($existingStudent) {
 		                $fail('The registration number is already assigned to : ' . ucfirst($existingStudent->student_name));
 		            }
@@ -1552,9 +1665,8 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		    'section.required'      => 'Please assign class section',
 
 		    'rollno.required'       => 'Please assign roll number to the student',
-		    'rollno.alpha_num'      => 'Roll Number can only contain letters and numbers.',
-		    'rollno.digits_between' => 'Roll number should be between 1 and 4 digits',
-
+		    'rollno.numeric'      	=> 'Roll number must be a number.',
+		    'rollno.max' 			=> 'Roll number cannot exceed 999999.',
 		    'studentuid.required'   => 'Please provide student user id',
 		    'studentuid.min'        => 'Student user id must be at least 8 characters',
 		];
@@ -1607,20 +1719,10 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 	                'email_id'      => $request->post('email'),
 	                'rollno'        => $request->post('rollno'),
 	                'status'        => $request->post('status'),
-					'is_pwd' => 	$request->is_pwd_add,
+					'is_pwd'		 => $request->is_pwd_add,
 					'academic_year' => $academicYear,
+					'apaarId' 		=> $request->post('apaarId'),
 	            ]);
-
-				DB::table('students_meta')->Insert(
-					[	'student_id' => $data->id,
-						'is_pwd' => $request->is_pwd_add,
-						'anthropometric_height' =>$request->height_measurement_add,
-						'anthropometric_weight' =>$request->weight_measurement_add,
-						'disability_types' => $disabilities ? json_encode($disabilities) : null,
-						'updated_at' => now(),
-						'created_at' => now(),
-					]
-				);
 
 				if($request->is_pwd_add == 1){
 
@@ -1633,7 +1735,8 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				}
 
 	            $className = Sclass::find($data->class_id)->value('name');
-	            return response()->json([
+
+				return response()->json([
 	                'className' => $className,
 	                'data' => $data,
 	                'student_name' => $request->post('student_name'),
@@ -1649,12 +1752,18 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 	                'message' => 'Selected section for this class is not available'
 	            ]);
 	        }
-	    } catch (\Exception $e) {
-	        return response()->json([
-	            'status' => 'fail',
-	            'message' => 'Failed to add student: ' . $e->getMessage()
-	        ]);
-	    }
+	    } catch (\Throwable $e) {
+			\Log::error('Student registration error', [
+				'message' => $e->getMessage(),
+				'file' => $e->getFile(),
+				'line' => $e->getLine()
+			]);
+
+			return response()->json([
+				'status' => 'fail',
+				'message' => 'Failed to add student. Please try again.'
+			], 500);
+		}
    	}
 
    	/**
@@ -1666,7 +1775,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 		$schoolId = DB::table('school_reference')->where('school_user_id',$userId)->where('status', 1)->value('school_id');
 
    		if($request->ajax()){
-   			$classAndSection = ScustomClass::where('school_id',$schoolId)->where('class_id',$request->post('classId'))->select('section')->groupBy('section')->get();
+   			$classAndSection = ScustomClass::where('school_id',$schoolId)->where('class_id',$request->post('classId'))->select('section')->groupBy('section')->orderBy('section', 'asc')->get();
 			return response()->json(['status' => 'success', 'data' => $classAndSection]);
    			echo $html;
    		}
@@ -2551,7 +2660,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 				        'school_code' => strtoupper(trim($row['school_code'])),
 				    ];
 				}, $chunk);
-
+				
 		        /*
 		        $alreadyPaid= DB::table('students')
 		        ->where('school_id', (string) $schoolId)
@@ -3267,9 +3376,16 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 	 * */
 	public function getStudentAccordingToClass(Request $request)
 	{
+		$year = date('Y');
+		$month = date('m');
+		$academicYear = ($month >= 4)
+			? $year . '-' . ($year + 1)
+			: ($year - 1) . '-' . $year;
 
+		$SstudentDetail = Sstudent::where('school_id', $request->school_id)
+		->where('custom_class_id', $request->custom_class_id)
+		->where('academic_year', $academicYear)->get();
 
-		$SstudentDetail = Sstudent::where('school_id', $request->school_id)->where('custom_class_id', $request->custom_class_id)->get();
 		if(count($SstudentDetail)>0)
 		{
 			return Response::json(array('success'=>true, 'studentList'=>$SstudentDetail));
@@ -3595,10 +3711,10 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
 
         $validator = Validator::make($request->all(), [
-            'trainerName' => 'required|string|max:255',
+			'trainerName' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z]+\.?(?:[ .\'][a-zA-Z]+)*$/'],
             'gender' => 'required|in:Male,Female,Transgender',
-            'qualification' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'qualification' => 'required|string|regex:/^[a-zA-Z0-9\s.,\-&\/()]+$/|max:255',
+            'email' => 'required|email:rfc,dns|unique:users,email',
             'mobile' => 'required|unique:users,phone|digits:10',
             'state' => 'required|integer|exists:states,id',
             'district' => 'required|integer|exists:districts,id',

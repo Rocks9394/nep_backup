@@ -110,7 +110,7 @@ class FillDartController extends Controller
 
         $studentCategoryCounts = DB::table('students')
             ->where('school_id', $schoolId)
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'promoted'])
             ->where('academic_year', $academicYear)
             ->selectRaw("
 				COUNT(CASE WHEN is_pwd = '0' THEN 1 END) as normal_students,

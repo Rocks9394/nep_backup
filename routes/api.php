@@ -166,3 +166,21 @@ Route::post('getsportsactivity', [App\Http\Controllers\Api\GetActivityController
 //
 
 */
+
+
+
+
+Route::prefix('rn-test')->group(function () {
+
+	Route::get('/', function(){
+		return response()->json([
+            'message' => 'Api Working Successfully.',
+        ], 201);
+	});
+
+    Route::get('/students', [App\Http\Controllers\Api\RnTestController::class, 'students']);
+    Route::get('/students/{id}', [App\Http\Controllers\Api\RnTestController::class, 'student']);
+    Route::post('/assessments', [App\Http\Controllers\Api\RnTestController::class, 'storeAssessment']);
+    Route::get('/assessments', [App\Http\Controllers\Api\RnTestController::class, 'assessments']);
+});
+
