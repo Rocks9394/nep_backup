@@ -108,13 +108,21 @@
 
     <nav class="navbar navbar-light top_nav_bar px-0 cwsn">
         <div class="container d-flex justify-content-between w-100">
-            <div class="ms-0 ml-sm-0">
+            <div class="ms-5 ml-sm-0">
             <!-- Left Logo -->
             <?php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  ?>
 
             <?php if(!empty($SchoolDetails)): ?>
                 <?php if($SchoolDetails->logo): ?>
-                    <img src="<?php echo e(asset('assets/uploads/logos/' . $SchoolDetails->logo)); ?>" style="height:42px; padding:0;">
+                    <?php if(auth()->guard('sstudent')->check()): ?>
+                    <a href="<?php echo e(route('student.dashboard')); ?>"></a>
+                        <img src="<?php echo e(asset('assets/uploads/logos/' . $SchoolDetails->logo)); ?>" style="height:42px; padding:0;">
+                    </a>
+                    <?php else: ?>
+                    <a href="<?php echo e(route('filldart.dashboard')); ?>">
+                        <img src="<?php echo e(asset('assets/uploads/logos/' . $SchoolDetails->logo)); ?>" style="height:42px; padding:0;">
+                    </a>
+                    <?php endif; ?>
                 <?php else: ?>
                     <p>School: <?php echo e($SchoolDetails->school_name); ?> <?php if($SchoolDetails->school_code): ?>| <?php echo e($SchoolDetails->school_code); ?><?php endif; ?></p>
                 <?php endif; ?>

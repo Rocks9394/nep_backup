@@ -87,173 +87,180 @@
     </script>
 <?php endif; ?>
 
+
 <div class="container">
-	<div class="t-mrg2 mb-5 pb-5">
-		<div class="all-chaptr-cards mb-4" style="margin: 0;">
-			<div class="row">
-				<?php if (isset($component)) { $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.back-button','data' => ['title' => ''.e($title).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('back-button'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['title' => ''.e($title).'']); ?>
-					 <?php $__env->slot('actionsOutside', null, []); ?> 			        	
-						<div class="btn-group toggle-btns" role="group" aria-label="Test Status Toggle">
-                            <button type="button" class="btn btn-outline-primary btn-sm" id="btn-all" data-value="all">All</button>
-                            <button type="button" class="btn btn-outline-primary btn-sm active" id="btn-remaining" data-value="remaining">Incomplete</button>
-                        </div>
-				     <?php $__env->endSlot(); ?>
-				 <?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
-<?php $attributes = $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
-<?php unset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
-<?php $component = $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
-<?php unset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
-<?php endif; ?>
-			</div>
-		</div>
-        <div class="row text-center justify-content-md-center mt-5 mt-lg-4">
-            <div class="col-12 col-md-12 col-lg-12">
-                <div class="all-tests mb-5" id="accordionContainer">                          
-                    
-                    <!-- Item 1 (Expanded by default) -->
-                    <h4 class="test-cat d-flex justify-content-between" 
-                        data-bs-toggle="collapse" 
-                        data-bs-target="#juniorDataList" 
-                        role="button" 
-                        aria-expanded="true" 
-                        aria-controls="juniorDataList" 
-                        style="cursor: pointer;">
-                        <div>Development Skills for Age 5-8 (Class 1-3)</div>          
-                        <div>
-                            <!-- Plus icon (transforms into dash/minus via CSS when expanded) -->
-                            <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
-                        </div>
-                    </h4>
+    <div class="t-mrg2 mb-5 pb-5">
+        <div class=" all-chaptr-cards" style="margin: 0;">
+            <div class="row">
+                <div class="col">
+                    <div class="heading-rw mt-0 mt-md-1 mb-0 p-0">
+                        <?php if(auth()->guard('web')->check()): ?>
 
-                    <div class="collapse show" id="juniorDataList" data-bs-parent="#accordionContainer">
-                        <ul class="list-group mt-0">
-                            <?php $__currentLoopData = $juniorData; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $val): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <li>
-                                    <a href="<?php echo e(route('assessor-app-test', ['TestcategoryId' => $val->TestCategoryID])); ?>">
-                                        <span><?php echo e($val->TestCategoryName); ?></span>
-                                        <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
-                                    </a>
-                                </li>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </ul>
+                        <a href="<?php echo e(route('filldart.dashboard')); ?>" class="back-button">
+                            <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
+                                </svg>
+                            </span>
+                        </a>
+
+                        <?php elseif(auth()->guard('sstudent')->check()): ?>
+
+                            <a href="<?php echo e(route('student.dashboard')); ?>" class="back-button">
+                                <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
+                                        </svg>
+                                </span>
+                            </a>
+                        <?php endif; ?>
+                        
+                        <h1 class="mt-2 mt-md-0 px-4 ml-md-4 mb-0"><?php echo e($title); ?></h1>
+                        
                     </div>
+                </div>
+                
 
-                    <br>
-
-                    <!-- Item 2 -->
-                    <h4 class="test-cat d-flex justify-content-between" 
-                        data-bs-toggle="collapse" 
-                        data-bs-target="#juniorDataList1" 
-                        role="button" 
-                        aria-expanded="false" 
-                        aria-controls="juniorDataList1" 
-                        style="cursor: pointer;">
-                        <div>Physical Fitness Assessment for Age 5-8 (Class 1-3)</div>
-                        <div>
-                            <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
-                        </div>
-                    </h4>
-
-                    <div class="collapse" id="juniorDataList1" data-bs-parent="#accordionContainer">
-                        <ul class="list-group mt-0">
-                            <?php $__currentLoopData = $juniorData1; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key1 => $val1): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <li>
-                                    <a href="<?php echo e(route('assessor.app.physical.test', ['TestcategoryId' => $val1->TestCategoryID])); ?>">
-                                        <span><?php echo e($val1->TestCategoryName); ?></span>
-                                        <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
-                                    </a>
-                                </li>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>    
-                        </ul>
+                <div class="col-auto">
+                    <div class="btn-group toggle-btns" role="group" aria-label="Test Status Toggle">
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="btn-all" data-value="all">All</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm active" id="btn-remaining" data-value="remaining">Incomplete</button>
                     </div>
-
-                    <br>
-
-                    <!-- Item 3 -->
-                    <h4 class="test-cat d-flex justify-content-between" 
-                        data-bs-toggle="collapse" 
-                        data-bs-target="#seniorDataList" 
-                        role="button" 
-                        aria-expanded="false" 
-                        aria-controls="seniorDataList" 
-                        style="cursor: pointer;">
-                        <div>Physical Fitness Assessment for Age 9-18 (Class 4-12)</div>
-                        <div>
-                            <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
-                        </div>
-                    </h4>
-
-                    <div class="collapse" id="seniorDataList" data-bs-parent="#accordionContainer">
-                        <ul class="list-group mt-0">
-                            <?php $__currentLoopData = $seniorData; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $keys => $vals): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <li>
-                                    <?php if($vals->TestCategoryID == 3): ?>
-                                        <a href="<?php echo e(route('assessor.app.physical.senior.test', ['TestcategoryId' => $vals->TestCategoryID, 'SeniorBMI'=>True])); ?>">
-                                            <span><?php echo e($vals->TestCategoryName); ?> </span>
-                                            <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
-                                        </a>
-                                    <?php else: ?>
-                                        <a href="<?php echo e(route('assessor.app.physical.test', ['TestcategoryId' => $vals->TestCategoryID])); ?>">
-                                            <span><?php echo e($vals->TestCategoryName); ?> </span>
-                                            <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
-                                        </a>  
-                                    <?php endif; ?>
-                                </li>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </ul>
-                    </div>
-
-                    <br>
-
-                    <!-- Item 4 -->
-                    <h4 class="test-cat d-flex justify-content-between" 
-                        data-bs-toggle="collapse" 
-                        data-bs-target="#cwsnDataList" 
-                        role="button" 
-                        aria-expanded="false" 
-                        aria-controls="cwsnDataList" 
-                        style="cursor: pointer;">
-                        <div>Physical Fitness Assessment for CWSN (Class 5-12)</div>
-                        <div>
-                            <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
-                        </div>
-                    </h4>
-
-                    <div class="collapse" id="cwsnDataList" data-bs-parent="#accordionContainer">
-                        <ul class="list-group mt-0">                        
-                            <?php $__currentLoopData = $cwsnCategory; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <?php $encrypted = encrypt($category->TestCategoryID); ?>
-                                <li>
-                                    <a href="<?php echo e(route('assessor.cwsn.category', ['TestcategoryId' => $encrypted])); ?>">
-                                        <span><?php echo e($category->TestCategoryName); ?></span>
-                                        <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
-                                    </a>
-                                </li>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>                    
-                        </ul>
-                    </div>
-
                 </div>
             </div>
+            <div class="row text-center justify-content-md-center mt-5 mt-lg-4">
+                <div class="col-12 col-md-12 col-lg-12">
+                    <div class="all-tests mb-5" id="accordionContainer">                          
+                        
+                        <!-- Item 1 (Expanded by default) -->
+                        <h4 class="test-cat d-flex justify-content-between" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#juniorDataList" 
+                            role="button" 
+                            aria-expanded="true" 
+                            aria-controls="juniorDataList" 
+                            style="cursor: pointer;">
+                            <div>Development Skills for Age 5-8 (Class 1-3)</div>          
+                            <div>
+                                <!-- Plus icon (transforms into dash/minus via CSS when expanded) -->
+                                <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
+                            </div>
+                        </h4>
+
+                        <div class="collapse show" id="juniorDataList" data-bs-parent="#accordionContainer">
+                            <ul class="list-group mt-0">
+                                <?php $__currentLoopData = $juniorData; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $val): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <li>
+                                        <a href="<?php echo e(route('assessor-app-test', ['TestcategoryId' => $val->TestCategoryID])); ?>">
+                                            <span><?php echo e($val->TestCategoryName); ?></span>
+                                            <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
+                                        </a>
+                                    </li>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </ul>
+                        </div>
+
+                        <br>
+
+                        <!-- Item 2 -->
+                        <h4 class="test-cat d-flex justify-content-between" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#juniorDataList1" 
+                            role="button" 
+                            aria-expanded="false" 
+                            aria-controls="juniorDataList1" 
+                            style="cursor: pointer;">
+                            <div>Physical Fitness Assessment for Age 5-8 (Class 1-3)</div>
+                            <div>
+                                <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
+                            </div>
+                        </h4>
+
+                        <div class="collapse" id="juniorDataList1" data-bs-parent="#accordionContainer">
+                            <ul class="list-group mt-0">
+                                <?php $__currentLoopData = $juniorData1; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key1 => $val1): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <li>
+                                        <a href="<?php echo e(route('assessor.app.physical.test', ['TestcategoryId' => $val1->TestCategoryID])); ?>">
+                                            <span><?php echo e($val1->TestCategoryName); ?></span>
+                                            <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
+                                        </a>
+                                    </li>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>    
+                            </ul>
+                        </div>
+
+                        <br>
+
+                        <!-- Item 3 -->
+                        <h4 class="test-cat d-flex justify-content-between" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#seniorDataList" 
+                            role="button" 
+                            aria-expanded="false" 
+                            aria-controls="seniorDataList" 
+                            style="cursor: pointer;">
+                            <div>Physical Fitness Assessment for Age 9-18 (Class 4-12)</div>
+                            <div>
+                                <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
+                            </div>
+                        </h4>
+
+                        <div class="collapse" id="seniorDataList" data-bs-parent="#accordionContainer">
+                            <ul class="list-group mt-0">
+                                <?php $__currentLoopData = $seniorData; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $keys => $vals): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <li>
+                                        <?php if($vals->TestCategoryID == 3): ?>
+                                            <a href="<?php echo e(route('assessor.app.physical.senior.test', ['TestcategoryId' => $vals->TestCategoryID, 'SeniorBMI'=>True])); ?>">
+                                                <span><?php echo e($vals->TestCategoryName); ?> </span>
+                                                <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
+                                            </a>
+                                        <?php else: ?>
+                                            <a href="<?php echo e(route('assessor.app.physical.test', ['TestcategoryId' => $vals->TestCategoryID])); ?>">
+                                                <span><?php echo e($vals->TestCategoryName); ?> </span>
+                                                <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
+                                            </a>  
+                                        <?php endif; ?>
+                                    </li>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </ul>
+                        </div>
+
+                        <br>
+
+                        <!-- Item 4 -->
+                        <h4 class="test-cat d-flex justify-content-between" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#cwsnDataList" 
+                            role="button" 
+                            aria-expanded="false" 
+                            aria-controls="cwsnDataList" 
+                            style="cursor: pointer;">
+                            <div>Physical Fitness Assessment for CWSN (Class 5-12)</div>
+                            <div>
+                                <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
+                            </div>
+                        </h4>
+
+                        <div class="collapse" id="cwsnDataList" data-bs-parent="#accordionContainer">
+                            <ul class="list-group mt-0">                        
+                                <?php $__currentLoopData = $cwsnCategory; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <?php $encrypted = encrypt($category->TestCategoryID); ?>
+                                    <li>
+                                        <a href="<?php echo e(route('assessor.cwsn.category', ['TestcategoryId' => $encrypted])); ?>">
+                                            <span><?php echo e($category->TestCategoryName); ?></span>
+                                            <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
+                                        </a>
+                                    </li>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>                    
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            
         </div>
-
-
-        
     </div>
-
 </div>
 <script>
     window.addEventListener('pageshow', function (event) {

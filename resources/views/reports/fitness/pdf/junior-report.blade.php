@@ -755,7 +755,7 @@
     </table>
 
     @else
-         @include('reports.fitness.primary-report') 
+         @include('reports.fitness.pdf.primary-report') 
     @endif
 
     <!-- Page 3 : FMS Test -->
@@ -891,7 +891,7 @@
 
                     <tr>
                         <td style="vertical-align: top;">
-                           @include('reports.fitness.templates.fms-benchmark')
+                           @include('reports.fitness.pdf.templates.fms-benchmark')
                         </td>
                     </tr>
 
@@ -899,14 +899,14 @@
                         <td style="vertical-align:top;">
                             @switch($studentsData->class_id)
                                 @case(18)
-                                    @include('reports.fitness.templates.posture')
+                                    @include('reports.fitness.pdf.templates.posture')
                                     @break
                                 @case(14)
-                                    @include('reports.fitness.templates.olympics-paralympics') 
+                                    @include('reports.fitness.pdf.templates.olympics-paralympics') 
                                     @break
                                 @case(22)
                                 @case(23)
-                                    @include('reports.fitness.templates.daily-routine-table')
+                                    @include('reports.fitness.pdf.templates.daily-routine-table')
                                     @break
                             @endswitch                                   
                         </td>
@@ -1123,7 +1123,7 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="height: 15px;"></td>
+                                    <td style="height: 05px;"></td>
                                 </tr>
 
                                 <tr>
@@ -1511,18 +1511,21 @@
         </tr>
         <!-- Inner page Footer Area (Page 4) -->
         <tr>
-            <td style="height: 20px;"></td>
+            <td style="height: 10px;"></td>
         </tr>
 
         <tr>
             <td>
                 <table border="1" cellpadding="0" cellspacing="0" style="width: 94%; border: 1px solid #F28F0C; font-size: 14px; border-collapse: collapse; color:#333; margin:auto;">
                     <tr>
-                        <td style="padding: 10px 15px; font-size: 14px; color: #000; height:80px; vertical-align:top;">
-                            <h4 style="font-weight: 600;">PE Teacher's Observations and Comments (if any)</h4>                                              
-                            <p style="padding-top:5px; font-size:13px;">
-                                <!-- Area for Report Summary -->
-                            </p>                                                
+                        <td style="font-weight: 600; border: 1px solid #F28F0C; padding: 10px 15px; font-size: 14px; color: #000; height:90px; vertical-align:top;">PE Teacher's Observations and Comments (if any)</td>
+                        <td style="font-weight: 600; padding: 10px 15px; font-size: 14px; color: #000; text-align:center; height:90px; vertical-align:bottom;">
+                            @if($studentsData->hod_sign)
+                                <div style="margin: 10px 0 0 0; text-align:center;">
+                                    <img src="{{ public_path('assets/uploads/hod-signatures/' . $studentsData->hod_sign) }}" alt="" style="height: 70px;">
+                                </div>
+                            @endif
+                            <p>Teacher's Signature</p> 
                         </td>
                     </tr>
                     

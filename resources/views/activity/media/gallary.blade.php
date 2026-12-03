@@ -25,6 +25,25 @@
         box-shadow: none;
     }
 
+    #mediaModal .media-modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 20;
+        width: 32px;
+        height: 32px;
+        padding: 8px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        opacity: 1;
+    }
+
+    #mediaModal .media-modal-close:hover {
+        background-color: #fff;
+        transform: scale(1.05);
+    }
+
     /* Image & video */
     #modalImage, #modalVideo {
         max-height: 80vh;
@@ -398,8 +417,9 @@
 
 <!-- VIEW MODAL -->
 <div class="modal fade" id="mediaModal" tabindex="-1">
+    <button type="button" class="btn-close media-modal-close" data-bs-dismiss="modal" aria-label="Close"></button>
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
+        <div class="modal-content position-relative">
 
             <div class="modal-body text-center position-relative">
 
@@ -779,9 +799,19 @@
 
     $('#mediaModal').on('hidden.bs.modal', function () {
         const video = document.getElementById('modalVideo');
+        const image = document.getElementById('modalImage');
+        const counter = document.getElementById('mediaCounter');
+
         video.pause();
         video.removeAttribute('src');
         video.load();
+        video.classList.add('d-none');
+
+        image.removeAttribute('src');
+        image.classList.add('d-none');
+        counter.textContent = '0/0';
+        currentMediaGroup = [];
+        currentGroupIndex = 0;
     });
 </script>
 

@@ -825,7 +825,7 @@
                                                 <td colspan="8" style="padding: 4px; border:1px solid #0A87CD;">
                                                     <p style="text-align:center;">
                                                         <span style="font-weight:bold;">Note :</span>
-                                                        No Fitness Benchmarks available for a {{ $age }}-year-old {{ $gender }} in {{ $studentsData->class }}
+                                                        No Fitness Benchmarks available for a {{ $age }}-year-old {{ $gender }} in {{ $studentsData->display_classname }}
                                                     </p>
                                                 </td>
                                             </tr>
@@ -966,7 +966,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="height: 15px;"></td>
+                                            <td style="height: 11px;"></td>
                                         </tr>
 
                                         <tr>
@@ -1006,7 +1006,7 @@
 
                                         </tr>
                                         <tr>
-                                            <td style="height: 15px;"></td>
+                                            <td style="height: 11px;"></td>
                                         </tr>
                                         <tr>
                                             <td>
@@ -1027,7 +1027,7 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td style="height: 15px;"></td>
+                                                        <td style="height: 10px;"></td>
                                                     </tr>
                                                     <tr>
                                                         <td colspan="2">
@@ -1396,20 +1396,22 @@
         </tr>
         <!-- Inner page Footer Area (Page 4) -->
         <tr>
-             <td style="height: 20px;"></td>
+             <td style="height: 10px;"></td>
         </tr>
         <tr>
             <td>
                 <table border="1" cellpadding="0" cellspacing="0" style="width: 94%; border: 1px solid #F28F0C; font-size: 14px; border-collapse: collapse; color:#333; margin:auto;">
                     <tr>
-                        <td style="padding: 10px 15px; font-size: 14px; color: #000; height:80px; vertical-align:top;">
-                            <h4 style="font-weight: 600;">PE Teacher's Observations and Comments (if any)</h4>                                              
-                            <p style="padding-top:5px; font-size:13px;">
-                                <!-- Area for Report Summary -->
-                            </p>                                                
+                        <td style="font-weight: 600; border: 1px solid #F28F0C; padding: 10px 15px; font-size: 14px; color: #000; height:90px; vertical-align:top;">PE Teacher's Observations and Comments (if any)</td>
+                        <td style="font-weight: 600; padding: 10px 15px; font-size: 14px; color: #000; text-align:center; height:90px; vertical-align:bottom;">
+                            @if($studentsData->hod_sign)
+                                <div style="margin: 10px 0 0 0; text-align:center;">
+                                    <img src="{{ public_path('assets/uploads/hod-signatures/' . $studentsData->hod_sign) }}" alt="" style="height: 70px;">
+                                </div>
+                            @endif
+                            <p>Teacher's Signature</p> 
                         </td>
                     </tr>
-                    
                 </table>
             </td>
         </tr>

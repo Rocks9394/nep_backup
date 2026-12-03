@@ -57,33 +57,43 @@
 
 <nav class="navbar navbar-light top_nav_bar px-0 general">
     <div class="container d-flex justify-content-between w-100">
+         <!-- Left Logo -->
         <div class="ms-5 ml-sm-0">
-            <?php
-            $GetSchoolLogo = Helper::GetSchoolLogo();
-            ?>
-            
-                <?php if(!empty($GetSchoolLogo->logo)): ?>
-                    <img src="<?php echo e(asset('assets/uploads/logos/'.$GetSchoolLogo->logo)); ?>" style="height:42px; padding:0;">
-                <?php endif; ?>    
+            <?php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  ?>
+
+            <?php if(!empty($SchoolDetails)): ?>
+                <?php if($SchoolDetails->logo): ?>
+                    <?php if(auth()->guard('sstudent')->check()): ?>
+                    <a href="<?php echo e(route('student.dashboard')); ?>"></a>
+                        <img src="<?php echo e(asset('assets/uploads/logos/' . $SchoolDetails->logo)); ?>" style="height:42px; padding:0;">
+                    </a>
+                    <?php else: ?>
+                    <a href="<?php echo e(route('filldart.dashboard')); ?>">
+                        <img src="<?php echo e(asset('assets/uploads/logos/' . $SchoolDetails->logo)); ?>" style="height:42px; padding:0;">
+                    </a>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p>School: <?php echo e($SchoolDetails->school_name); ?> <?php if($SchoolDetails->school_code): ?>| <?php echo e($SchoolDetails->school_code); ?><?php endif; ?></p>
+                <?php endif; ?>
+            <?php endif; ?>   
         
         </div>
-
-        <?php if(auth()->guard('web')->check()): ?>
-            <a class="navbar-brand logo d-md-block d-none" href="<?php echo e(route('filldart.dashboard')); ?>">
-                <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" class="d-inline-block align-top" alt="goforfit - web" style="height:32px;">
-            </a>
-        <?php elseif(auth()->guard('sstudent')->check()): ?>
+        <!-- Mid-Logo -->
+        <?php if(auth()->guard('sstudent')->check()): ?>
             <a class="navbar-brand logo d-md-block d-none" href="<?php echo e(route('student.dashboard')); ?>">
-                <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" class="d-inline-block align-top" alt="goforfit - student" style="height:32px;">
+                <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" class="d-inline-block align-top" alt="student">
+            </a>
+        <?php else: ?>
+            <a class="navbar-brand logo d-md-block d-none" href="<?php echo e(route('filldart.dashboard')); ?>">
+                <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" class="d-inline-block align-top" alt="others">
             </a>
         <?php endif; ?>
-
+        <!-- Right Side DropDown -->
         <div class="btn-group">
             <div class="user-cred order-md-12">
                 <ul class="navbar-nav">
 
                     
-
 
                     <?php if(auth()->guard('web')->guest() && auth()->guard('sstudent')->guest()): ?>
                         <li class="nav-item l_area me-2">
@@ -91,35 +101,39 @@
                         </li>
                     <?php else: ?>
                         <li class="nav-item dropdown avtar">
-                            <a id="navbarDropdown" class="nav-link dropdown-toggle" href="<?php echo e(route('filldart.dashboard')); ?>" role="button"
-                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                 <?php if(auth()->guard('web')->check() && Auth::user()->profile_picture): ?>
-                                    <img src="<?php echo e(asset('assets/uploads/profilePictures/users/' .Auth::user()->profile_picture)); ?>" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
-                                <?php else: ?>
+                            <a id="navbarDropdown" class="nav-link dropdown-toggle" href="<?php echo e(route('filldart.dashboard')); ?>" role="button"  data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                            <?php if(auth()->guard('web')->check() && Auth::user()->profile_picture): ?>
+                                <img src="<?php echo e(asset('assets/uploads/profilePictures/users/' .Auth::user()->profile_picture)); ?>" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
+                            <?php elseif(auth()->guard('sstudent')->check() && Auth::guard('sstudent')->user()->profile_picture): ?>
+                                <img src="<?php echo e(asset('assets/uploads/profilePictures/student/' .Auth::guard('sstudent')->user()->profile_picture)); ?>" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
+                            <?php else: ?>
                                 <img src="<?php echo e(asset('assets/imgs/icard/boy.png')); ?>" class="d-inline-block align-top" height="32" alt="avtar">
-                                
-                                <?php endif; ?>
-                                <?php if(auth()->guard('web')->check()): ?>
-                                    <span class="d-md-block d-none">
-                                <?php echo e(Auth::user()->name); ?>
+                            <?php endif; ?>  
+                                <span class="d-md-block d-none">
+                                    <?php if(auth()->guard('web')->check()): ?>                                        
+                                        <?php echo e(Auth::user()->name); ?>
 
-                    </span>
-                                <?php elseif(auth()->guard('sstudent')->check()): ?>
-                    <span class="d-md-block d-none">
-                                <?php echo e(Auth::guard('sstudent')->user()->student_name); ?>
+                                    <?php elseif(auth()->guard('sstudent')->check()): ?>
+                                        <?php echo e(Auth::guard('sstudent')->user()->student_name); ?>
 
-                    </span>
-
-                                <?php endif; ?>
+                                    <?php endif; ?>
+                                </span>
                             </a>
-                            <div class="dropdown-menu user-menu" aria-labelledby="navbarDropdown">
+                            <div class="dropdown-menu user-menu mt-2" aria-labelledby="navbarDropdown">
                                 <?php if(auth()->guard('web')->check()): ?>
+                                    <?php if(Auth::user()->role_id == '4'): ?>
+                                        <a class="dropdown-item" href="<?php echo e(route('update.profile')); ?>"> <?php echo e(__('School Profile')); ?> </a>
+                                        <?php if(Auth::user()->role_id == '4' && Auth::user()->id == '974'): ?>
+                                            <a class="dropdown-item" href="<?php echo e(route('password.change')); ?>"> <?php echo e(__('Change Password')); ?> </a>
+                                        <?php endif; ?>
+                                    <?php else: ?>
                                     <a class="dropdown-item" href="<?php echo e(url('editprofile')); ?>">
                                         <?php echo e(__('Edit Profile')); ?>
 
                                     </a>
+                                    <?php endif; ?>
                                 <?php elseif(auth()->guard('sstudent')->check()): ?>
-                                    <a class="dropdown-item" href="#">
+                                    <a class="dropdown-item" href="<?php echo e(route('student.profile')); ?>">
                                         <?php echo e(__('Edit Profile')); ?>
 
                                     </a>
@@ -134,23 +148,21 @@
                             </div>
                         </li>
                     <?php endif; ?>
-
-
                 </ul>
             </div>
         </div>
 
-        </div>
-    </nav>
+    </div>
+</nav>
 
 
-    <!-- Header -->
-   
-    <!-- Header end -->
-    <!-- Content section -->
-    <?php echo $__env->yieldContent('content'); ?>
-    <!-- Content section end-->
-    <!-- Footer -->
+<!-- Header -->
+
+<!-- Header end -->
+<!-- Content section -->
+<?php echo $__env->yieldContent('content'); ?>
+<!-- Content section end-->
+<!-- Footer -->
 
 <?php echo $__env->make('layouts.icsce-master-footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 </body>

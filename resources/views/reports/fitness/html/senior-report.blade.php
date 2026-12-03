@@ -1259,18 +1259,15 @@
                                     <td>
                                         <table border="1" cellpadding="0" cellspacing="0" style="width: 100%; border: 1px solid orange; font-size: 14px; border-collapse: collapse; color:#333;">
                                             <tr>
-                                                <td style="padding: 10px 15px; font-size: 14px; color: #000; height:100px; vertical-align:top;">
-                                                    <h4 style="font-weight: 600;">PE Teacher's Observations and Comments (if any)</h4>
-                                                    
-
-                                                    <p style="padding-top:5px; font-size:13px;">
-
-                                                        <!-- Report Summary -->
-                                                    </p>
-                                                  
-
+                                                <td style="font-weight: 600; padding: 10px 15px; font-size: 14px; color: #000; height:100px; vertical-align:top;">PE Teacher's Observations and Comments (if any)</td>
+                                                <td style="font-weight: 600; padding: 10px 15px; font-size: 14px; color: #000; text-align:center; height:100px; vertical-align:bottom;">
+                                                    @if($studentsData->hod_sign)
+                                                        <div style="margin: 10px 0 0 0; text-align:center;">
+                                                            <img src="{{ asset('assets/uploads/hod-signatures/' . $studentsData->hod_sign) }}" alt="" style="height: 70px;">
+                                                        </div>
+                                                    @endif
+                                                    <p>Teacher's Signature</p> 
                                                 </td>
-                                                <!-- <td style="font-weight: 600; padding: 10px 15px; font-size: 14px; color: #000; text-align:center; height:100px; vertical-align:bottom;">Issuer's Signature</td> -->
                                             </tr>
                                             
                                         </table>

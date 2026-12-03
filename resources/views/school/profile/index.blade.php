@@ -431,7 +431,11 @@
 		}
 		if(event.target.id == 'profilePicture'){
 			var preview = document.getElementById('profilePicturePreview');		
-		}   
+		} 
+		
+		if(event.target.id == 'hodSignature'){
+			var preview = document.getElementById('hodsignaturePreview')			
+		}    
 
 		if (input.files && input.files[0]) {
 		const reader = new FileReader();

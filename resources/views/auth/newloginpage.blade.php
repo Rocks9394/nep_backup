@@ -893,7 +893,7 @@
 
                 <!-- CAPTCHA Field -->
                 <div class="input-group">
-                    <label for="recaptchaCheck"><i class="fas fa-shield-alt" style="margin-right: 6px;"></i> Security Verification</label>
+                    <label for="recaptchaCheck"><i class="fa-solid fa-robot" style="margin-right: 6px;"></i> Security Verification</label>
 
                     <div class="recaptcha-widget">
                         <div class="recaptcha-checkbox-wrapper">

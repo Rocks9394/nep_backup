@@ -57,27 +57,38 @@
 
 <nav class="navbar navbar-light top_nav_bar px-0 general">
     <div class="container d-flex justify-content-between w-100">
+         <!-- Left Logo -->
         <div class="ms-5 ml-sm-0">
-            @php
-            $GetSchoolLogo = Helper::GetSchoolLogo();
-            @endphp
-            
-                @if(!empty($GetSchoolLogo->logo))
-                    <img src="{{ asset('assets/uploads/logos/'.$GetSchoolLogo->logo) }}" style="height:42px; padding:0;">
-                @endif    
+            @php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  @endphp
+
+            @if(!empty($SchoolDetails))
+                @if($SchoolDetails->logo)
+                    @if(auth()->guard('sstudent')->check())
+                    <a href="{{ route('student.dashboard') }}"></a>
+                        <img src="{{ asset('assets/uploads/logos/' . $SchoolDetails->logo) }}" style="height:42px; padding:0;">
+                    </a>
+                    @else
+                    <a href="{{ route('filldart.dashboard') }}">
+                        <img src="{{ asset('assets/uploads/logos/' . $SchoolDetails->logo) }}" style="height:42px; padding:0;">
+                    </a>
+                    @endif
+                @else
+                    <p>School: {{ $SchoolDetails->school_name }} @if($SchoolDetails->school_code)| {{ $SchoolDetails->school_code }}@endif</p>
+                @endif
+            @endif   
         
         </div>
-
-        @if(auth()->guard('web')->check())
-            <a class="navbar-brand logo d-md-block d-none" href="{{ route('filldart.dashboard') }}">
-                <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" class="d-inline-block align-top" alt="goforfit - web" style="height:32px;">
-            </a>
-        @elseif(auth()->guard('sstudent')->check())
+        <!-- Mid-Logo -->
+        @if(auth()->guard('sstudent')->check())
             <a class="navbar-brand logo d-md-block d-none" href="{{ route('student.dashboard') }}">
-                <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" class="d-inline-block align-top" alt="goforfit - student" style="height:32px;">
+                <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" class="d-inline-block align-top" alt="student">
+            </a>
+        @else
+            <a class="navbar-brand logo d-md-block d-none" href="{{ route('filldart.dashboard') }}">
+                <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" class="d-inline-block align-top" alt="others">
             </a>
         @endif
-
+        <!-- Right Side DropDown -->
         <div class="btn-group">
             <div class="user-cred order-md-12">
                 <ul class="navbar-nav">
@@ -95,9 +106,7 @@
                         <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ route('filldart.dashboard') }}" role="button"
                             data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
                             <img src="{{ asset('resources/images/avtar.png') }}" class="d-inline-block align-top" height="32" alt="avtar">
-                    <span class="d-md-block d-none">
-                                {{ Auth::user()->name }}
-                    </span>
+                            {{ Auth::user()->name }}
                         </a>
                         <div class="dropdown-menu user-menu" aria-labelledby="navbarDropdown">
                             <a class="dropdown-item" href="{{ url('editprofile') }}/{{ Auth::user()->id }}">
@@ -114,39 +123,42 @@
                     @endguest
                     --}}
 
-
                     @if(auth()->guard('web')->guest() && auth()->guard('sstudent')->guest())
                         <li class="nav-item l_area me-2">
                             <a class="nav-link user-login" href="{{ route('login') }}">{{ __('Login') }}</a>
                         </li>
                     @else
                         <li class="nav-item dropdown avtar">
-                            <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ route('filldart.dashboard') }}" role="button"
-                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                 @if(auth()->guard('web')->check() && Auth::user()->profile_picture)
-                                    <img src="{{ asset('assets/uploads/profilePictures/users/' .Auth::user()->profile_picture) }}" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
-                                @else
+                            <a id="navbarDropdown" class="nav-link dropdown-toggle" href="{{ route('filldart.dashboard') }}" role="button"  data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                            @if(auth()->guard('web')->check() && Auth::user()->profile_picture)
+                                <img src="{{ asset('assets/uploads/profilePictures/users/' .Auth::user()->profile_picture) }}" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
+                            @elseif(auth()->guard('sstudent')->check() && Auth::guard('sstudent')->user()->profile_picture)
+                                <img src="{{ asset('assets/uploads/profilePictures/student/' .Auth::guard('sstudent')->user()->profile_picture) }}" class="d-inline-block align-top" height="32" width="32" alt="avtar" style="border-radius: 50%;">
+                            @else
                                 <img src="{{ asset('assets/imgs/icard/boy.png') }}" class="d-inline-block align-top" height="32" alt="avtar">
-                                
-                                @endif
-                                @if(auth()->guard('web')->check())
-                                    <span class="d-md-block d-none">
-                                {{ Auth::user()->name }}
-                    </span>
-                                @elseif(auth()->guard('sstudent')->check())
-                    <span class="d-md-block d-none">
-                                {{ Auth::guard('sstudent')->user()->student_name }}
-                    </span>
-
-                                @endif
+                            @endif  
+                                <span class="d-md-block d-none">
+                                    @if(auth()->guard('web')->check())                                        
+                                        {{ Auth::user()->name }}
+                                    @elseif(auth()->guard('sstudent')->check())
+                                        {{ Auth::guard('sstudent')->user()->student_name }}
+                                    @endif
+                                </span>
                             </a>
-                            <div class="dropdown-menu user-menu" aria-labelledby="navbarDropdown">
+                            <div class="dropdown-menu user-menu mt-2" aria-labelledby="navbarDropdown">
                                 @if(auth()->guard('web')->check())
+                                    @if(Auth::user()->role_id == '4')
+                                        <a class="dropdown-item" href="{{ route('update.profile')}}"> {{ __('School Profile') }} </a>
+                                        @if(Auth::user()->role_id == '4' && Auth::user()->id == '974')
+                                            <a class="dropdown-item" href="{{ route('password.change')}}"> {{ __('Change Password') }} </a>
+                                        @endif
+                                    @else
                                     <a class="dropdown-item" href="{{ url('editprofile') }}">
                                         {{ __('Edit Profile') }}
                                     </a>
+                                    @endif
                                 @elseif(auth()->guard('sstudent')->check())
-                                    <a class="dropdown-item" href="#">
+                                    <a class="dropdown-item" href="{{ route('student.profile')}}">
                                         {{ __('Edit Profile') }}
                                     </a>
                                 @endif
@@ -159,23 +171,21 @@
                             </div>
                         </li>
                     @endif
-
-
                 </ul>
             </div>
         </div>
 
-        </div>
-    </nav>
+    </div>
+</nav>
 
 
-    <!-- Header -->
-   
-    <!-- Header end -->
-    <!-- Content section -->
-    @yield('content')
-    <!-- Content section end-->
-    <!-- Footer -->
+<!-- Header -->
+
+<!-- Header end -->
+<!-- Content section -->
+@yield('content')
+<!-- Content section end-->
+<!-- Footer -->
 
 @include('layouts.icsce-master-footer')
 </body>

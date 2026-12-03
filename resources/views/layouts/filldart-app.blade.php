@@ -108,13 +108,21 @@
 
     <nav class="navbar navbar-light top_nav_bar px-0 cwsn">
         <div class="container d-flex justify-content-between w-100">
-            <div class="ms-0 ml-sm-0">
+            <div class="ms-5 ml-sm-0">
             <!-- Left Logo -->
             @php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  @endphp
 
             @if(!empty($SchoolDetails))
                 @if($SchoolDetails->logo)
-                    <img src="{{ asset('assets/uploads/logos/' . $SchoolDetails->logo) }}" style="height:42px; padding:0;">
+                    @if(auth()->guard('sstudent')->check())
+                    <a href="{{ route('student.dashboard') }}"></a>
+                        <img src="{{ asset('assets/uploads/logos/' . $SchoolDetails->logo) }}" style="height:42px; padding:0;">
+                    </a>
+                    @else
+                    <a href="{{ route('filldart.dashboard') }}">
+                        <img src="{{ asset('assets/uploads/logos/' . $SchoolDetails->logo) }}" style="height:42px; padding:0;">
+                    </a>
+                    @endif
                 @else
                     <p>School: {{ $SchoolDetails->school_name }} @if($SchoolDetails->school_code)| {{ $SchoolDetails->school_code }}@endif</p>
                 @endif

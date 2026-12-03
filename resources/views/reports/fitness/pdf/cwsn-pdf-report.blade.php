@@ -490,7 +490,7 @@
                         <td style="width:74px;">
                             <div style="float: left; position: relative; width: 60px;">
                                 <span style="position: absolute; left: 50%; top:50%; transform: translate(-50%, 0); color: #fff; z-index: 1; display: inline-block; padding: 2px 0 0 20px; font-size: 13px; font-weight: 600;"></span>
-                                <img src="{{ asset('assets/reports/footer-bg.png')}}" alt="" style="width: inherit;">
+                                <img src="{{ public_path('assets/reports/footer-bg.png')}}" alt="" style="width: inherit;">
                             </div>
                         </td>
                         <td style="text-align: right;">
@@ -676,11 +676,11 @@
                                     <tr>
                                             <td style="font-weight: 600; padding: 10px 15px; font-size: 14px; color: #000; height:110px; vertical-align:top;">PE Teacher's Observations and Comments (if any)</td>
                                             <td style="font-weight: 600; border:1px solid orange; padding: 10px 15px; font-size: 14px; color: #000; text-align:center; height:100px; vertical-align:bottom;">
-                                                {{-- @if($studentsData->hod_sign)
+                                                @if($studentsData->hod_sign)
                                                     <div style="margin: 10px 0 0 0; text-align:center;">
-                                                        <img src="{{ asset('assets/uploads/hod-signatures/' . $studentsData->hod_sign) }}" alt="" style="height: 70px;">
+                                                        <img src="{{ public_path('assets/uploads/hod-signatures/' . $studentsData->hod_sign) }}" alt="" style="height: 70px;">
                                                     </div>
-                                                @endif  --}}
+                                                @endif
                                                 <p>Teacher's Signature</p> 
                                             </td>
                                         </tr>
@@ -700,7 +700,7 @@
                                             <td style="border: 1px solid transparent; width:50%;">
                                                 @if($studentsData->signature)
                                                     <div style="margin: 10px 0 0 0; text-align:center;">
-                                                        <img src="{{ asset('assets/uploads/signatures/' . $studentsData->signature) }}" alt="" style="height: 70px;">
+                                                        <img src="{{ public_path('assets/uploads/signatures/' . $studentsData->signature) }}" alt="" style="height: 70px;">
                                                     </div>
                                                 @endif
                                                 <p style="text-align: center; font-weight: 600;">Signature of Principal with Stamp</p>

@@ -763,7 +763,7 @@
     </table>
 
     <?php else: ?>
-         <?php echo $__env->make('reports.fitness.primary-report', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?> 
+         <?php echo $__env->make('reports.fitness.pdf.primary-report', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?> 
     <?php endif; ?>
 
     <!-- Page 3 : FMS Test -->
@@ -900,7 +900,7 @@
 
                     <tr>
                         <td style="vertical-align: top;">
-                           <?php echo $__env->make('reports.fitness.templates.fms-benchmark', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                           <?php echo $__env->make('reports.fitness.pdf.templates.fms-benchmark', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                         </td>
                     </tr>
 
@@ -908,14 +908,14 @@
                         <td style="vertical-align:top;">
                             <?php switch($studentsData->class_id):
                                 case (18): ?>
-                                    <?php echo $__env->make('reports.fitness.templates.posture', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                                    <?php echo $__env->make('reports.fitness.pdf.templates.posture', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                                     <?php break; ?>
                                 <?php case (14): ?>
-                                    <?php echo $__env->make('reports.fitness.templates.olympics-paralympics', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?> 
+                                    <?php echo $__env->make('reports.fitness.pdf.templates.olympics-paralympics', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?> 
                                     <?php break; ?>
                                 <?php case (22): ?>
                                 <?php case (23): ?>
-                                    <?php echo $__env->make('reports.fitness.templates.daily-routine-table', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                                    <?php echo $__env->make('reports.fitness.pdf.templates.daily-routine-table', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                                     <?php break; ?>
                             <?php endswitch; ?>                                   
                         </td>
@@ -1132,7 +1132,7 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="height: 15px;"></td>
+                                    <td style="height: 05px;"></td>
                                 </tr>
 
                                 <tr>
@@ -1520,18 +1520,21 @@
         </tr>
         <!-- Inner page Footer Area (Page 4) -->
         <tr>
-            <td style="height: 20px;"></td>
+            <td style="height: 10px;"></td>
         </tr>
 
         <tr>
             <td>
                 <table border="1" cellpadding="0" cellspacing="0" style="width: 94%; border: 1px solid #F28F0C; font-size: 14px; border-collapse: collapse; color:#333; margin:auto;">
                     <tr>
-                        <td style="padding: 10px 15px; font-size: 14px; color: #000; height:80px; vertical-align:top;">
-                            <h4 style="font-weight: 600;">PE Teacher's Observations and Comments (if any)</h4>                                              
-                            <p style="padding-top:5px; font-size:13px;">
-                                <!-- Area for Report Summary -->
-                            </p>                                                
+                        <td style="font-weight: 600; border: 1px solid #F28F0C; padding: 10px 15px; font-size: 14px; color: #000; height:90px; vertical-align:top;">PE Teacher's Observations and Comments (if any)</td>
+                        <td style="font-weight: 600; padding: 10px 15px; font-size: 14px; color: #000; text-align:center; height:90px; vertical-align:bottom;">
+                            <?php if($studentsData->hod_sign): ?>
+                                <div style="margin: 10px 0 0 0; text-align:center;">
+                                    <img src="<?php echo e(public_path('assets/uploads/hod-signatures/' . $studentsData->hod_sign)); ?>" alt="" style="height: 70px;">
+                                </div>
+                            <?php endif; ?>
+                            <p>Teacher's Signature</p> 
                         </td>
                     </tr>
                     

@@ -254,7 +254,6 @@ class AssessorAppController extends Controller
 			->whereIn('class.id', $primaryClass_id)
 			->where('custom_classes.school_id', $SchoolId)
 			->where('students.status','active')
-			->orderBy('custom_classes.orders', 'ASC')
 			->groupBy(
 			'custom_classes.id',
 			'custom_classes.class_id',
@@ -267,39 +266,42 @@ class AssessorAppController extends Controller
 					ELSE class.name 
 				END")
 			)
+			->orderBy('custom_classes.class_id', 'ASC')
+			->orderByRaw('TRIM(custom_classes.section) ASC')
 			->get();
 
 
 
 		$classes = DB::table('custom_classes')
-			->join('class','class.id','=','custom_classes.class_id')
-			->join('students','students.custom_class_id','=' ,'custom_classes.id')
-			->select('custom_classes.id','custom_classes.class_id','custom_classes.section',
+		->join('class','class.id','=','custom_classes.class_id')
+		->join('students','students.custom_class_id','=' ,'custom_classes.id')
+		->select('custom_classes.id','custom_classes.class_id','custom_classes.section',
 
-				DB::raw("CASE 
-					WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
-					THEN custom_classes.nomenclature 
-					ELSE class.name 
-				END AS classname")
+			DB::raw("CASE 
+				WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
+				THEN custom_classes.nomenclature 
+				ELSE class.name 
+			END AS classname")
 
-				// 'class.name AS classname'
-			)
-			->whereIn('class.id', array(1,2,3))
-			->where('custom_classes.school_id', $SchoolId)
-			->where('students.status','active')
-			->orderBy('custom_classes.orders', 'ASC')
-			->groupBy(
-			'custom_classes.id',
-			'custom_classes.class_id',
-			'custom_classes.section',
-			'custom_classes.nomenclature',
-			'class.name',
-				DB::raw("CASE 
-					WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
-					THEN custom_classes.nomenclature 
-					ELSE class.name 
-				END")
-			)
+			// 'class.name AS classname'
+		)
+		->whereIn('class.id', array(1,2,3))
+		->where('custom_classes.school_id', $SchoolId)
+		->where('students.status','active')
+		->groupBy(
+		'custom_classes.id',
+		'custom_classes.class_id',
+		'custom_classes.section',
+		'custom_classes.nomenclature',
+		'class.name',
+			DB::raw("CASE 
+				WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
+				THEN custom_classes.nomenclature 
+				ELSE class.name 
+			END")
+		)
+		->orderBy('custom_classes.class_id', 'ASC')
+		->orderByRaw('TRIM(custom_classes.section) ASC')
 		->get();
 	
 		
@@ -317,22 +319,23 @@ class AssessorAppController extends Controller
 			)
 		->Where('custom_classes.school_id', $SchoolId)
 		->where('students.status','active')
-			->orderBy('custom_classes.orders', 'ASC')
-			->groupBy(
-			'custom_classes.id',
-			'custom_classes.class_id',
-			'custom_classes.section',
-			'custom_classes.nomenclature',
-			'class.name',
-				DB::raw("CASE 
-					WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
-					THEN custom_classes.nomenclature 
-					ELSE class.name 
-				END")
-			);
+		->groupBy(
+		'custom_classes.id',
+		'custom_classes.class_id',
+		'custom_classes.section',
+		'custom_classes.nomenclature',
+		'class.name',
+			DB::raw("CASE 
+				WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
+				THEN custom_classes.nomenclature 
+				ELSE class.name 
+			END")
+		)
+		->orderBy('custom_classes.class_id', 'ASC')
+		->orderByRaw('TRIM(custom_classes.section) ASC');
 
-		$seniorclasses = $query->whereIn('class.id', array(4,5,6,7,8,9,10,11,12))->get();
-		$additionalClasses = $query->whereIn('class.id', array(9,10,11,12))->get();
+		$seniorclasses = (clone $query)->whereIn('class.id', [4, 5, 6, 7, 8, 9, 10, 11, 12])->get();
+		$additionalClasses = (clone $query)->whereIn('class.id', [9, 10, 11, 12])->get();
 		
 		
 		$students = DB::table('students')

@@ -178,7 +178,8 @@ class CwsnController extends Controller
         )
         ->whereIn('class.id', array(5,6,7,8,9,10,11,12))
         ->Where('school_id', $SchoolId)
-        ->orderBy('custom_classes.orders', 'ASC')
+        ->orderBy('custom_classes.class_id', 'ASC')
+		->orderByRaw('TRIM(custom_classes.section) ASC')        
         ->get();
 
         
@@ -186,15 +187,6 @@ class CwsnController extends Controller
         $title = $skillReport->skill_name;
 		
 		
-		#echo $pwd_category_id;
-		#echo "<br>";
-		#echo $TestTypeId;
-		#echo "<br>";
-		#echo "<br>";
-		#echo $title;
-		#echo "<br>";
-	
-		#die('---fourth part of the show cwsn category fgfg---');
         //echo "<pre>"; print_r($pwd_category_id);exit();
 
         switch ($skillReport->skill_name) {

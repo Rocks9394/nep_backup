@@ -573,7 +573,13 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 	            'signature' => $signaturePath,
 	        ]);
         }
-		
+		if ($request->hasFile('hod_signature')) {
+			$signaturePath = $this->resizeAndSaveImage($request->file('hod_signature'), 100, 'hod-signatures' , $id);
+			
+            DB::table('usermetas')->where('user_id', $userId)->update([
+	            'hod_sign' => $signaturePath,
+	        ]);
+        }
 
 		return redirect()->route('update.profile')->with([
 			'success' => 'School Records updated successfully.',
