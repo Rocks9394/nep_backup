@@ -524,7 +524,7 @@ trait ReportHelperTrait
         $defaultTests = [
             23 => '20-m PACER',
             40 => 'Curl-up',
-            39 => 'Modified Thomas Test',
+            39 => 'Shoulder Stretch',
             3 => 'BMI',
         ];
 

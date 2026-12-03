@@ -540,9 +540,9 @@
                if (mystring.includes(word)) {
                   imagepath = mystring;
                } else if (mystring.trim() === '') {
-                  imagepath = "{{ asset('public/change-activities/default_activity_img.svg') }}";
+                  imagepath = "{{ asset('change-activities/default_activity_img.svg') }}";
                } else {
-                  imagepath = "{{ asset('public/uploads') }}/" + mystring;
+                  imagepath = "{{ asset('uploads') }}/" + mystring;
                }
 
                $("#modal-image").attr("src", imagepath);

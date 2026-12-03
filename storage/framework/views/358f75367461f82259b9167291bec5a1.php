@@ -58,6 +58,10 @@
         word-wrap: break-word;
         overflow-wrap: break-word;
     }
+    .form-select{
+        color: #000 !important;
+        min-width: 160px !important;
+    }
 
 
 </style>

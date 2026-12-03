@@ -13,7 +13,7 @@
 <div class="container">
 	<div class="t-mrg2 mb-5 pb-5">
 
-		<div class="all-chaptr-cards mb-4" style="margin: 0;">
+		<div class="all-chaptr-cards" style="margin: 0;">
 			<div class="row">
 				<?php if (isset($component)) { $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $attributes; } ?>
@@ -427,10 +427,11 @@ unset($__errorArgs, $__bag); ?>
 
 						
 
-						<h2 class="mt-4">School Admin Details</h2>					
-						<div class="row">
+						<h5 class="mt-4">School Admin Details</h5>
+
+					    <div class="row">
 							<div class="form-group col-md-3">
-								<label for="principalName">HM/Principal <span class="text-danger">*</span></label>
+								<label for="principalName">Principal/HM <span class="text-danger">*</span></label>
 								<input type="text" class="form-control <?php $__errorArgs = ['principalName'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -472,7 +473,7 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
 							</div>
-							<div class="col-md-3">
+							<div class="col-md-2">
 								<label for="principalContact">Principal Contact Number</label>
 								<input type="text" class="form-control <?php $__errorArgs = ['principal_contact'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
@@ -493,7 +494,7 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
 							</div>
-							<div class="form-group col-md-3">
+							<div class="form-group col-md-2">
 								<label for="gender">Gender <span class="text-danger">*</span></label>
 								<select name="gender" id="gender" class="form-control <?php $__errorArgs = ['gender'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
@@ -519,16 +520,11 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
 							</div>
-						</div>
-
-
-						<div class="form-group">
-							<div class="row align-items-end">
-								
-								<div class="form-group col-md-2">
-									<label for="schoolAdminDesignation">Designation <span class="text-danger">*</span></label>
-									<select name="schoolAdminDesignation" id="schoolAdminDesignation" 
-											class="form-control <?php $__errorArgs = ['schoolAdminDesignation'];
+							
+							<div class="form-group col-md-2">
+								<label for="schoolAdminDesignation">Designation <span class="text-danger">*</span></label>
+								<select name="schoolAdminDesignation" id="schoolAdminDesignation" 
+										class="form-control <?php $__errorArgs = ['schoolAdminDesignation'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -536,24 +532,28 @@ $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>">
-										<option value="0">Select</option>
-										<option value="HM" <?php echo e($schoolData->p_designation == 'HM' ? 'selected' : ''); ?>>HM</option>
-										<option value="Principal" <?php echo e($schoolData->p_designation == 'Principal' ? 'selected' : ''); ?>>Principal</option>
-									</select>
-									<?php $__errorArgs = ['schoolAdminDesignation'];
+									<option value="0">Select</option>
+									<option value="HM" <?php echo e($schoolData->p_designation == 'HM' ? 'selected' : ''); ?>>HM</option>
+									<option value="Principal" <?php echo e($schoolData->p_designation == 'Principal' ? 'selected' : ''); ?>>Principal</option>
+								</select>
+								<?php $__errorArgs = ['schoolAdminDesignation'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?>
-										<div class="invalid-feedback"><?php echo e($message); ?></div>
-									<?php unset($message);
+									<div class="invalid-feedback"><?php echo e($message); ?></div>
+								<?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-								</div>								
+							</div>
+						</div>
 
-								<div class="form-group col-md-3">
-									<label for="profilePicture">Profile Picture</label>
+						<div class="form-group">
+							<div class="row">							
+
+								<div class="form-group col-md-4">
+									<label for="profilePicture">Profile Picture <span class="text-info small">(Allowed: JPG, JPEG, PNG, WEBP | Max: 1 MB)</span></label>
 									<input class="form-control <?php $__errorArgs = ['profile_picture'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -561,7 +561,8 @@ if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
-unset($__errorArgs, $__bag); ?>" type="file" accept=".jpg,.jpeg,.png" id="profilePicture" name="profilePicture" onchange="previewImage(event)">
+unset($__errorArgs, $__bag); ?>" type="file" accept=".jpg,.jpeg,.png" id="profilePicture" name="profilePicture" onchange="previewImage(event); validateFile(this, 300);">
+									<span class="img-error text-danger"></span>
 									<?php $__errorArgs = ['profile_picture'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -582,8 +583,8 @@ unset($__errorArgs, $__bag); ?>
 									<?php endif; ?>
 								</div>
 
-								<div class="form-group col-md-3">
-									<label for="principalSign">Upload Signature</label>
+								<div class="form-group col-md-4">
+									<label for="principalSign">Upload Signature <span class="text-info small">(Allowed: JPG, JPEG, PNG, WEBP | Max: 300 KB)</span></label>
 									<input class="form-control <?php $__errorArgs = ['principal_signature'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -591,7 +592,8 @@ if (isset($message)) { $__messageOriginal = $message; }
 $message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
-unset($__errorArgs, $__bag); ?>" type="file" accept=".jpg,.jpeg,.png" id="principalSign" name="principal_signature" onchange="previewImage(event)">
+unset($__errorArgs, $__bag); ?>" type="file" accept=".jpg,.jpeg,.png" id="principalSign" name="principal_signature" onchange="previewImage(event); validateFile(this, 300);">
+									<span class="img-error text-danger"></span>
 									<?php $__errorArgs = ['principal_signature'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -612,6 +614,120 @@ unset($__errorArgs, $__bag); ?>
 									<?php endif; ?>
 								</div>
 							</div>
+						</div>
+						
+						<h5 class="mt-4">P.E. Head Details</h5>
+						<div class="form-group">
+							<div class="row align-items-end">
+								<div class="col-md-2">
+									<label for="hodName">HOD Name <span class="text-danger">*</span></label>
+									<input type="text" class="form-control <?php $__errorArgs = ['hodName'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>" 
+										id="hodName" name="hodName" value="<?php echo e($hod['name'] ?? ''); ?>">
+									<?php $__errorArgs = ['hodName'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+										<div class="invalid-feedback"><?php echo e($message); ?></div>
+									<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>	
+								</div>
+
+								<div class="col-md-3">
+									<label for="hodEmail">Email </label>
+									<input type="email" class="form-control <?php $__errorArgs = ['hodEmail'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"
+										id="hodEmail" name="hodEmail" value="<?php echo e($hod['email'] ?? ''); ?>">
+									<?php $__errorArgs = ['hodEmail'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+										<div class="invalid-feedback"><?php echo e($message); ?></div>
+									<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+								</div>
+
+								<div class="col-md-2">
+									<label for="hodContact">HOD Contact</label>
+									<input type="text" class="form-control <?php $__errorArgs = ['hodContact'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"
+										id="hodContact" name="hodContact" value="<?php echo e($hod['contact'] ?? ''); ?>">
+									<?php $__errorArgs = ['hodContact'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+										<div class="invalid-feedback"><?php echo e($message); ?></div>
+									<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+								</div>
+
+								<div class="col-md-3">
+									<label for="hodSignature">PE Signature <span class="text-info small">(Allowed: JPG, JPEG, PNG, WEBP | Max: 300 KB)</span></label>
+									<input class="form-control <?php $__errorArgs = ['hod_signature'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?> is-invalid <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>"
+										type="file" accept=".jpg,.jpeg,.png"
+										id="hodSignature" name="hod_signature"
+										onchange="previewImage(event); validateFile(this, 300);">
+									<span class="img-error text-danger"></span>
+									<?php $__errorArgs = ['hod_signature'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+										<div class="invalid-feedback"><?php echo e($message); ?></div>
+									<?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+								</div>
+
+								<div class="col-md-2 d-flex justify-content-center">
+									<?php if($schoolData->hod_sign): ?>
+										<img src="<?php echo e(asset('assets/uploads/hod-signatures/' . $schoolData->hod_sign)); ?>"
+											id="hodsignaturePreview"
+											class="preview-img img-thumbnail"
+											style="max-height: 80px;">
+									<?php else: ?>
+										<img id="hodsignaturePreview"
+											class="preview-img img-thumbnail d-none"
+											style="max-height: 80px;">
+									<?php endif; ?>
+								</div>
+
+							</div>					
 						</div>
 
 

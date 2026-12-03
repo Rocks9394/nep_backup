@@ -609,7 +609,19 @@
             <div class="row g-3 mb-4">                
 			    <div class="col-12 col-md-6">
                     <div class="card shadow p-2" style="height:400px;">
-                        <div class="card-header ttl">Health Indicator</div>
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span class="ttl">Health Indicator</span>
+                            <select
+                                id="healthCategoryFilter"
+                                class="form-select form-select-sm"
+                                style="width: 180px;"
+                                aria-label="Filter health indicator by student category"
+                            >
+                                <option value="all">All Category (Combined)</option>
+                                <option value="normal">Normal Students</option>
+                                <option value="cwsn">CWSN Students</option>
+                            </select>
+                        </div>
                         <div class="card-body p-2">
                             <canvas id="healthSummaryChart"></canvas>
                         </div>
@@ -664,27 +676,45 @@
                                 type="button"
                                 class="btn btn-sm btn-outline-primary"
                                 style="display:none;"
-                                data-toggle="modal"
-                                data-target="#cwsnSkillAnalysisModal"
+                                data-bs-toggle="modal"
+                                data-bs-target="#cwsnSkillAnalysisModal"
                                 aria-controls="cwsnSkillAnalysisModal"
                             >View all</button>
                         </div>
                         <div id="cwsnSkillAnalysisStatus" class="small text-muted px-2 pt-2" role="status"></div>
                         <div class="card-body p-2" style="display:flex; flex-direction:column; min-height:0; overflow:hidden;">
-                            <div id="cwsnSkillAnalysisScroll" style="flex:1 1 auto; max-height:<?php echo e($hasNormalStudents ? '252px' : '374px'); ?>; min-height:0; overflow-y:auto;">
+                            <div id="cwsnSkillAnalysisScroll" 
+                            style="
+                            flex:1 1 auto; 
+                            max-height:<?php echo e($hasNormalStudents ? '252px' : '335px'); ?>; 
+                            min-height:0; overflow-y:auto;"
+                            >
                                 <div id="cwsnSkillAnalysisChartContainer" style="position:relative; min-height:252px;">
                                     <canvas id="cwsnSkillAnalysisChart" aria-label="CWSN skill analysis by test and fitness zone"></canvas>
                                 </div>
                             </div>
 
                             
-                            <div id="cwsnSkillAnalysisAxisFooter" aria-hidden="true" style="flex:none; margin-top:auto; display:none; justify-content:space-between; background:#fff; color:#666; font-size:12px; line-height:34px;">
-                                <span>0%</span>
-                                <span>20%</span>
-                                <span>40%</span>
-                                <span>60%</span>
-                                <span>80%</span>
-                                <span>100%</span>
+                            <div id="cwsnSkillAnalysisAxisFooter" aria-hidden="true" style="flex:none; margin-top:auto; display:none; flex-direction:column; background:#fff; color:#666;">
+                                <div style="display:flex; justify-content:space-between;">
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '15px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '35px' : '35px'); ?> !important;">0%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '15px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '35px' : '35px'); ?> !important;">20%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '15px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '35px' : '35px'); ?> !important;">40%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '15px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '35px' : '35px'); ?> !important;">60%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '15px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '35px' : '35px'); ?> !important;">80%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '15px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '35px' : '35px'); ?> !important;">100%</span>
+                                </div>
+                                <div style="
+                                    display:flex; 
+                                    flex-wrap:wrap; 
+                                    justify-content:center; 
+                                    gap:<?php echo e($hasNormalStudents ? '2px 6px' : '4px 12px'); ?>;
+                                    text-align:center;
+                                ">
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '12px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '30px' : '36px'); ?> !important;"><strong>NI</strong> - Needs Improvement</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '12px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '30px' : '36px'); ?> !important;"><strong>AFZ</strong> - Adopted Fitness Zone</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '12px' : '15px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '30px' : '36px'); ?> !important;"><strong>HFZ</strong> - Healthy Fitness Zone</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -697,28 +727,32 @@
             </div>
 
             <div class="modal fade" id="cwsnSkillAnalysisModal" tabindex="-1" role="dialog" aria-labelledby="cwsnSkillAnalysisModalTitle" aria-hidden="true">
-                <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="cwsnSkillAnalysisModalTitle">CWSN Skill Analysis - All Tests</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <div style="height:60vh; min-height:280px; max-height:600px; display:flex; flex-direction:column; overflow:hidden;">
-                                <div id="cwsnSkillAnalysisModalScroll" style="flex:1; min-height:0; overflow-y:auto;">
-                                    <div id="cwsnSkillAnalysisModalChartContainer" style="position:relative; min-height:252px;">
-                                        <canvas id="cwsnSkillAnalysisModalChart" aria-label="CWSN skill analysis for all tests"></canvas>
-                                    </div>
+                            <div id="cwsnSkillAnalysisModalScroll" style="position:relative;">
+                                <div id="cwsnSkillAnalysisModalChartContainer" style="position:relative; min-height:252px;">
+                                    <canvas id="cwsnSkillAnalysisModalChart" aria-label="CWSN skill analysis for all tests"></canvas>
                                 </div>
-                                <div id="cwsnSkillAnalysisModalAxisFooter" aria-hidden="true" style="flex:none; margin-top:auto; display:none; justify-content:space-between; background:#fff; color:#666; font-size:12px; line-height:20px;">
-                                    <span>0%</span>
-                                    <span>20%</span>
-                                    <span>40%</span>
-                                    <span>60%</span>
-                                    <span>80%</span>
-                                    <span>100%</span>
+                            </div>
+                            <div id="cwsnSkillAnalysisModalAxisFooter" aria-hidden="true" style="display:none; flex-direction:column; background:#fff; color:#666;">
+                                <div style="display:flex; justify-content:space-between;">
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '12px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '18px' : '24px'); ?> !important;">0%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '12px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '18px' : '24px'); ?> !important;">20%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '12px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '18px' : '24px'); ?> !important;">40%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '12px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '18px' : '24px'); ?> !important;">60%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '12px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '18px' : '24px'); ?> !important;">80%</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '12px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '18px' : '24px'); ?> !important;">100%</span>
+                                </div>
+                                <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:<?php echo e($hasNormalStudents ? '2px 6px' : '4px 12px'); ?>; font-size:<?php echo e($hasNormalStudents ? '9px' : '11px'); ?>; line-height:<?php echo e($hasNormalStudents ? '12px' : '16px'); ?>; text-align:center;">
+
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '10px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '32px' : '16px'); ?> !important;"><strong>NI</strong> - Needs Improvement</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '10px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '32px' : '16px'); ?> !important;"><strong>AFZ</strong> - Adopted Fitness Zone</span>
+                                    <span style="font-size:<?php echo e($hasNormalStudents ? '14px' : '10px'); ?> !important; line-height:<?php echo e($hasNormalStudents ? '32px' : '16px'); ?> !important;"><strong>HFZ</strong> - Healthy Fitness Zone</span>
                                 </div>
                             </div>
                         </div>
@@ -1187,6 +1221,7 @@
             AFZ: '#efdf00',
             HFZ: '#039a48'
         };
+        
         function renderCwsnSkillAnalysisChart(canvas, scrollContainer, chartContainer, axisFooter, labels, datasets) {
             chartContainer.style.height = `${Math.max(252, labels.length * 42)}px`;
             axisFooter.style.display = 'flex';
@@ -1241,7 +1276,7 @@
                             anchor: 'center',
                             align: 'center',
                             color: '#fff',
-                            font: { weight: 'bold', size: 10 },
+                            font: { weight: 'bold', size: 11 },
                             display: context =>
                                 context.dataset.data[context.dataIndex] >= 30,
                             formatter: (value, context) => context.dataset.label
@@ -1333,7 +1368,7 @@
                 if (hasMoreCwsnSkillAnalysisTests) {
                     let cwsnSkillAnalysisModalChart;
 
-                    $(cwsnSkillAnalysisModal).on('shown.bs.modal', function () {
+                    cwsnSkillAnalysisModal.addEventListener('shown.bs.modal', function () {
                         if (!cwsnSkillAnalysisModalChart) {
                             cwsnSkillAnalysisModalChart = renderCwsnSkillAnalysisChart(
                                 cwsnSkillAnalysisModalCanvas,
@@ -1408,11 +1443,11 @@
                     maintainAspectRatio: false,
                     scales: {
                         x: {
-                            title: { display: true, text: 'CWSN fitness outcome' },
+                            title: { display: false, text: 'CWSN fitness outcome' },
                             grid: { display: false }
                         },
                         y: {
-                            beginAtZero: true,
+                            beginAtZero: true, grace: '5%',
                             title: { display: true, text: 'Students (%)' },
                             ticks: { callback: value => `${value}%` },
                             grid: { display: false }
@@ -2354,35 +2389,31 @@
             return nationalPercent;
         }
         const termKeys = Object.keys(healthData).filter(key => key !== 'labels');
-        const termPercent = {};
-        termKeys.forEach(termKey => {
-            const total = healthData[termKey].reduce((a,b) => a + b, 0);
-            termPercent[termKey] = healthData[termKey].map(val =>
-                total ? (val / total * 100).toFixed(1) : 0
-            );
-        });
-
         const colorsLight = ['#b1dea1', '#82fcb9', '#ffe380', '#ff8080'];
         const colorsDark  = ['#6bc04b', '#039a48', '#ffcb08', '#ec0000'];
-        
-        const datasets = [
-            {
-                label: 'Previous Term',
-                data: termPercent[termKeys[1]],
-                backgroundColor: colorsLight,
-                rawCounts: healthData[termKeys[1]],
-                rawBreakdown: healthBreakdown[termKeys[1]],
-                order: 1
-            },
-            {
-                label: 'Current Term',
-                data: termPercent[termKeys[0]],
-                backgroundColor: colorsDark,
-                rawCounts: healthData[termKeys[0]],
-                rawBreakdown: healthBreakdown[termKeys[0]],
-                order: 5
-            }
-        ];
+        const healthCategoryFilter = document.getElementById('healthCategoryFilter');
+
+        function buildHealthTermDataset(termKey, label, backgroundColor, order) {
+            const selectedCategory = healthCategoryFilter.value;
+            const termCounts = healthData[termKey] || [];
+            const rawCounts = healthData.labels.map((level, index) => {
+                if (selectedCategory === 'all') {
+                    return Number(termCounts[index] || 0);
+                }
+
+                return Number(healthBreakdown[termKey]?.[level]?.[selectedCategory] || 0);
+            });
+            const total = rawCounts.reduce((sum, count) => sum + count, 0);
+
+            return {
+                label,
+                data: rawCounts.map(count => total ? (count / total * 100).toFixed(1) : 0),
+                backgroundColor,
+                rawCounts,
+                rawBreakdown: healthBreakdown[termKey],
+                order
+            };
+        }
 
         const drawLineOnTopPlugin = {
             id: 'drawLineOnTop',
@@ -2412,13 +2443,15 @@
             order: 10
         };
 
-        const allDatasets = [...datasets, bellCurveDataset];
-
-        new Chart(document.getElementById('healthSummaryChart'), {
+        const healthSummaryChart = new Chart(document.getElementById('healthSummaryChart'), {
             type: 'bar',
             data: {
                 labels: healthData.labels, 
-                datasets: allDatasets
+                datasets: [
+                    buildHealthTermDataset(termKeys[1], 'Previous Term', colorsLight, 1),
+                    buildHealthTermDataset(termKeys[0], 'Current Term', colorsDark, 5),
+                    bellCurveDataset
+                ]
             },
             options: {
                 responsive: true,
@@ -2439,12 +2472,14 @@
                                 }
                                 const count = context.dataset.rawCounts?.[context.dataIndex];
                                 const breakdown = context.dataset.rawBreakdown?.[label] || {};
-                                const tooltipLines = [
-                                    `${label}: ${count} Students (${percent}%)`,
-                                    `Normal: ${breakdown.normal || 0}, CWSN: ${breakdown.cwsn || 0}`
-                                ];
-                                if (breakdown.other) {
-                                    tooltipLines.push(`Unclassified: ${breakdown.other}`);
+                                const tooltipLines = [`${label}: ${count} Students (${percent}%)`];
+                                if (healthCategoryFilter.value === 'all') {
+                                    tooltipLines.push(
+                                        `Normal: ${breakdown.normal || 0}, CWSN: ${breakdown.cwsn || 0}`
+                                    );
+                                    if (breakdown.other) {
+                                        tooltipLines.push(`Unclassified: ${breakdown.other}`);
+                                    }
                                 }
 
                                 return tooltipLines;
@@ -2479,7 +2514,16 @@
                 }
             },
             plugins: [drawLineOnTopPlugin]
-        });     
+        });
+
+        healthCategoryFilter.addEventListener('change', () => {
+            healthSummaryChart.data.datasets = [
+                buildHealthTermDataset(termKeys[1], 'Previous Term', colorsLight, 1),
+                buildHealthTermDataset(termKeys[0], 'Current Term', colorsDark, 5),
+                bellCurveDataset
+            ];
+            healthSummaryChart.update();
+        });
         
     });
 </script>

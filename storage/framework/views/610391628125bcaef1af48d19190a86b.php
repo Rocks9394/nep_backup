@@ -150,9 +150,9 @@
         <div class="modal-header">
             <!-- <h2>Activity Info</h2> -->
             <h3 class="modal-title" id="model-title-id"></h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       <div id="modal-image-id"></div>
       
         <!-- Modal body -->
@@ -533,17 +533,15 @@
 
             $.each(response.activityDetail, function(key, val) {
 
-               var word = "wp-content"; 
-               var img = imagepath ='';
-               var mystring = val.image;
-               
-               
-               if(mystring.indexOf(word) !== -1)  { 
-                   imagepath = val.image;
-               } else if(val.image == '') {
-                  imagepath = 'public/change-activities/default_activity_img.svg';  
-               }else {
-                  imagepath = 'public/uploads/'+val.image;
+               var word = "wp-content";
+               var imagepath = '';
+               var mystring = val.image || '';
+               if (mystring.includes(word)) {
+                  imagepath = mystring;
+               } else if (mystring.trim() === '') {
+                  imagepath = "<?php echo e(asset('change-activities/default_activity_img.svg')); ?>";
+               } else {
+                  imagepath = "<?php echo e(asset('uploads')); ?>/" + mystring;
                }
 
                $("#modal-image").attr("src", imagepath);

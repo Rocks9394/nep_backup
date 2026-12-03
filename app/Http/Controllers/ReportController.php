@@ -1702,6 +1702,10 @@ class ReportController extends Controller {
         }else{
 			$schoolId = DB::table('school_reference')->where('school_user_id',$userId)->where('status', 1)->value('school_id');
 		}
+		
+		if (empty($schoolId)){
+			return redirect()->route('filldart.dashboard');
+		}
 
 		$TermMasterId = $this->getTermId($schoolId);
 
@@ -1799,12 +1803,12 @@ class ReportController extends Controller {
 							THEN custom_classes.nomenclature 
 							ELSE class.name 
 						 END AS display_classname"),
-					'TestResultAdditionalData.TimeTaken',
+				    'TestResultAdditionalData.TimeTaken',
 					'custom_classes.section'
 	            )
 		        ->where('s.school_code', $school->school_code)
 				->where('s.academic_year', $academicYear)    
-				->whereNotIn('s.status', ['transfer', 'deactivated'])    
+				->where('s.status','!=', 'transfer')    
 				->where('s.is_pwd', '1')    
 			    ->whereIn('class.id', $cwsnClassess)							
 				->orderBy('class.id')
@@ -1852,7 +1856,6 @@ class ReportController extends Controller {
 				'weight'              => 'weight',
 			];
 
-			
 			if (in_array($status, ['complete', 'incomplete'])) {
 				$dbTests = [];
 				foreach ($tests as $test) {
@@ -2012,10 +2015,8 @@ class ReportController extends Controller {
 
 				$studentAge = $isValid ? $age : $age;
 
-				$one_mile_score = is_numeric($item->oneMile_run_walk) ? $item->oneMile_run_walk	: '---';
 				$oneMile_time_taken = is_numeric($item->TimeTaken) ? $item->TimeTaken	: '---';
-
-
+				$one_mile_score = is_numeric($item->oneMile_run_walk) ? $item->oneMile_run_walk	: '---';
 				if(in_array((int) $one_mile_score, [1000, 1001, 1002])){
 					$one_mile_score = 'Not Calculated';
 				}
@@ -2032,7 +2033,6 @@ class ReportController extends Controller {
 					'fifteen_m_pacer' => isset($item->fifteen_m_pacer) ? (int)$item->fifteen_m_pacer : '---',
 					'oneMile_run_walk' => $one_mile_score,
 					'oneMile_time_taken' => $oneMile_time_taken,
-					
 					'curlup' => isset($item->curlup) ? (int)$item->curlup : '---',
 	                'modified_curlup' => isset($item->modified_curlup) ? (int)$item->modified_curlup : '---',
 	                'pushup' => isset($item->pushup) ? (int)$item->pushup : '---',
@@ -2075,6 +2075,7 @@ class ReportController extends Controller {
 	            'data' => $flattenedList
 	        ]);
         }
+
 
        	$title = 'CWSN Test Status (Class 5 to 12)';
         return view('reports.summary.cwsn-summary', compact('title','classList','ajaxUrl','terms','TermMasterId'));

@@ -274,7 +274,7 @@ unset($__errorArgs, $__bag); ?>
     </div>
 
 
-    <div class="">
+    <div class="mt-3">
 
         <div class="form-check">
             <input class="form-check-input <?php $__errorArgs = ['privacy_policy'];
