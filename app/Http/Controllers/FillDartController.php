@@ -1221,10 +1221,9 @@ class FillDartController extends Controller
         return view('activity.media.gallary', compact('title', 'classes', 'schoolId', 'media'));
     }
 
-    public function uploadMedia(Request $request)
-    {
-
+    public function uploadMedia(Request $request){
         $validator = Validator::make($request->all(), [
+            'files' => 'required|array|min:1',
             'files.*' => 'required|file|mimes:jpeg,png,jpg,gif,mp4,mov,avi|max:10240',
             'school_id' => 'required|integer',
             'activity_id' => 'nullable|integer',

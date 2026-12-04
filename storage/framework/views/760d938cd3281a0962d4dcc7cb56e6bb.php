@@ -51,8 +51,18 @@
     }
     .media-row {
         display: grid !important;
-        grid-template-columns: repeat(3, 1fr) !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 15px;
+    }
+    .media-row > .list {
+        min-width: 0;
+    }
+    .gallery-empty-state {
+        grid-column: 1 / -1;
+        padding: 2rem 1rem;
+        color: #6c757d;
+        background: #f8f9fa;
+        border-radius: 12px;
     }
     .media-card {
         width: 100%;
@@ -63,6 +73,9 @@
         transition: all 0.3s ease;
         box-shadow: 0 6px 18px rgba(0,0,0,0.1);
     }
+    .media-card.card {
+        padding: 0 !important;
+    }
 
     .media-card:hover {
         transform: translateY(-6px);
@@ -71,9 +84,10 @@
 
     .gallery-cover {
         width: 100%;
-        height: 260px; /* increased height */
-        object-fit: cover;
+        height: 100%;
+        object-fit: contain;
         display: block;
+        cursor: pointer;
     }
     .card{
         padding: 0.5rem !important;
@@ -124,9 +138,15 @@
         .media-card {
             max-width: 500px;
         }
-
-        .gallery-cover {
-            height: 300px;
+    }
+    @media (max-width: 991.98px) {
+        .media-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .media-row {
+            grid-template-columns: minmax(0, 1fr) !important;
         }
     }
     /* Mobile fix */
@@ -136,21 +156,18 @@
     }
 
     .cover-photo {
-        height: 300px;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background: #f4f4f9;
         cursor: pointer;
     }
     .cover-photo img,
-    .cover-photo video,
-    .gallery-cover,
-    .gallery-cover img,
-    .gallery-cover video {
+    .cover-photo video {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
         display: block;
-    }
-    .gallery-cover {
-        cursor: pointer;
     }
     .upload {
         border: 2px dashed #ccc;
@@ -323,7 +340,7 @@
         </div>
         <div class="row">
             <div class="col-12">
-                <div class="tabs-pnl text-center mt-4">
+                <div class="tabs-pnl text-center">
                     <ul class="nav nav-pills mb-3 justify-content-center" id="pills-tab" role="tablist">
                         <li class="nav-item mx-1">
                             <a class="nav-link active" id="pills-media-tab" data-bs-toggle="pill" href="#pills-media" role="tab" aria-controls="pills-media" aria-selected="true">Photos</a>
@@ -346,7 +363,7 @@
                                                 return ($item->activity_id ?? 'no-activity') . '-' . ($item->class_id ?? 'no-class');
                                             });
                                         ?>
-                                        <?php $__currentLoopData = $imageGroups; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $group): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <?php $__empty_1 = true; $__currentLoopData = $imageGroups; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $group): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                                         <div class="list d-flex justify-content-center">
                                             <div class="card media-card" data-media-type="image" onclick="openCardMedia(this)">
                                                 
@@ -378,7 +395,9 @@
 
                                             </div>
                                         </div>
-                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                                            <div class="gallery-empty-state" role="status">No photos are uploaded yet.</div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
@@ -393,16 +412,16 @@
                                                 return ($item->activity_id ?? 'no-activity') . '-' . ($item->class_id ?? 'no-class');
                                             });
                                         ?>
-                                        <?php $__currentLoopData = $videoGroups; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $group): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                        <?php $__empty_1 = true; $__currentLoopData = $videoGroups; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $group): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                                         <div class="list">
                                             <div class="card p-0 media-card" data-media-type="video" onclick="openCardMedia(this)">
                                                 <div class="cover-photo">
                                                     <?php if($group->first()): ?>
-                                                    <video class="gallery-cover" muted playsinline controls preload="metadata" style="display:block;">
+                                                    <video class="gallery-cover" muted playsinline controls preload="metadata">
                                                         <source src="<?php echo e($group->first()->url ?? asset('/assets/media/dummy-video.mp4')); ?>" type="video/mp4" >
                                                     </video>
                                                     <?php else: ?>
-                                                    <video class="gallery-cover" muted playsinline controls preload="metadata" style="max-height:220px; display:block;">
+                                                    <video class="gallery-cover" muted playsinline controls preload="metadata">
                                                         <source src="<?php echo e(asset('/assets/media/dummy-video.mp4')); ?>" type="video/mp4" >
                                                     </video>
                                                     <?php endif; ?>
@@ -421,7 +440,9 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                                            <div class="gallery-empty-state" role="status">No videos are uploaded yet.</div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
@@ -890,7 +911,7 @@
                 icon: 'warning',
                 title: 'Error',
                 html: errorMsg,
-                allowClickOutside: false,
+                allowOutsideClick: false,
                 showConfirmButton: true
             });
         }
@@ -957,7 +978,7 @@
                 icon: 'warning',
                 title: 'No Files Selected',
                 text: 'Please select at least one file to upload',
-                allowClickOutside: false,
+                allowOutsideClick: false,
                 showConfirmButton: true
             });
             return;
@@ -994,7 +1015,7 @@
                 html: '<div style="text-align: left; max-height: 300px; overflow-y: auto;">' + 
                       fileErrors.map(err => '<p style="margin:5px 0;">' + err + '</p>').join('') +
                       '</div>',
-                allowClickOutside: false,
+                allowOutsideClick: false,
                 showConfirmButton: true
             });
             return;
@@ -1016,7 +1037,7 @@
                     icon: 'error',
                     title: 'Form Error',
                     text: 'Some form elements are missing. Please refresh the page.',
-                    allowClickOutside: false,
+                    allowOutsideClick: false,
                     showConfirmButton: true
                 });
                 return;
@@ -1050,7 +1071,7 @@
                     icon: 'error',
                     title: 'Missing Required Fields',
                     html: errorList,
-                    allowClickOutside: false,
+                    allowOutsideClick: false,
                     showConfirmButton: true
                 });
                 return;
@@ -1081,7 +1102,7 @@
                 icon: 'error',
                 title: 'Error',
                 text: 'Upload area not found',
-                allowClickOutside: false,
+                allowOutsideClick: false,
                 showConfirmButton: true
             });
             return;
@@ -1175,7 +1196,7 @@
                             icon: 'success',
                             title: 'Upload Successful!',
                             text: `${response.files.length} file(s) uploaded successfully.`,
-                            allowClickOutside: false,
+                            allowOutsideClick: false,
                             showConfirmButton: true
                         }).then((result) => {
                             if (result.isConfirmed) {
@@ -1187,7 +1208,7 @@
                             icon: 'error',
                             title: 'Upload Failed',
                             text: response.error || 'Unknown error occurred',
-                            allowClickOutside: false,
+                            allowOutsideClick: false,
                             showConfirmButton: true
                         });
                     }
@@ -1196,7 +1217,7 @@
                         icon: 'error',
                         title: 'Upload Failed',
                         text: 'Server error occurred',
-                        allowClickOutside: false,
+                        allowOutsideClick: false,
                         showConfirmButton: true
                     });
                 }
@@ -1225,7 +1246,7 @@
                 icon: 'error',
                 title: 'Error',
                 text: 'Error: ' + error.message,
-                allowClickOutside: false,
+                allowOutsideClick: false,
                 showConfirmButton: true
             });
         }

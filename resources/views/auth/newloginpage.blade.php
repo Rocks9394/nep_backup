@@ -959,7 +959,7 @@
             document.querySelectorAll('.toggle-password').forEach(function (btn) {
                 btn.addEventListener('click', function (e) {
                     e.preventDefault();
-                    var targetId = this.getAttribute('data-target');
+                    var targetId = this.getAttribute('data-bs-target');
                     var input = document.getElementById(targetId);
                     if (!input) return;
 

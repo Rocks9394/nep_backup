@@ -438,7 +438,6 @@ class StudentProfileController extends Controller
         ]);
     }
 
-
     public function SkillReports(Request $request) {
 
         $UserData = Auth::guard('student-api')->user();
@@ -461,7 +460,11 @@ class StudentProfileController extends Controller
         
         $UserData = DB::table('students')->select($selectedItem)->where('id', $userId)->first();
         if (!$UserData) {
-            abort(404, 'Student record not found.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Student record not found.',
+                //'error'   => $e->getMessage()
+            ]);
         }
 
 
@@ -471,52 +474,94 @@ class StudentProfileController extends Controller
         ->whereDate('term_end_date', '>=', today())
         ->value('id');
 
-
-        if($termId){
-            $userId = SwitchUser::switchuser($userId,  $termId);
-            $UserData = DB::table('students')->select($selectedItem)->where('id', $userId)->first();
-
-            $reportCardDetail = DB::select('CALL getStudentsReportTermWize(?, ?)', [$UserData->id, $termId]);
-            $sections = [];
-
-            foreach ($reportCardDetail as $data) {
-                $category = $data->skillsport;
-                if (!isset($sections[$category])) {
-                    $sections[$category] = [
-                        'title' => $category,
-                        'data' => []
-                    ];
-                }
+        if (!$termId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Skill report data not available for the selected term.'
+                ]);
+        }
                 
-                $sections[$category]['data'][] = [
-                    'technique' => $data->techniques,
-                    'activity' => $data->activity,
-                    'level' => (int)$data->level,
-                    'level_name' => $data->level_name
-                ];
-            }
+        $switchedUserId = SwitchUser::switchuser($userId, $termId);
+        $SwitchedUserData = $switchedUserId
+        ? DB::table('students')->select($selectedItem)->where('id', $switchedUserId)->first()
+        : null;
+                
+        // $class = Helper::changeToRoman($SwitchedUserData->custom_class_id);
+        
+        $class = !empty($SwitchedUserData->custom_class_id)
+        ? Helper::changeToRoman($SwitchedUserData->custom_class_id)
+        : null;
+        
+        if (!$SwitchedUserData) {
+            return response()->json([
+                'status' => true,
+                'studentProfile' => [
+                    'name' => $UserData->student_name,
+                    'class' => $class ?? null,
+                    'section' => $UserData->section_id ?? null,
+                    'rollno' => $SwitchedUserData->rollno ?? 'N/A'
+                ],
+                'availableTerms' => $SessionAndTerm,
+                'selectedTermId' => (int) $termId,
+                'reportSections' => [],
+                'message' => 'This student is not present in this session, so data is not available.'
+            ]);
         }
 
+        // $userId = SwitchUser::switchuser($userId,  $termId);
 
+        // $UserData = DB::table('students')->select($selectedItem)->where('id', $userId)->first();
 
-        $class = Helper::changeToRoman($UserData->custom_class_id);
+        $reportCardDetail = DB::select('CALL getStudentsReportTermWize(?, ?)', [$SwitchedUserData->id, $termId]);
+
+        $sections = [];
+            
+        if (empty($reportCardDetail)) {
+            return response()->json([
+                'status' => true,
+                'studentProfile' => [
+                    'name' => $SwitchedUserData->student_name,
+                    'class' => $class ?? null,
+                    'section' => $SwitchedUserData->section_id ?? null,
+                    'rollno' => $SwitchedUserData->rollno
+                ],
+                'availableTerms' => $SessionAndTerm,
+                'selectedTermId' => (int) $termId,
+                'reportSections' => [],
+                'message' => 'Skill report data not available for the selected term.'
+            ]);
+        }
+
+        foreach ($reportCardDetail as $data) {
+            $category = $data->skillsport;
+            if (!isset($sections[$category])) {
+                $sections[$category] = [
+                    'title' => $category,
+                    'data' => []
+                ];
+            }
+            
+            $sections[$category]['data'][] = [
+                'technique' => $data->techniques,
+                'activity' => $data->activity,
+                'level' => (int)$data->level,
+                'level_name' => $data->level_name
+            ];
+        }
 
         return response()->json([
             'status' => true,
             'studentProfile' => [
-                'name' => $UserData->student_name, 
+                'name' => $SwitchedUserData->student_name, 
                 'class' => $class ?? null,
-                'section' => $UserData->section ?? null,
-                'rollno' => $UserData->rollno, 
+                'section' => $SwitchedUserData->section ?? null,
+                'rollno' => $SwitchedUserData->rollno, 
             ],
             'availableTerms' => $SessionAndTerm,
             'selectedTermId' => $termId,
             'reportSections' => array_values($sections) // Reset keys for JSON array
         ]);
     }
-
-    
-
 
     public function updateProfile(Request $request) {
 
