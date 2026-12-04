@@ -52,6 +52,25 @@
         border-color: var(--org-color);
         color: var(--org-color);
     }
+
+    @media (max-width: 767.98px) {
+        .back-button-heading {
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .back-button-heading .heading-rw,
+        .back-button-heading > .back-button-actions {
+            flex: 1 1 100%;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .back-button-heading .datatable-actions-outside {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+    }
 </style>
 
 <div class="col-12 back-button-heading d-flex justify-content-between align-items-center">
@@ -66,12 +85,12 @@
         <h1 class="px-4">{{$title}}</h1>
     </div>
 
-    <div class="col-auto col-md-auto ml-auto px-0">
-        @isset($actionsOutside)
+    @isset($actionsOutside)
+        <div class="col-auto col-md-auto ml-auto px-0 back-button-actions">
             <div class="datatable-actions-outside d-flex align-items-center gap-1">
                 {{ $actionsOutside }}
             </div>
-        @endisset
-    </div>
+        </div>
+    @endisset
 
 </div>
