@@ -207,7 +207,7 @@
                             <ul class="list-group mt-0">
                                 <?php $__currentLoopData = $seniorData; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $keys => $vals): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <li>
-                                        <?php if($vals->TestCategoryID == 3): ?>
+                                        <?php if(in_array($vals->TestCategoryID, [3, 6])): ?>
                                             <a href="<?php echo e(route('assessor.app.physical.senior.test', ['TestcategoryId' => $vals->TestCategoryID, 'SeniorBMI'=>True])); ?>">
                                                 <span><?php echo e($vals->TestCategoryName); ?> </span>
                                                 <span class="arrow-i"><i class="bi bi-arrow-right"></i></span>
@@ -224,6 +224,7 @@
                         </div>
 
                         <br>
+                        
 
                         <!-- Item 4 -->
                         <h4 class="test-cat d-flex justify-content-between" 
@@ -256,9 +257,6 @@
                     </div>
                 </div>
             </div>
-
-
-            
         </div>
     </div>
 </div>

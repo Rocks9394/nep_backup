@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <meta name="msapplication-TileImage" content="<?php echo e(asset('resources/images/edutok-fav.ico')); ?>" />
     <title><?php echo $__env->yieldContent('title'); ?></title>
-    <link rel="icon" href="#" sizes="32x32" />
+    <link rel="icon" href="<?php echo e(asset('favicon.ico')); ?>" sizes="32x32" />
     
     <link rel="stylesheet" href="<?php echo e(asset('resources/css/bootstrap.min.css')); ?>">
 

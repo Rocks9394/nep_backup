@@ -164,7 +164,7 @@ class AssessorAppController extends Controller
 		
 		$CategoryName = DB::table('TestCategoryMaster')->where('TestCategoryID',$TestcategoryId)->value('TestCategoryName');
 			
-		$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',1)->get();
+		$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable', 1)->get();
 		#$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->get();
 
 		$title = $CategoryName ?? 'Test';
@@ -176,7 +176,6 @@ class AssessorAppController extends Controller
 		$videos = DB::table('fitness_test_videos')
 			->whereIn('testType_id', $testTypeIds)
 			->get();
-
 
 		return view('assessor.locomotorSkills', compact('title','testType', 'TestcategoryId', 'SeniorBMI','videos','testTypeIds'));
 	}
@@ -195,8 +194,6 @@ class AssessorAppController extends Controller
 
 			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->where('IsActive', '1')->get();
 		}
-		#$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->where('TestTypeID', '!=', 1014)->get();
-		#$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->get();
 
 		$title = $CategoryName ?? 'Test';
 
@@ -205,10 +202,7 @@ class AssessorAppController extends Controller
 		$videos = DB::table('fitness_test_videos')
 			->whereIn('testType_id', $testTypeIds)
 			->get();
-			#echo "<pre>";
-			#print_r($testTypeIds);
-         #die('---gfgf');			
-			
+
 		return view('assessor.locomotorSkills', compact('title','testType', 'TestcategoryId', 'SeniorBMI','videos'));		
 
 	}
@@ -404,7 +398,7 @@ class AssessorAppController extends Controller
 			return view('assessor.input-form.hand-toss', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}			
 		//flexed/Bent Arm hang
-		elseif($skillReport->skill_name == 'Flexed/Bent Arm Hang')
+		elseif($skillReport->skill_name == 'Flexed/Bent Arm Hang'  && $SeniorBMI == true)
 		{
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
