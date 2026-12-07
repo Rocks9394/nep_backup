@@ -58,12 +58,14 @@ trait UpdateFitnessTestResults
     public function UpdateSeniorTestStatus($studentId, $termId, $testTypeId, $score, $schoolId, $height = null, $weight = null)
     {
         $columns = [
-            22 => 'sit_and_reach',
-            20 => 'run_600m',
-            23 => 'pushups',
-            19 => 'dash_50m',
-            21 => 'curlup',
             18 => 'bmi',
+            19 => 'dash_50m',
+            20 => 'run_600m',
+            22 => 'sit_and_reach',
+            21 => 'curlup',
+            23 => 'pushups',
+            26 => 'hand_wall_toss',
+            28 => 'wingspan',
         ];
 
         if (!isset($columns[$testTypeId])) {
