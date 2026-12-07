@@ -34,6 +34,21 @@
         font-size: 1rem !important;
     }
 
+    @media (max-width: 575.98px) {
+        .school-admin-toggle {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start !important;
+            width: 100%;
+        }
+
+        .school-admin-toggle > .btn {
+            flex: 1 1 auto;
+            justify-content: center;
+            white-space: nowrap;
+        }
+    }
+
 
 </style>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap5-toggle@5.1.1/css/bootstrap5-toggle.min.css" rel="stylesheet">
@@ -84,11 +99,13 @@
                                 <div class="btn-group btn-group-toggle justify-content-end p-0 mt-4 school-admin-toggle">
                                     <label class="btn btn-secondary btn-sm d-flex align-items-center active" style="gap:5px;">
                                         <input class="visually-hidden" type="radio" name="options" id="option1" autocomplete="off" checked>
+                                        <span class="d-inline d-sm-none"><i class="fa-solid fa-check"></i> Registered</span>
                                         <span class="d-none d-sm-block"><i class="fa-solid fa-check"></i> Registered With School</span>
                                     </label>
 
                                     <!-- Export Button -->
                                     <button id="enableExportBtn" type="button" class="btn btn-secondary btn-sm d-flex align-items-center" style="gap:5px; display:none;">
+                                        <span class="d-inline d-sm-none"><i class="fa-solid fa-download"></i> Download</span>
                                         <span class="d-none d-sm-block trainer-action-btn">
                                             <i class="fa-solid fa-download"></i> Download Credentials
                                         </span>
@@ -96,6 +113,7 @@
                                     
                                     <label class="btn btn-secondary btn-sm d-flex align-items-center" style="gap:5px;">
                                         <input class="visually-hidden" type="radio" name="options" id="option2" autocomplete="off">
+                                        <span class="d-inline d-sm-none"><i class="fa-solid fa-plus"></i> Add Admin</span>
                                         <span class="d-none d-sm-block"><i class="fa-solid fa-plus"></i> Add School Admin</span>
                                     </label>
                                 </div>

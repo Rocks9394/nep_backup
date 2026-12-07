@@ -4,6 +4,7 @@
 </div>
 
 
+<div class="table-responsive">
 <table class="table table-bordered">
     <thead>
         <tr>
@@ -79,4 +80,5 @@
     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
     </tbody>
 </table>
+</div>
 <?php /**PATH /var/www/nep/resources/views/reports/modals/available-report-cards.blade.php ENDPATH**/ ?>

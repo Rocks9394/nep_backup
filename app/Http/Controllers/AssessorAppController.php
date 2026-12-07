@@ -68,9 +68,14 @@ class AssessorAppController extends Controller
 		$junior = array(10, 11, 12);
 		$junior1 = array(2, 6, 3);
 
+		$userId = Auth::user()->id;
+		
+		if(!$userId){
+			return redirect()->route('login');
+		}
 
 		if(Auth::user()->id == 995){
-			$senior = array(8, 9, 5, 4, 15, 3, 132, 134); //on development stage
+			$senior = array(6, 8, 9, 5, 4, 15, 3); //on development stage
 		}else{
 			$senior = array(8, 9, 5, 4, 15, 3);
 		}
@@ -93,9 +98,6 @@ class AssessorAppController extends Controller
 		$title = 'TAKE FITNESS ASSESSMENT';
 
 		$userAgent = $request->header('User-Agent');
-
-
-
 
 
 		if(Session::get('SelectSchoolId')){	

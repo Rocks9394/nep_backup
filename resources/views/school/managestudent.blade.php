@@ -251,7 +251,7 @@
 				</div>
 
 				<div class="row m-1">
-					<div class="col">
+					<div class="col table-responsive">
 						<table class="table table-bordered table-striped table-hover">
 							<thead class="table-dark">
 								<tr>
