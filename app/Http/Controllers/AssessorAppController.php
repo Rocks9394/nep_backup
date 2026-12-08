@@ -186,13 +186,10 @@ class AssessorAppController extends Controller
 		
 		$CategoryName = DB::table('TestCategoryMaster')->where('TestCategoryID',$TestcategoryId)->value('TestCategoryName');
 		
-		
-		if(Auth::user()->id == 995){
-
-			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->get(); //on development stage
+		if($SeniorBMI){
+			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->whereNot('TestTypeId', 55)->where('TestsApplicable', 2)->where('IsActive', '1')->get();
 		}else{
-
-			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->where('IsActive', '1')->get();
+			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->whereNot('TestTypeId', 1015)->where('TestsApplicable', 2)->where('IsActive', '1')->get();
 		}
 
 		$title = $CategoryName ?? 'Test';

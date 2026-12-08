@@ -19,6 +19,8 @@ use App\Http\Controllers\ParentDashoboardController;
 use App\Http\Controllers\FitnessCampController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\PasswordRecoveryControlller;
+use App\Http\Controllers\AnalyticsDashboardController;
+
 
 use App\Services\EmailVerification\EmailVerificationService;
 use App\Services\EmailVerification\DisposableChecker;
@@ -81,6 +83,19 @@ Route::post('get-cities', [App\Http\Controllers\Auth\RegisterController::class, 
  * Principal/School Dashboard
  * */
 Route::get('filldart-dashboard', [FillDartController::class, 'dashboard'])->name('filldart.dashboard');
+
+/* Analytic-Dashboard */
+Route::middleware(['auth', 'trainerschool'])->group(function (): void {
+    Route::get('analytic-dashboard-preview', [AnalyticsDashboardController::class, 'index'])
+        ->name('filldart.analytic-dashboard.preview');
+
+    Route::get('analytic-dashboard/{section}', [AnalyticsDashboardController::class, 'show'])
+        ->where('section', 'health|fitness|trends|cwsn|rankings|geography')
+        ->name('filldart.analytic-dashboard.section');
+});
+
+
+
 Route::prefix('school')->group(function(){  
 	
 	/* Module-1 : School Dashboard */
