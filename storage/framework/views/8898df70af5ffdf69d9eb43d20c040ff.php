@@ -78,7 +78,7 @@
             
             <div class="col-12"> 
                 <div class="form mb-4">
-                    <h2 class="mb-3 mt-4 text-center">Enter <?php echo e($title); ?> Score kk</h2>
+                    <h2 class="mb-3 mt-4 text-center">Enter <?php echo e($title); ?> Score</h2>
                     <div class="input-group mb-3 text-center">
                         <span class="form-control single-input">
                             <label for="count_total_number_id" class="form-label">Counts</label>
@@ -192,7 +192,7 @@ $(document).ready(function() {
         }
         submitLoader();
         $.ajax({
-            url: '<?php echo e(route("partial.curl.up.record.submit")); ?>',
+            url: '<?php echo e(route("alternative.hand.toss")); ?>',
             method: 'POST',
             data: $(this).serialize(),
             success: function(response) {
