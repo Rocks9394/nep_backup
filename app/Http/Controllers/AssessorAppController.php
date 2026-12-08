@@ -75,11 +75,11 @@ class AssessorAppController extends Controller
 		}
 
 		if(Auth::user()->id == 995){
-			$senior = array(6, 8, 9, 5, 4, 15, 3); //on development stage
+			$senior = array(8, 9, 5, 4, 15, 3); //on development stage
 		}else{
 			$senior = array(8, 9, 5, 4, 15, 3);
 		}
-		$cbseTests = array(6, 7, 1, 2, 131);
+		$cbseTests = array(6, 7, 1, 2, 9);
 	
 		$juniorData = DB::table('TestCategoryMaster')->whereIn('TestCategoryID',$junior)->orderByRaw('FIELD(TestCategoryID, ' . implode(',', $junior) . ')')->get();
 		
@@ -193,14 +193,6 @@ class AssessorAppController extends Controller
 		}else{
 
 			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->where('TestsApplicable',2)->where('IsActive', '1')->get();
-		}
-
-		if ((int) $TestcategoryId === 3) {
-			$testType = $SeniorBMI
-				? $testType->whereIn('TestTypeID', [1010, 1016])->values()
-				: $testType->where('TestTypeID', 1010)->values();
-		} elseif ((int) $TestcategoryId === 6) {
-			$testType = $testType->where('TestTypeID', $SeniorBMI ? 1014 : 59)->values();
 		}
 
 		$title = $CategoryName ?? 'Test';
@@ -377,56 +369,15 @@ class AssessorAppController extends Controller
 			$title = $skillReport->skill_name;
 			return view('assessor.input-form.senior-bmi', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
-		elseif($skillReport->skill_name == 'Flamingo Balance Test')
+		elseif($skillReport->skill_name == 'Flamingo Balance Test' && $SeniorBMI == false)
 		{
 			$title = $skillReport->skill_name;
 			return view('assessor.input-form.flamingo', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
 		}
-		elseif($skillReport->skill_name == 'Plate Tapping')
+		elseif($skillReport->skill_name == 'Plate Tapping' && $SeniorBMI == false)
 		{
 			$title = $skillReport->skill_name;
 			return view('assessor.input-form.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}
-		// additional tests for cbse report 
-		elseif($skillReport->skill_name == 'Flamingo Balance Test' && $SeniorBMI == true)
-		{
-			$classes = $additionalClasses;
-			$title = $skillReport->skill_name;
-			return view('assessor.input-form.flamingo', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}
-		elseif($skillReport->skill_name == 'Plate Tapping' && $SeniorBMI == true)
-		{
-			$classes = $additionalClasses;
-			$title = $skillReport->skill_name;
-			return view('assessor.input-form.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
-		}
-		//hand wall toss
-		elseif($skillReport->skill_name == 'Alternative Hand Wall Toss Test')
-		{  
-			$classes = $seniorclasses;
-			$title = $skillReport->skill_name;
-			return view('assessor.input-form.hand-toss', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}			
-		//flexed/Bent Arm hang
-		elseif($skillReport->skill_name == 'Flexed/Bent Arm Hang'  && $SeniorBMI == true)
-		{
-			$classes = $seniorclasses;
-			$title = $skillReport->skill_name;
-			return view('assessor.input-form.bent-armhang', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}
-		// Shuttle Run (4×10 m)
-		elseif($skillReport->skill_name == 'Shuttle Run (4×10 m)')
-		{
-			$classes = $additionalClasses;
-			$title = $skillReport->skill_name;
-			return view('assessor.input-form.shuttle-run', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}
-		// Vertical Jump
-		elseif($skillReport->skill_name == 'Vertical Jump')
-		{
-			$classes = $additionalClasses;
-			$title = $skillReport->skill_name;
-			return view('assessor.input-form.vertical-jump', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Push Ups')
 		{
@@ -434,7 +385,7 @@ class AssessorAppController extends Controller
 			$title = $skillReport->skill_name;
 			return view('assessor.input-form.muscular-endurance', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
-		elseif($skillReport->skill_name == 'Partial curl up 30 sec')
+		elseif($skillReport->skill_name == 'Partial curl up 30 sec' && $SeniorBMI == false)
 		{
 		
 			$classes = $seniorclasses;
@@ -460,23 +411,68 @@ class AssessorAppController extends Controller
 			$title = $skillReport->skill_name;
 			return view('assessor.input-form.wingspan', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
-		elseif($skillReport->skill_name == 'Modified Push Ups')
+		// additional tests for cbse report 
+		//flexed/Bent Arm hang
+		elseif($skillReport->skill_name == 'Flexed/Bent Arm Hang'  && $SeniorBMI == true)
 		{
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			return view('assessor.input-form.bent-armhang', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}
+		// Flamingo Balance for cbse
+		elseif($skillReport->skill_name == 'Flamingo Balance Test' && $SeniorBMI == true)
+		{
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			return view('assessor.input-form.flamingo', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}
+		// Shuttle Run (4×10 m) for cbse
+		elseif($skillReport->skill_name == 'Shuttle Run (4×10 m)' && $SeniorBMI == true)
+		{
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			return view('assessor.input-form.shuttle-run', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}
+		// Vertical Jump for cbse
+		elseif($skillReport->skill_name == 'Vertical Jump' && $SeniorBMI == true)
+		{
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			return view('assessor.input-form.vertical-jump', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}
+		// Plate Tapping for cbse 
+		elseif($skillReport->skill_name == 'Plate Tapping' && $SeniorBMI == true)
+		{
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			return view('assessor.input-form.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
+		}
+		//Alternative Hand Wall Toss for cbse 
+		elseif($skillReport->skill_name == 'Alternative Hand Wall Toss Test' && $SeniorBMI == true)
+		{  
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			return view('assessor.input-form.hand-toss', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}			
+		
+		// need to be remove 
+		// elseif($skillReport->skill_name == 'Modified Push Ups')
+		// {
 			
-			//die('--change the detail- by bhawani');
+		// 	//die('--change the detail- by bhawani');
 
-			$classes = $seniorclasses;
-			$title = $skillReport->skill_name;
-			return view('assessor.input-form.modified-push-ups', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}
-		elseif($skillReport->skill_name == 'Modified Curl-up')
-		{
-			//die('--change the detail modified curl up- by bhawani');
+		// 	$classes = $seniorclasses;
+		// 	$title = $skillReport->skill_name;
+		// 	return view('assessor.input-form.modified-push-ups', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		// }
+		// elseif($skillReport->skill_name == 'Modified Curl-up')
+		// {
+		// 	//die('--change the detail modified curl up- by bhawani');
 
-			$classes = $seniorclasses;
-			$title = $skillReport->skill_name;
-			return view('assessor.input-form.modified-curl-up', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}
+		// 	$classes = $seniorclasses;
+		// 	$title = $skillReport->skill_name;
+		// 	return view('assessor.input-form.modified-curl-up', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		// }
 		else
 		{
 			$classes = $selectedClass;

@@ -239,7 +239,8 @@
                         </div>
 
                         <br>
-                        {{--
+                        
+                        <!-- testing fase -->
                         @if(Auth::user()->id == 995)
                             <h4 class="test-cat d-flex justify-content-between" 
                                 data-bs-toggle="collapse" 
@@ -248,7 +249,7 @@
                                 aria-expanded="false" 
                                 aria-controls="additionalDataList" 
                                 style="cursor: pointer;">
-                                <div>Adittional Fitness Assessment for Age 13-18 (Class 9-12)</div>
+                                <div>Adittional Fitness Assessment for Age 13-18 (cbse: Class 9-12)</div>
                                 <div>
                                     <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
                                 </div>
@@ -259,19 +260,14 @@
                             
                                 @foreach($cbseData as $keys => $vals)
                                     <li>
-                                        @if(in_array($vals->TestCategoryID, [2,6])) 
-                                            <a href="{{ route('assessor.app.physical.senior.test', ['TestcategoryId' => $vals->TestCategoryID, 'SeniorBMI'=>True]) }}"><span>{{ $vals->TestCategoryName }} </span><span class="arrow-i"><i class="bi bi-arrow-right"></i></span></a>
-                                        @else
-                                        <a href="{{ route('assessor.app.physical.test', ['TestcategoryId' => $vals->TestCategoryID]) }}"><span>{{ $vals->TestCategoryName }} </span><span class="arrow-i"><i class="bi bi-arrow-right"></i></span></a>  
-                                        @endif                                   
-
+                                        <a href="{{ route('assessor.app.physical.senior.test', ['TestcategoryId' => $vals->TestCategoryID, 'SeniorBMI'=>True]) }}"><span>{{ $vals->TestCategoryName }} </span><span class="arrow-i"><i class="bi bi-arrow-right"></i></span></a>                                  
                                     </li>
                                 @endforeach 
                         
                                 </ul>
                             </div>
                         @endif
-                        <br>--}}
+                        <br>
 
                         <!-- Item 4 -->
                         <h4 class="test-cat d-flex justify-content-between" 
