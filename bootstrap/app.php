@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         
         $middleware->alias([
+            $middleware->trustProxies(at: ['127.0.0.1', '::1']),
             'auth' => \App\Http\Middleware\Authenticate::class,
             'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
             'client' => \Laravel\Passport\Http\Middleware\CheckToken::class,
