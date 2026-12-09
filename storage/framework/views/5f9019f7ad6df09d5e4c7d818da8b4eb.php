@@ -225,6 +225,34 @@
 
                         <br>
                         
+                        <!-- testing fase -->
+                        <?php if(Auth::user()->id == 995): ?>
+                            <h4 class="test-cat d-flex justify-content-between" 
+                                data-bs-toggle="collapse" 
+                                data-bs-target="#additionalDataList" 
+                                role="button" 
+                                aria-expanded="false" 
+                                aria-controls="additionalDataList" 
+                                style="cursor: pointer;">
+                                <div>Adittional Fitness Assessment for Age 13-18 (cbse: Class 9-12)</div>
+                                <div>
+                                    <span class="arrow-i"><i class="bi bi-plus-lg"></i></span>
+                                </div>
+                                
+                            </h4>
+                            <div class="collapse" id="additionalDataList" data-bs-parent="#accordionContainer">
+                                <ul class="list-group mt-0">
+                            
+                                <?php $__currentLoopData = $cbseData; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $keys => $vals): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <li>
+                                        <a href="<?php echo e(route('assessor.app.physical.senior.test', ['TestcategoryId' => $vals->TestCategoryID, 'SeniorBMI'=>True])); ?>"><span><?php echo e($vals->TestCategoryName); ?> </span><span class="arrow-i"><i class="bi bi-arrow-right"></i></span></a>                                  
+                                    </li>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?> 
+                        
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+                        <br>
 
                         <!-- Item 4 -->
                         <h4 class="test-cat d-flex justify-content-between" 

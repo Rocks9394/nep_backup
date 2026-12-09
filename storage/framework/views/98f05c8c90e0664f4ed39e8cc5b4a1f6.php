@@ -101,7 +101,12 @@
                             <!--<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center" 
                         onclick="redirectToPython()" style="color: white; font-weight: bold;"> Switch to AI </button>-->
                         
+						
+						<?php if($title != 'Bow Hand Holding'): ?>
+						
                         <button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openAIScreen()" style="color: white; font-weight: bold;"> Switch to AI </button>
+						
+						<?php endif; ?>
                         
                         
                         

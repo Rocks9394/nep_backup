@@ -11,13 +11,16 @@ class AnalyticsDashboardDataService
 {
     use ReportHelperTrait;
 
+    public function __construct(private NationalHealthDistributionApi $nationalHealthDistributionApi) {}
+
     /**
      * @param  Collection<int, object>  $terms
      * @return array{
      *     students: array{total: int, normal: int, cwsn: int, boys: int, girls: int},
-     *     assessment: array{registered: int, completed: int, ongoing: int, yet_to_start: int, completion_percentage: float},
+     *     assessment: array{registered: int, completed: int, ongoing: int, yet_to_start: int, completion_percentage: float, ongoing_percentage: float, yet_to_start_percentage: float, uncategorised: int, groups: array{normal: array{registered: int, completed: int, ongoing: int, yet_to_start: int, completed_percentage: float, ongoing_percentage: float, yet_to_start_percentage: float}, cwsn: array{registered: int, completed: int, ongoing: int, yet_to_start: int, completed_percentage: float, ongoing_percentage: float, yet_to_start_percentage: float}}},
      *     health: array{previous_term: ?string, current_term: ?string, categories: array<int, array{label: string, previous: float, current: float, previous_count: int, current_count: int}>, groups: array<string, array<int, array{label: string, previous: float, current: float, previous_count: int, current_count: int}>>, national_percentages: array<int, float>, national_sample_size: int},
      *     fitness: array{target_percentage: float, categories: array<int, array{key: string, name: string, levels: array<string, float>, target_percentage: float, sample_size: int}>, tests: array<string, array<int, array{name: string, percentage: float, sample_size: int, terms: array<int, array{label: string, percentage: float, sample_size: int}>}>>},
+     *     fitness_levels: array{previous_term: ?string, current_term: ?string, skills: array<int, string>, counts: array{previous: array<string, array<string, int>>, current: array<string, array<string, int>>}},
      *     cwsn: array{assessed_students: int, enrolled_students: int, test_results: int, outcomes: array<string, float>, categories: array<int, array{key: string, name: string, outcomes: array<string, float>, sample_size: int}>, tests: array<string, array<int, array{name: string, percentage: float, sample_size: int, terms: array<int, array{label: string, percentage: float, sample_size: int}>}>>},
      *     class_performance: array<int, array{name: string, groups: array<string, array{health: ?float, fitness: ?float, health_level: string, fitness_level: string}>}>,
      *     leaderboard: array<int, array{id: int, name: string, class_name: string, group: string, health: ?float, fitness: ?float, health_level: string, fitness_level: string}>,
@@ -52,16 +55,29 @@ class AnalyticsDashboardDataService
                 COALESCE(SUM(registered_students), 0) as registered,
                 COALESCE(SUM(completed), 0) as completed,
                 COALESCE(SUM(ongoing), 0) as ongoing,
-                COALESCE(SUM(yet_to_start), 0) as yet_to_start
+                COALESCE(SUM(yet_to_start), 0) as yet_to_start,
+                COALESCE(SUM(normal_registered), 0) as normal_registered,
+                COALESCE(SUM(normal_completed), 0) as normal_completed,
+                COALESCE(SUM(normal_ongoing), 0) as normal_ongoing,
+                COALESCE(SUM(normal_yet_to_start), 0) as normal_yet_to_start,
+                COALESCE(SUM(cwsn_registered), 0) as cwsn_registered,
+                COALESCE(SUM(cwsn_completed), 0) as cwsn_completed,
+                COALESCE(SUM(cwsn_ongoing), 0) as cwsn_ongoing,
+                COALESCE(SUM(cwsn_yet_to_start), 0) as cwsn_yet_to_start
             ')
             ->first();
 
         $registered = (int) $assessment->registered;
         $assessmentCompleted = (int) $assessment->completed;
 
-        $healthTerms = $terms->sortBy('term_start_date')->values();
-        $previousTerm = $healthTerms->count() > 1 ? $healthTerms[$healthTerms->count() - 2] : null;
-        $currentTerm = $healthTerms->last();
+        $healthTermsWithResults = $this->comparisonTermsWithResults(
+            $schoolId,
+            $academicYear,
+            [18, 33],
+            ['UW', 'N', 'OW', 'OB', 'Very Lean', 'Healthy Fitness Zone', 'Needs Improvement', 'Health Risk'],
+            false
+        );
+        ['previous' => $previousTerm, 'current' => $currentTerm] = $this->selectComparisonTerms($healthTermsWithResults, $academicYear);
         $healthTermIds = collect([$previousTerm?->id, $currentTerm?->id])
             ->filter()
             ->map(fn ($id): int => (int) $id)
@@ -85,6 +101,37 @@ class AnalyticsDashboardDataService
         $healthCategoriesByGroup = $this->buildHealthCategories($healthRows, $previousTermId, $currentTermId);
 
         $healthCategories = $healthCategoriesByGroup['all'];
+
+        $fitnessLevelTestIds = [16, 17, 19, 20, 21, 22, 23];
+        $fitnessLevelNames = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'];
+        ['previous' => $previousFitnessTerm, 'current' => $currentFitnessTerm] = $this->selectComparisonTerms(
+            $this->comparisonTermsWithResults($schoolId, $academicYear, $fitnessLevelTestIds, $fitnessLevelNames, true),
+            $academicYear
+        );
+        $fitnessLevelTermIds = collect([$previousFitnessTerm?->id, $currentFitnessTerm?->id])
+            ->filter()
+            ->map(fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+        $fitnessLevelRows = $fitnessLevelTermIds === []
+            ? collect()
+            : DB::table('SeniorTestResults as r')
+                ->join('students as s', 's.id', '=', 'r.StudentID')
+                ->join('skill_reports as sr', 'sr.id', '=', 'r.TestTypeID')
+                ->where('r.SchoolID', $schoolId)
+                ->whereIn('r.TermId', $fitnessLevelTermIds)
+                ->whereIn('r.TestTypeID', $fitnessLevelTestIds)
+                ->where('s.is_pwd', '0')
+                ->whereIn('r.level', $fitnessLevelNames)
+                ->selectRaw('r.TermId as term_id, sr.skill_name, r.level, COUNT(*) as result_count')
+                ->groupBy('r.TermId', 'sr.skill_name', 'r.level')
+                ->get();
+        $fitnessLevelCounts = $this->buildFitnessLevelCounts(
+            $fitnessLevelRows,
+            $previousFitnessTerm ? (int) $previousFitnessTerm->id : null,
+            $currentFitnessTerm ? (int) $currentFitnessTerm->id : null
+        );
 
         $fitnessRows = $termIds === []
             ? collect()
@@ -538,7 +585,7 @@ class AnalyticsDashboardDataService
                 ')
                 ->groupBy('r.SchoolID', 'school.region', 'school.zonename', 'school.state', 'r.TestTypeID', 'r.level')
                 ->get();
-        $nationalHealthDistribution = $this->summarizeNationalHealthDistribution($comparisonRows);
+        $nationalHealthDistribution = $this->nationalHealthDistributionApi->fetchDistribution();
         $schoolComparisonMetrics = [];
         $stateHealthLevels = [];
         $nationalHealthCounts = [
@@ -660,10 +707,17 @@ class AnalyticsDashboardDataService
                 'ongoing' => (int) $assessment->ongoing,
                 'yet_to_start' => (int) $assessment->yet_to_start,
                 'completion_percentage' => $this->percentage($assessmentCompleted, $registered),
+                'ongoing_percentage' => $this->percentage((int) $assessment->ongoing, $registered),
+                'yet_to_start_percentage' => $this->percentage((int) $assessment->yet_to_start, $registered),
+                'uncategorised' => max(0, $registered - $assessmentCompleted - (int) $assessment->ongoing - (int) $assessment->yet_to_start),
+                'groups' => [
+                    'normal' => $this->assessmentGroupSummary($assessment, 'normal'),
+                    'cwsn' => $this->assessmentGroupSummary($assessment, 'cwsn'),
+                ],
             ],
             'health' => [
-                'previous_term' => $previousTerm?->term_name,
-                'current_term' => $currentTerm?->term_name,
+                'previous_term' => $previousTerm ? $this->comparisonTermLabel($previousTerm) : null,
+                'current_term' => $currentTerm ? $this->comparisonTermLabel($currentTerm) : null,
                 'categories' => $healthCategories,
                 'groups' => $healthCategoriesByGroup,
                 'national_percentages' => $nationalHealthDistribution['percentages'],
@@ -673,6 +727,15 @@ class AnalyticsDashboardDataService
                 'target_percentage' => $this->percentage($fitnessTargetCount, $fitnessResultCount),
                 'categories' => $fitnessCategories,
                 'tests' => $interactiveTests,
+            ],
+            'fitness_levels' => [
+                'previous_term' => $previousFitnessTerm ? $this->comparisonTermLabel($previousFitnessTerm) : null,
+                'current_term' => $currentFitnessTerm ? $this->comparisonTermLabel($currentFitnessTerm) : null,
+                'skills' => $fitnessLevelCounts['skills'],
+                'counts' => [
+                    'previous' => $fitnessLevelCounts['previous'],
+                    'current' => $fitnessLevelCounts['current'],
+                ],
             ],
             'cwsn' => [
                 'assessed_students' => count($cwsnStudentIds),
@@ -717,6 +780,133 @@ class AnalyticsDashboardDataService
                 'sample_size' => $nationalHealthTotal,
                 'states' => $stateDistributions,
             ],
+        ];
+    }
+
+    /**
+     * Terms of the school, in the selected and the previous academic year, that have results for the given tests.
+     *
+     * @param  array<int, int>  $testTypeIds
+     * @param  array<int, string>  $levels
+     * @return Collection<int, object>
+     */
+    private function comparisonTermsWithResults(int $schoolId, string $academicYear, array $testTypeIds, array $levels, bool $normalStudentsOnly): Collection
+    {
+        return DB::table('term_masters as t')
+            ->join('SeniorTestResults as r', function ($join): void {
+                $join->on('r.TermId', '=', 't.id')->on('r.SchoolID', '=', 't.school_id');
+            })
+            ->when($normalStudentsOnly, fn ($query) => $query
+                ->join('students as s', 's.id', '=', 'r.StudentID')
+                ->where('s.is_pwd', '0'))
+            ->where('t.school_id', $schoolId)
+            ->whereIn('t.academic_year', [$academicYear, $this->previousAcademicYear($academicYear)])
+            ->whereIn('r.TestTypeID', $testTypeIds)
+            ->whereIn('r.level', $levels)
+            ->select('t.id', 't.term_name', 't.academic_year', 't.term_start_date')
+            ->distinct()
+            ->get();
+    }
+
+    /**
+     * Pick the terms a term-comparison chart compares.
+     *
+     * The current term is the latest term of the selected academic year that has results. The previous term is
+     * the closest earlier term with results, from the same or the previous academic year. Terms without results
+     * are never picked, so a new or duplicate empty term cannot replace real data with empty bars.
+     *
+     * @param  Collection<int, object>  $termsWithResults
+     * @return array{previous: ?object, current: ?object}
+     */
+    private function selectComparisonTerms(Collection $termsWithResults, string $academicYear): array
+    {
+        $orderedTerms = $termsWithResults
+            ->sortBy([['term_start_date', 'asc'], ['id', 'asc']])
+            ->values();
+        $currentTerm = $orderedTerms
+            ->filter(fn (object $term): bool => $term->academic_year === $academicYear)
+            ->last();
+
+        if (! $currentTerm) {
+            return ['previous' => null, 'current' => null];
+        }
+
+        $allowedYears = [$academicYear, $this->previousAcademicYear($academicYear)];
+        $currentPosition = $orderedTerms->search(fn (object $term): bool => (int) $term->id === (int) $currentTerm->id);
+        $previousTerm = $orderedTerms
+            ->take($currentPosition)
+            ->filter(fn (object $term): bool => in_array($term->academic_year, $allowedYears, true))
+            ->last();
+
+        return ['previous' => $previousTerm, 'current' => $currentTerm];
+    }
+
+    private function previousAcademicYear(string $academicYear): string
+    {
+        if (! preg_match('/^(\d{4})-(\d{4})$/', $academicYear, $years)) {
+            return $academicYear;
+        }
+
+        return ((int) $years[1] - 1).'-'.((int) $years[2] - 1);
+    }
+
+    /**
+     * Label a term with its academic year, for example "Term-2 (2025-26)".
+     */
+    private function comparisonTermLabel(object $term): string
+    {
+        $academicYear = (string) $term->academic_year;
+        $shortYear = preg_match('/^(\d{4})-\d{2}(\d{2})$/', $academicYear, $years)
+            ? $years[1].'-'.$years[2]
+            : $academicYear;
+
+        return trim((string) $term->term_name).' ('.$shortYear.')';
+    }
+
+    /**
+     * Count L1–L7 results per skill for the previous and current term.
+     *
+     * @param  Collection<int, object>  $rows
+     * @return array{skills: array<int, string>, previous: array<string, array<string, int>>, current: array<string, array<string, int>>}
+     */
+    private function buildFitnessLevelCounts(Collection $rows, ?int $previousTermId, ?int $currentTermId): array
+    {
+        $emptyLevels = array_fill_keys(['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'], 0);
+        $counts = ['previous' => [], 'current' => []];
+
+        foreach ($rows as $row) {
+            $termId = (int) $row->term_id;
+            $period = match (true) {
+                $currentTermId !== null && $termId === $currentTermId => 'current',
+                $previousTermId !== null && $termId === $previousTermId => 'previous',
+                default => null,
+            };
+            $level = (string) $row->level;
+
+            if ($period === null || ! array_key_exists($level, $emptyLevels)) {
+                continue;
+            }
+
+            $skill = (string) $row->skill_name;
+            $counts[$period][$skill] ??= $emptyLevels;
+            $counts[$period][$skill][$level] += (int) $row->result_count;
+        }
+
+        $skills = array_values(array_unique([...array_keys($counts['previous']), ...array_keys($counts['current'])]));
+        sort($skills, SORT_NATURAL | SORT_FLAG_CASE);
+
+        foreach ($skills as $skill) {
+            if ($previousTermId !== null) {
+                $counts['previous'][$skill] ??= $emptyLevels;
+            }
+
+            $counts['current'][$skill] ??= $emptyLevels;
+        }
+
+        return [
+            'skills' => $skills,
+            'previous' => $counts['previous'],
+            'current' => $counts['current'],
         ];
     }
 
@@ -776,43 +966,6 @@ class AnalyticsDashboardDataService
     }
 
     /**
-     * @return array{percentages: array<int, float>, sample_size: int}
-     */
-    private function summarizeNationalHealthDistribution(Collection $comparisonRows): array
-    {
-        $categoryCounts = ['UW' => 0, 'N' => 0, 'OW' => 0, 'OB' => 0];
-
-        foreach ($comparisonRows as $row) {
-            if (! in_array((int) $row->test_id, [18, 33], true)) {
-                continue;
-            }
-
-            $category = match ((string) $row->level) {
-                'UW', 'Very Lean' => 'UW',
-                'N', 'Healthy Fitness Zone' => 'N',
-                'OW', 'Needs Improvement' => 'OW',
-                'OB', 'Health Risk' => 'OB',
-                default => null,
-            };
-
-            if ($category !== null) {
-                $categoryCounts[$category] += (int) $row->result_count;
-            }
-        }
-
-        $sampleSize = array_sum($categoryCounts);
-        $percentages = array_map(
-            fn (string $category): float => $this->percentage($categoryCounts[$category], $sampleSize),
-            ['UW', 'N', 'OW', 'OB']
-        );
-
-        return [
-            'percentages' => $percentages,
-            'sample_size' => $sampleSize,
-        ];
-    }
-
-    /**
      * @param  array<string, array<string, int>>  $levels
      * @return array{health: ?float, fitness: ?float, health_level: string, fitness_level: string}
      */
@@ -842,6 +995,29 @@ class AnalyticsDashboardDataService
                 : null,
             'health_level' => $healthLevelCounts === [] ? '—' : (string) array_key_first($healthLevelCounts),
             'fitness_level' => $fitnessLevelCounts === [] ? '—' : (string) array_key_first($fitnessLevelCounts),
+        ];
+    }
+
+    /**
+     * Assessment status counts and percentages for one student group, out of the group's registered students.
+     *
+     * @return array{registered: int, completed: int, ongoing: int, yet_to_start: int, completed_percentage: float, ongoing_percentage: float, yet_to_start_percentage: float}
+     */
+    private function assessmentGroupSummary(object $assessment, string $group): array
+    {
+        $registered = (int) $assessment->{$group.'_registered'};
+        $completed = (int) $assessment->{$group.'_completed'};
+        $ongoing = (int) $assessment->{$group.'_ongoing'};
+        $yetToStart = (int) $assessment->{$group.'_yet_to_start'};
+
+        return [
+            'registered' => $registered,
+            'completed' => $completed,
+            'ongoing' => $ongoing,
+            'yet_to_start' => $yetToStart,
+            'completed_percentage' => $this->percentage($completed, $registered),
+            'ongoing_percentage' => $this->percentage($ongoing, $registered),
+            'yet_to_start_percentage' => $this->percentage($yetToStart, $registered),
         ];
     }
 

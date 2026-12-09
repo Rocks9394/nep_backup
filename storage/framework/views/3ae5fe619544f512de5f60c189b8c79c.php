@@ -300,7 +300,7 @@ $(document).ready(function() {
             }
 
             function toggleColumns() {
-                var testColumns = ['sit_and_reach','run_600m','pushups','dash_50m','curlup','bmi','height','weight'];
+                var testColumns = ['sit_and_reach','run_600m','pushups','dash_50m','curlup', 'hand_wall_toss','wingspan','bmi','height','weight'];
                 testColumns.forEach(test => {
                     let colIndex = table.column(test + ':name').index();
                     if (colIndex !== undefined) table.column(colIndex).visible(false);

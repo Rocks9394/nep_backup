@@ -1,39 +1,41 @@
 <?php $__env->startSection('title', 'Goforfit | ' . $title); ?>
 <?php $__env->startSection('content'); ?>
 
-<div class="all-chaptr-cards">
-    <div class="container">
-        <div class="t-mrg2 mb-5 pb-5">
-            <div class="row">
-                <div class="col-12">
-                    <div class="heading-rw mt-0 mt-md-1 mb-0 p-0">
-                    <?php if(auth()->guard('web')->check()): ?>
+<div class="container">
+	<div class="t-mrg2 mb-5 pb-5">
+		<div class="all-chaptr-cards mb-4" style="margin: 0;">
+			<div class="row">
+				<?php if (isset($component)) { $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.back-button','data' => ['title' => ''.e($title).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('back-button'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => ''.e($title).'']); ?>
+					 <?php $__env->slot('actionsOutside', null, []); ?> 	
+				     <?php $__env->endSlot(); ?>
+				 <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
+<?php $attributes = $__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
+<?php unset($__attributesOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687)): ?>
+<?php $component = $__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687; ?>
+<?php unset($__componentOriginal5c84f04e4e4c3f6b2afa5416a6776687); ?>
+<?php endif; ?>
+			</div>
+		</div>
+        
 
-                    <a href="javascript:history.back()" class="back-button">
-                        <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                            </svg></span> 
-                    </a>
+        <?php
+        $type = "fitnessTest";
+        ?>
 
-                    <?php elseif(auth()->guard('sstudent')->check()): ?>
-
-                    <a href="javascript:history.back()" class="back-button">
-                        <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                            </svg></span> </a>
-                    <?php endif; ?>
-
-                        <h1 class="ml-md-4 mb-0"><?php echo e($title); ?></h1>
-                    </div>
-                </div>
-            </div>
-
-            
-            <?php
-            $type = "fitnessTest";
-            ?>
-
-            <?php if (isset($component)) { $__componentOriginal706b9c8089ffebef5e30baabfe74952f = $component; } ?>
+        <?php if (isset($component)) { $__componentOriginal706b9c8089ffebef5e30baabfe74952f = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal706b9c8089ffebef5e30baabfe74952f = $attributes; } ?>
 <?php $component = App\View\Components\GetStudentList::resolve(['classes' => $classes,'type' => $type,'title' => $title] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('get-student-list'); ?>
@@ -56,63 +58,70 @@
             
             
         <form class="row" method="POST" name="saveSitAndReachRecord" id="vertical_jump" action="">
-                <?php echo e(method_field('post')); ?>
+            <?php echo e(method_field('post')); ?>
 
-                <?php echo csrf_field(); ?>
-                
-                <input type="hidden" name="skillReportId" value="<?php echo e($skillReportId); ?>" id="skillReportId">
-                <input type="hidden" name="TestTypeMasterID" value="<?php echo e($TestTypeMasterID); ?>">
-                <input type="hidden" name="SchoolId" id="SchoolId" value="<?php echo e($SchoolId); ?>">
-                <input type="hidden" name="student_id" id="selected_student_id" >
-                <input type="hidden" name="result" id="result" placeholder="Result" readonly>
-                
-                <div class="col-12">
-                    <div class="form">
-                        <h2 class="mb-2 mt-4 text-center"><?php echo e($title); ?> Score</h2>
-                    </div>
+            <?php echo csrf_field(); ?>
+            
+            <input type="hidden" name="skillReportId" value="<?php echo e($skillReportId); ?>" id="skillReportId">
+            <input type="hidden" name="TestTypeMasterID" value="<?php echo e($TestTypeMasterID); ?>">
+            <input type="hidden" name="SchoolId" id="SchoolId" value="<?php echo e($SchoolId); ?>">
+            <input type="hidden" name="student_id" id="selected_student_id" >
+            <input type="hidden" name="result" id="result" placeholder="Result" readonly>
+            
+            <div class="col-12">
+                <div class="form">
+                    <h2 class="mb-2 mt-4 text-center"><?php echo e($title); ?> Score</h2>
                 </div>
-                <div class="col-12 col-md-6">
-                    <div class="form">
-                        <h3 class="mb-2 mt-4 text-start label">Initial Position</h3>
-                        <div class="input-group input-group__2 mb-3">
-                            <span class="form-control">
-                                <label for="initial_cm_id" class="form-label">Cms</label>
-                                <input type="text" name="initial_cm" onkeyup="calculateScore()" class="form-control form-control-lg" id="initial_cm_id" placeholder="00">
-                            </span>
-                            <span class="form-control">
-                                <label for="initial_mm_id" class="form-label">mm</label>
-                                <input type="text" name="initial_mm" onkeyup="calculateScore()" class="form-control form-control-lg" id="initial_mm_id" placeholder="00">
-                            </span>
-                        </div>
-
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="form">
+                    <h3 class="mb-2 mt-4 text-start label">Initial Position</h3>
+                    <div class="input-group input-group__2 mb-3">
+                        <span class="form-control">
+                            <label for="initial_cm_id" class="form-label">Cms</label>
+                            <input type="text" name="initial_cm" onkeyup="calculateScore()" class="form-control form-control-lg" id="initial_cm_id" placeholder="00">
+                        </span>
+                        <span class="form-control">
+                            <label for="initial_mm_id" class="form-label">mm</label>
+                            <input type="text" name="initial_mm" onkeyup="calculateScore()" class="form-control form-control-lg" id="initial_mm_id" placeholder="00">
+                        </span>
                     </div>
-                </div>
 
-                <div class="col-12 col-md-6">
-                    <div class="form">
-                        <h3 class="mb-2 mt-4 text-start label">Final Position</h3>
-                        <div class="input-group input-group__2 mb-3">
-                            <span class="form-control">
-                                <label for="final_cm_id" class="form-label">Cms</label>
-                                <input type="text" name="final_cm" class="form-control form-control-lg" onkeyup="calculateScore()" id="final_cm_id" placeholder="00">
-                            </span>
-                            <span class="form-control">
-                                <label for="final_mm_id" class="form-label">mm</label>
-                                <input type="text" name="final_mm" class="form-control form-control-lg" onkeyup="calculateScore()" id="final_mm_id" placeholder="00">
-                            </span>
-                        </div>
-                        <div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="form">
+                    <h3 class="mb-2 mt-4 text-start label">Final Position</h3>
+                    <div class="input-group input-group__2 mb-3">
+                        <span class="form-control">
+                            <label for="final_cm_id" class="form-label">Cms</label>
+                            <input type="text" name="final_cm" class="form-control form-control-lg" onkeyup="calculateScore()" id="final_cm_id" placeholder="00">
+                        </span>
+                        <span class="form-control">
+                            <label for="final_mm_id" class="form-label">mm</label>
+                            <input type="text" name="final_mm" class="form-control form-control-lg" onkeyup="calculateScore()" id="final_mm_id" placeholder="00">
+                        </span>
+                    </div>
+                    <div>
+                
+                        <span id="net_score" style="display:none"><b>Net Score:</b> <span id="final_result_id"></span></span>
+                    </div>
                     
-                            <span id="net_score" style="display:none"><b>Net Score:</b> <span id="final_result_id"></span></span>
-                        </div>
-
-                    </div>
                 </div>
-                
-                    <?php
-                        $id = "flexibility";
-                    ?>
-                    <?php if (isset($component)) { $__componentOriginal975df13486653b2536d4cf28028237a0 = $component; } ?>
+            </div>
+            <?php if(Auth::user()->id == '995'): ?>
+                <!--<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center" 
+            onclick="redirectToPython()" style="color: white; font-weight: bold;"> Switch to AI </button>-->
+            
+            
+            <button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openAIScreen()" style="color: white; font-weight: bold;"> Switch to AI </button>
+            <?php endif; ?>
+            
+                <?php
+                    $id = "flexibility";
+                ?>
+                <?php if (isset($component)) { $__componentOriginal975df13486653b2536d4cf28028237a0 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal975df13486653b2536d4cf28028237a0 = $attributes; } ?>
 <?php $component = App\View\Components\ResetSubmitBtn::resolve(['id' => $id] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('reset-submit-btn'); ?>
@@ -132,22 +141,9 @@
 <?php $component = $__componentOriginal975df13486653b2536d4cf28028237a0; ?>
 <?php unset($__componentOriginal975df13486653b2536d4cf28028237a0); ?>
 <?php endif; ?>
-                
+            
         </form>		
             
-			
-				<?php if(Auth::user()->id == '995'): ?>
-								<!--<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center" 
-							onclick="redirectToPython()" style="color: white; font-weight: bold;"> Switch to AI </button>-->
-							
-							<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openAIScreen()" style="color: white; font-weight: bold;"> Switch to AI </button>
-							
-							
-							
-							
-				<?php endif; ?>
-            
-        </div>
     </div>
 </div>
 

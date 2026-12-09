@@ -77,7 +77,7 @@
                 
                 <div class="col-12"> 
                     <div class="form mb-4">
-                        <h2 class="mb-3 mt-4 text-center">Enter Partial Curl up 30 sec Score</h2>
+                        <h2 class="mb-3 mt-4 text-center">Enter <?php echo e($title); ?> Score</h2>
                         <div class="input-group mb-3 text-center">
                             <span class="form-control single-input">
                                 <label for="count_total_number_id" class="form-label">Counts</label>
@@ -92,8 +92,14 @@
                             <!--<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center" 
                         onclick="redirectToPython()" style="color: white; font-weight: bold;"> Switch to AI </button>-->
                         
+						<?php if($title != "Medicine Ball Throw"): ?>
                             <button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center" 
                             onclick="openFastAPIScreen()" style="color: white; font-weight: bold;"> Switch to AI </button>
+							
+					    <?php endif; ?>		
+							
+							
+							
                         <?php endif; ?>
                         </div>
                     </div>
@@ -279,7 +285,7 @@ window.addEventListener("message", (event) => {
             saveBtn.style.opacity = "1";
         }
 
-        alert("AI Results Received! Wingspan updated to " + score + " cm");
+        alert("AI Results Received! Test updated to " + score + " Count");
     }
 }, false);
 

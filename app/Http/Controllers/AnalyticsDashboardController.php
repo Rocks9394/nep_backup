@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Services\AnalyticsDashboardDataService;
+use App\Services\NationalFitnessDistributionApi;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AnalyticsDashboardController extends Controller
 {
@@ -100,6 +104,26 @@ class AnalyticsDashboardController extends Controller
         abort_unless(isset(self::PAGES[$section]) && $section !== 'overview', 404);
 
         return $this->renderPage($section);
+    }
+
+    /**
+     * National L1–L7 fitness distribution from CISCE, for the fitness level chart.
+     */
+    public function nationalFitness(Request $request, NationalFitnessDistributionApi $nationalFitnessApi): JsonResponse
+    {
+        $fitnessSkills = DB::table('skill_reports')
+            ->whereIn('id', [16, 17, 19, 20, 21, 22, 23])
+            ->pluck('skill_name')
+            ->all();
+        $validated = $request->validate([
+            'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
+            'skill' => ['nullable', 'string', Rule::in($fitnessSkills)],
+        ]);
+
+        return response()->json($nationalFitnessApi->fetchDistribution(
+            $validated['academic_year'],
+            $validated['skill'] ?? null
+        ));
     }
 
     private function renderPage(string $section): View
@@ -199,7 +223,6 @@ class AnalyticsDashboardController extends Controller
                 'open' => false,
             ];
         }
-
 
         // echo "<pre>"; print_r($dashboardData); exit();
 
