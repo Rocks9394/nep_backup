@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="msapplication-TileImage" content="{{ asset('resources/images/edutok-fav.ico')}}" />
     <title>@yield('title')</title>
-    <link rel="icon" href="#" sizes="32x32" />
+    <link rel="icon" href="{{ asset('favicon.ico')}}" sizes="32x32" />
     
     <link rel="stylesheet" href="{{ asset('resources/css/bootstrap.min.css') }}">
 

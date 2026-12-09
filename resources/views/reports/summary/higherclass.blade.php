@@ -58,6 +58,8 @@ input[type=checkbox] {
                                     <th scope="col" >Push Ups</th>
                                     <th scope="col" >50 mt. dash</th>
                                     <th scope="col" >Partial curl up 30 sec</th>
+                                    <th scope="col" >Alternative Hand Wall Toss</th>
+                                    <th scope="col" >Wingspan(cm)</th>
                                     <th scope="col" >Body Mass Index</th>
                                     <th scope="col" >Height</th>
                                     <th scope="col" >Weight</th>
@@ -134,6 +136,8 @@ $(document).ready(function() {
             { data: 'pushups', name: 'pushups' },
             { data: 'dash_50m', name: 'dash_50m' },
             { data: 'curlup', name: 'curlup' },
+            { data: 'hand_wall_toss', name: 'hand_wall_toss' },
+            { data: 'wingspan', name: 'wingspan' },
             { data: 'bmi', name: 'bmi' },
             { data: 'height', name: 'height' },
             { data: 'weight', name: 'weight' },
@@ -220,6 +224,8 @@ $(document).ready(function() {
                 { name: 'Push Ups', test: 'pushups' },
                 { name: '50 mt Dash', test: 'dash_50m' },
                 { name: 'Curl Up', test: 'curlup' },
+                { name: 'Alternative Hand Wall Toss', test: 'hand_wall_toss' },
+                { name: 'Wingspan', test: 'wingspan' },
                 { name: 'BMI', test: 'bmi' }
             ];
         

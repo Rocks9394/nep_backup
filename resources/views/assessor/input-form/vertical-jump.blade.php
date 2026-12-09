@@ -2,114 +2,92 @@
 @section('title', 'Goforfit | ' . $title)
 @section('content')
 
-<div class="all-chaptr-cards">
-    <div class="container">
-        <div class="t-mrg2 mb-5 pb-5">
-            <div class="row">
-                <div class="col-12">
-                    <div class="heading-rw mt-0 mt-md-1 mb-0 p-0">
-                    @if(auth()->guard('web')->check())
+<div class="container">
+	<div class="t-mrg2 mb-5 pb-5">
+		<div class="all-chaptr-cards mb-4" style="margin: 0;">
+			<div class="row">
+				<x:back-button title="{{$title}}" >
+					<x-slot name="actionsOutside">	
+				    </x-slot>
+				</x:back-button>
+			</div>
+		</div>
+        {{-- get student list componet --}}
 
-                    <a href="javascript:history.back()" class="back-button">
-                        <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                            </svg></span> 
-                    </a>
+        @php
+        $type = "fitnessTest";
+        @endphp
 
-                    @elseif(auth()->guard('sstudent')->check())
-
-                    <a href="javascript:history.back()" class="back-button">
-                        <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5" />
-                            </svg></span> </a>
-                    @endif
-
-                        <h1 class="ml-md-4 mb-0">{{$title}}</h1>
-                    </div>
-                </div>
-            </div>
-
-            {{-- get student list componet --}}
-            @php
-            $type = "fitnessTest";
-            @endphp
-
-            <x-get-student-list :classes="$classes" :type="$type"  :title="$title" />
+        <x-get-student-list :classes="$classes" :type="$type"  :title="$title" />
             
             
         <form class="row" method="POST" name="saveSitAndReachRecord" id="vertical_jump" action="">
-                {{method_field('post')}}
-                @csrf
-                
-                <input type="hidden" name="skillReportId" value="{{ $skillReportId }}" id="skillReportId">
-                <input type="hidden" name="TestTypeMasterID" value="{{ $TestTypeMasterID }}">
-                <input type="hidden" name="SchoolId" id="SchoolId" value="{{ $SchoolId }}">
-                <input type="hidden" name="student_id" id="selected_student_id" >
-                <input type="hidden" name="result" id="result" placeholder="Result" readonly>
-                
-                <div class="col-12">
-                    <div class="form">
-                        <h2 class="mb-2 mt-4 text-center">{{$title}} Score</h2>
-                    </div>
+            {{method_field('post')}}
+            @csrf
+            
+            <input type="hidden" name="skillReportId" value="{{ $skillReportId }}" id="skillReportId">
+            <input type="hidden" name="TestTypeMasterID" value="{{ $TestTypeMasterID }}">
+            <input type="hidden" name="SchoolId" id="SchoolId" value="{{ $SchoolId }}">
+            <input type="hidden" name="student_id" id="selected_student_id" >
+            <input type="hidden" name="result" id="result" placeholder="Result" readonly>
+            
+            <div class="col-12">
+                <div class="form">
+                    <h2 class="mb-2 mt-4 text-center">{{$title}} Score</h2>
                 </div>
-                <div class="col-12 col-md-6">
-                    <div class="form">
-                        <h3 class="mb-2 mt-4 text-start label">Initial Position</h3>
-                        <div class="input-group input-group__2 mb-3">
-                            <span class="form-control">
-                                <label for="initial_cm_id" class="form-label">Cms</label>
-                                <input type="text" name="initial_cm" onkeyup="calculateScore()" class="form-control form-control-lg" id="initial_cm_id" placeholder="00">
-                            </span>
-                            <span class="form-control">
-                                <label for="initial_mm_id" class="form-label">mm</label>
-                                <input type="text" name="initial_mm" onkeyup="calculateScore()" class="form-control form-control-lg" id="initial_mm_id" placeholder="00">
-                            </span>
-                        </div>
-
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="form">
+                    <h3 class="mb-2 mt-4 text-start label">Initial Position</h3>
+                    <div class="input-group input-group__2 mb-3">
+                        <span class="form-control">
+                            <label for="initial_cm_id" class="form-label">Cms</label>
+                            <input type="text" name="initial_cm" onkeyup="calculateScore()" class="form-control form-control-lg" id="initial_cm_id" placeholder="00">
+                        </span>
+                        <span class="form-control">
+                            <label for="initial_mm_id" class="form-label">mm</label>
+                            <input type="text" name="initial_mm" onkeyup="calculateScore()" class="form-control form-control-lg" id="initial_mm_id" placeholder="00">
+                        </span>
                     </div>
-                </div>
 
-                <div class="col-12 col-md-6">
-                    <div class="form">
-                        <h3 class="mb-2 mt-4 text-start label">Final Position</h3>
-                        <div class="input-group input-group__2 mb-3">
-                            <span class="form-control">
-                                <label for="final_cm_id" class="form-label">Cms</label>
-                                <input type="text" name="final_cm" class="form-control form-control-lg" onkeyup="calculateScore()" id="final_cm_id" placeholder="00">
-                            </span>
-                            <span class="form-control">
-                                <label for="final_mm_id" class="form-label">mm</label>
-                                <input type="text" name="final_mm" class="form-control form-control-lg" onkeyup="calculateScore()" id="final_mm_id" placeholder="00">
-                            </span>
-                        </div>
-                        <div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="form">
+                    <h3 class="mb-2 mt-4 text-start label">Final Position</h3>
+                    <div class="input-group input-group__2 mb-3">
+                        <span class="form-control">
+                            <label for="final_cm_id" class="form-label">Cms</label>
+                            <input type="text" name="final_cm" class="form-control form-control-lg" onkeyup="calculateScore()" id="final_cm_id" placeholder="00">
+                        </span>
+                        <span class="form-control">
+                            <label for="final_mm_id" class="form-label">mm</label>
+                            <input type="text" name="final_mm" class="form-control form-control-lg" onkeyup="calculateScore()" id="final_mm_id" placeholder="00">
+                        </span>
+                    </div>
+                    <div>
+                
+                        <span id="net_score" style="display:none"><b>Net Score:</b> <span id="final_result_id"></span></span>
+                    </div>
                     
-                            <span id="net_score" style="display:none"><b>Net Score:</b> <span id="final_result_id"></span></span>
-                        </div>
-
-                    </div>
                 </div>
-                {{-- footer for submit and reset button --}}
-                    @php
-                        $id = "flexibility";
-                    @endphp
-                    <x-reset-submit-btn :id="$id"/>
-                {{-- footer close --}}
+            </div>
+            @if(Auth::user()->id == '995')
+                <!--<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center" 
+            onclick="redirectToPython()" style="color: white; font-weight: bold;"> Switch to AI </button>-->
+            
+            
+            <button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openAIScreen()" style="color: white; font-weight: bold;"> Switch to AI </button>
+            @endif
+            {{-- footer for submit and reset button --}}
+                @php
+                    $id = "flexibility";
+                @endphp
+                <x-reset-submit-btn :id="$id"/>
+            {{-- footer close --}}
         </form>		
             
-			
-				@if(Auth::user()->id == '995')
-								<!--<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center" 
-							onclick="redirectToPython()" style="color: white; font-weight: bold;"> Switch to AI </button>-->
-							
-							<button type="button" id="start-exercise-btn" class="btn btn-warning py-2 w-100 d-flex justify-content-center"  onclick="openAIScreen()" style="color: white; font-weight: bold;"> Switch to AI </button>
-							
-							
-							
-							
-				@endif
-            
-        </div>
     </div>
 </div>
 

@@ -1,6 +1,7 @@
-@extends('layouts.filldart-app')
-
+@extends('layouts.filldart-app') 
+@section('title', $title) 
 @section('content')
+
 <style>
     .card { transition: all 0.3s ease;}
 
@@ -21,9 +22,9 @@
 
     .skip-btn { margin-left: 10px; }
 
-    .btn-group { display: flex; gap: 10px;}
+    .password-settings-page .btn-group { display: flex; gap: 10px;}
 
-    .btn-group .btn { flex: 1; }
+    .password-settings-page .btn-group .btn { flex: 1; }
 
     .success-icon { width: 60px; height: 60px; border-radius: 50%; background-color: #198754; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;  color: white; font-size: 2.5rem; }
 
@@ -51,7 +52,7 @@
     .password-toggle:hover {  color: #495057; }
 </style>
 
-<div class="container py-4">
+<div class="container py-4 password-settings-page">
     <h3 class="mb-4 text-center">Security Settings</h3>
     
     <div class="row justify-content-center">
@@ -206,7 +207,7 @@
     </div>
 </div>
 
-<script src="{{ asset('resources/js/bootstrap.bundle.min.js') }}"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
 <script>

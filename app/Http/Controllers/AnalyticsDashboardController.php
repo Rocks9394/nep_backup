@@ -1,0 +1,249 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\AnalyticsDashboardDataService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
+
+class AnalyticsDashboardController extends Controller
+{
+    public function __construct(private AnalyticsDashboardDataService $dashboardDataService) {}
+
+    /**
+     * @var array<string, array{label: string, description: string, icon: string}>
+     */
+    private const PAGES = [
+        'overview' => [
+            'label' => 'Dashboard',
+            'description' => 'School-wide wellbeing and fitness indicators for the selected academic year.',
+            'icon' => 'analytics-icon-grid',
+        ],
+        'health' => [
+            'label' => 'Health indicators',
+            'description' => 'BMI health categories and changes between terms.',
+            'icon' => 'analytics-icon-heart',
+        ],
+        'fitness' => [
+            'label' => 'Fitness indicators',
+            'description' => 'Fitness skill-level distribution and test results.',
+            'icon' => 'analytics-icon-activity',
+        ],
+        'trends' => [
+            'label' => 'Trends & benchmarks',
+            'description' => 'Test results by term and age- and gender-aware benchmark comparisons.',
+            'icon' => 'analytics-icon-grid',
+        ],
+        'cwsn' => [
+            'label' => 'CWSN insights',
+            'description' => 'Inclusive fitness outcomes and skill-level results.',
+            'icon' => 'analytics-icon-accessibility',
+        ],
+        'rankings' => [
+            'label' => 'School rankings',
+            'description' => 'School health and fitness indicators compared with benchmarks.',
+            'icon' => 'analytics-icon-award',
+        ],
+        'geography' => [
+            'label' => 'Geographic view',
+            'description' => 'Health indicator distribution by state and national benchmark.',
+            'icon' => 'analytics-icon-map',
+        ],
+    ];
+
+    private const OTHER_MENU_GROUPS = [
+        [
+            'label' => 'School Management',
+            'aria_label' => 'School management menu',
+            'items' => [
+                ['label' => 'Manage Students', 'icon' => 'analytics-icon-users', 'route' => 'managestudent'],
+                ['label' => 'Manage Trainers', 'icon' => 'analytics-icon-users', 'route' => 'mapping.trainer'],
+                ['label' => 'Map Sports', 'icon' => 'analytics-icon-map', 'route' => 'mapping.sports'],
+                ['label' => 'Students Sport Mapping', 'icon' => 'analytics-icon-map', 'route' => 'students-sports-mapping'],
+                ['label' => 'Delegate Portal Access', 'icon' => 'analytics-icon-users', 'route' => 'view.school.admin'],
+            ],
+        ],
+        [
+            'label' => 'Learning & Activities',
+            'aria_label' => 'Learning and activities menu',
+            'items' => [
+                ['label' => 'Learn Sports', 'icon' => 'analytics-icon-activity', 'route' => 'learn.sports'],
+                ['label' => 'Activity Planner', 'icon' => 'analytics-icon-activity', 'route' => 'activity.according.to.class'],
+                ['label' => 'Battery of Tests', 'icon' => 'analytics-icon-heart', 'route' => 'test.videos'],
+                ['label' => 'Training Manual', 'icon' => 'analytics-icon-award', 'route' => 'admin.manual', 'target' => '_blank'],
+                ['label' => 'Get Active', 'icon' => 'analytics-icon-activity', 'route' => 'getactive'],
+            ],
+        ],
+        [
+            'label' => 'Assessments & Reports',
+            'aria_label' => 'Assessments and reports menu',
+            'items' => [
+                ['label' => 'Upload Test Data', 'icon' => 'analytics-icon-activity', 'route' => 'upload.test.data'],
+                ['label' => 'View DART', 'icon' => 'analytics-icon-grid', 'route' => 'viewschooldart'],
+                ['label' => 'Assessment Reports', 'icon' => 'analytics-icon-award', 'route' => 'fitness.report'],
+                ['label' => 'Activity Gallery', 'icon' => 'analytics-icon-map', 'route' => 'activity.gallary', 'badge' => 'Admin', 'admin_only' => true],
+                ['label' => 'Skill Report', 'icon' => 'analytics-icon-activity', 'route' => 'skill.reports', 'badge' => 'Admin', 'admin_only' => true],
+                ['label' => 'Test Summary (Upto Class-3)', 'icon' => 'analytics-icon-check', 'route' => 'lowerclasstestsummary'],
+                ['label' => 'Test Summary (Class-4 & Above)', 'icon' => 'analytics-icon-check', 'route' => 'higherclasstestsummary'],
+                ['label' => 'CWSN Summary (Class-5 & Above)', 'icon' => 'analytics-icon-accessibility', 'route' => 'trainer.cwsn.status'],
+            ],
+        ],
+    ];
+
+    public function index(): View
+    {
+        return $this->renderPage('overview');
+    }
+
+    public function show(string $section): View
+    {
+        abort_unless(isset(self::PAGES[$section]) && $section !== 'overview', 404);
+
+        return $this->renderPage($section);
+    }
+
+    private function renderPage(string $section): View
+    {
+        $activePage = self::PAGES[$section];
+        $schoolDetails = $this->schoolDetailsForCurrentUser();
+        $academicTerms = collect();
+        $academicYears = collect();
+        $selectedAcademicYear = null;
+
+        if ($schoolDetails) {
+            $academicTerms = DB::table('term_masters')
+                ->select('id', 'term_name', 'academic_year', 'term_start_date', 'term_end_date')
+                ->where('school_id', $schoolDetails->id)
+                ->whereNotNull('academic_year')
+                ->where('academic_year', '!=', '')
+                ->orderByDesc('term_start_date')
+                ->orderByDesc('id')
+                ->get();
+
+            $academicYears = $academicTerms
+                ->groupBy('academic_year')
+                ->map(fn ($terms, string $year): array => [
+                    'academic_year' => $year,
+                    'term_names' => $terms->pluck('term_name')->filter()->unique()->values()->all(),
+                ])
+                ->values();
+
+            $currentAcademicYear = now()->month >= 4
+                ? now()->year.'-'.(now()->year + 1)
+                : (now()->year - 1).'-'.now()->year;
+            $requestedAcademicYear = request()->query('academic_year');
+
+            $selectedAcademicYear = $academicYears->firstWhere('academic_year', $requestedAcademicYear)['academic_year']
+                ?? $academicYears->firstWhere('academic_year', $currentAcademicYear)['academic_year']
+                ?? $academicYears->first()['academic_year']
+                ?? null;
+        }
+
+        $selectedTerms = $academicTerms
+            ->where('academic_year', $selectedAcademicYear)
+            ->sortBy('term_start_date')
+            ->values();
+        $selectedTermIds = $selectedTerms->pluck('id')->all();
+        $dashboardData = $schoolDetails && $selectedAcademicYear
+            ? $this->dashboardDataService->forSchoolYear((int) $schoolDetails->id, $selectedAcademicYear, $selectedTerms)
+            : null;
+        $termQuery = $selectedAcademicYear ? ['academic_year' => $selectedAcademicYear] : [];
+        $analyticsMenu = [];
+
+        foreach (self::PAGES as $key => $page) {
+            $analyticsMenu[] = [
+                'key' => $key,
+                'label' => $page['label'],
+                'icon' => $page['icon'],
+                'url' => $key === 'overview'
+                    ? route('filldart.analytic-dashboard.preview', $termQuery)
+                    : route('filldart.analytic-dashboard.section', ['section' => $key] + $termQuery),
+                'active' => $key === $section,
+                'badge' => null,
+                'target' => null,
+            ];
+        }
+
+        $menuGroups = [
+            [
+                'label' => 'Analytics',
+                'aria_label' => 'Analytics sections',
+                'items' => $analyticsMenu,
+                'open' => true,
+            ],
+        ];
+        $canSeeAdminItems = in_array((int) auth()->id(), [974, 995], true);
+
+        foreach (self::OTHER_MENU_GROUPS as $group) {
+            $items = [];
+
+            foreach ($group['items'] as $item) {
+                if (($item['admin_only'] ?? false) && ! $canSeeAdminItems) {
+                    continue;
+                }
+
+                $items[] = [
+                    'label' => $item['label'],
+                    'icon' => $item['icon'],
+                    'url' => route($item['route']),
+                    'active' => false,
+                    'badge' => $item['badge'] ?? null,
+                    'target' => $item['target'] ?? null,
+                ];
+            }
+
+            $menuGroups[] = [
+                'label' => $group['label'],
+                'aria_label' => $group['aria_label'],
+                'items' => $items,
+                'open' => false,
+            ];
+        }
+
+
+        // echo "<pre>"; print_r($dashboardData); exit();
+
+        return view('fill-darts.analytic-dashboard', [
+            'activePage' => $activePage,
+            'activeSection' => $section,
+            'menuGroups' => $menuGroups,
+            'schoolDetails' => $schoolDetails,
+            'academicTerms' => $academicTerms,
+            'academicYears' => $academicYears,
+            'selectedAcademicYear' => $selectedAcademicYear,
+            'selectedTermIds' => $selectedTermIds,
+            'dashboardData' => $dashboardData,
+            'showAllDashboardSections' => $section === 'overview',
+        ]);
+    }
+
+    private function schoolDetailsForCurrentUser(): ?object
+    {
+        $user = auth()->user();
+
+        if ((int) $user->role_id === 3) {
+            $schoolId = request()->session()->get('SelectSchoolId');
+
+            if (! $schoolId) {
+                $schoolId = DB::table('school_trainers')
+                    ->where('trainer_id', $user->id)
+                    ->where('status', 1)
+                    ->value('school_id');
+            }
+        } else {
+            $schoolId = DB::table('school_reference')
+                ->where('school_user_id', $user->id)
+                ->where('status', 1)
+                ->value('school_id');
+        }
+
+        if (! $schoolId) {
+            return null;
+        }
+
+        return DB::table('schools')
+            ->select('id', 'school_name', 'logo')
+            ->where('id', $schoolId)
+            ->first();
+    }
+}

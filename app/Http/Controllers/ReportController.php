@@ -801,7 +801,7 @@ class ReportController extends Controller {
 				})
 		        ->leftJoin('class', 's.class_id', '=', 'class.id')
 				->leftJoin('custom_classes', 's.custom_class_id', '=', 'custom_classes.id')
-			        ->select( 's.id','s.is_pwd', 's.dob', 's.student_name', 's.rollno' ,'r.sit_and_reach', 'r.run_600m', 'r.pushups', 'r.dash_50m',  'r.curlup',  'r.bmi', 'r.height', 'r.weight', 's.class_id','s.section_id',
+			        ->select( 's.id','s.is_pwd', 's.dob', 's.student_name', 's.rollno' ,'r.sit_and_reach', 'r.run_600m', 'r.pushups', 'r.dash_50m',  'r.curlup', 'r.hand_wall_toss', 'r.wingspan',  'r.bmi', 'r.height', 'r.weight', 's.class_id','s.section_id',
 			             DB::raw("CASE 
 							WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> '' 
 							THEN custom_classes.nomenclature 
@@ -847,7 +847,7 @@ class ReportController extends Controller {
 
 		    $status = $request->input('status');
 			$tests  = $request->input('test', []);
-		    $allTests = ['sit_and_reach','run_600m','pushups','dash_50m','curlup','bmi','flamingo','plate_tapping'];
+		    $allTests = ['sit_and_reach','run_600m','pushups','dash_50m','curlup','bmi','flamingo','plate_tapping', 'hand_wall_toss', 'wingspan'];
 
 			if (!empty($request->status)) {
 				if ($request->status === 'pwd') {
@@ -902,6 +902,8 @@ class ReportController extends Controller {
 	                'pushups'        => 'r.pushups',
 	                'dash_50m'       => 'r.dash_50m',
 	                'curlup'         => 'r.curlup',
+	                'hand_wall_toss'         => 'r.hand_wall_toss',
+	                'wingspan'         => 'r.wingspan',
 	                'bmi'            => 'r.bmi',
 	                'height'         => 'r.height',
 	                'weight'         => 'r.weight',
@@ -954,6 +956,8 @@ class ReportController extends Controller {
 									)
 									: '---',
 	                'curlup' => isset($item->curlup) ? (int)$item->curlup : '---',
+	                'hand_wall_toss' => isset($item->hand_wall_toss) ? (int)$item->hand_wall_toss : '---',
+	                'wingspan' => isset($item->wingspan) ? (int)$item->wingspan : '---',
 	                'bmi' => isset($item->bmi) ? round((float)$item->bmi, 2) : '---',
 	                'height' => $item->height ?? '---',
 	                'weight' => $item->weight ?? '---',	                

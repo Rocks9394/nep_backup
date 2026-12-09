@@ -16,8 +16,11 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\StudentRecordController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\ParentDashoboardController;
+use App\Http\Controllers\FitnessCampController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\PasswordRecoveryControlller;
+use App\Http\Controllers\AnalyticsDashboardController;
+
 
 use App\Services\EmailVerification\EmailVerificationService;
 use App\Services\EmailVerification\DisposableChecker;
@@ -80,6 +83,19 @@ Route::post('get-cities', [App\Http\Controllers\Auth\RegisterController::class, 
  * Principal/School Dashboard
  * */
 Route::get('filldart-dashboard', [FillDartController::class, 'dashboard'])->name('filldart.dashboard');
+
+/* Analytic-Dashboard */
+Route::middleware(['auth', 'trainerschool'])->group(function (): void {
+    Route::get('analytic-dashboard-preview', [AnalyticsDashboardController::class, 'index'])
+        ->name('filldart.analytic-dashboard.preview');
+
+    Route::get('analytic-dashboard/{section}', [AnalyticsDashboardController::class, 'show'])
+        ->where('section', 'health|fitness|trends|cwsn|rankings|geography')
+        ->name('filldart.analytic-dashboard.section');
+});
+
+
+
 Route::prefix('school')->group(function(){  
 	
 	/* Module-1 : School Dashboard */
@@ -228,6 +244,7 @@ Route::group(['middleware' => 'auth'], function () {
 		Route::post('app-bmi-record-submit',[AssessorAppController::class, 'SubmitBMIRecord'])->name('bmi.record.submit'); //Ok
 		Route::post('app-speed-record-submit',[AssessorAppController::class, 'SubmitSpeedRecord'])->name('speed.record.submit'); //Ok
 		Route::post('app-partial-curl-up-record-submit',[AssessorAppController::class, 'SubmitPartialCurlUpRecord'])->name('partial.curl.up.record.submit'); //Ok
+		Route::post('app-alternative-hand-toss-submit',[AssessorAppController::class, 'AlternativeHandTossRecord'])->name('alternative.hand.toss'); //Ok
 		Route::post('app-modified-curl-up-record-submit',[AssessorAppController::class, 'SubmitModifiedCurlUpRecord'])->name('modified.curl.up.record.submit'); //Ok
 		Route::post('app-sit-and-reach-record-submit',[AssessorAppController::class, 'SubmitSitAndReachRecord'])->name('sit.and.reach.record.submit'); //OK
 		Route::post('app-modified-push-up-record-submit',[AssessorAppController::class, 'SubmitModifiedPushUpRecord'])->name('modified.push.up.record.submit'); //OK
@@ -401,7 +418,23 @@ Route::post('/save-term-session', function (Illuminate\Http\Request $request) {
 })->name('save.term.session');
 
 
+/*
+ * Routes for fitness camp: 01/12/20206 by Ashish
+*/
+Route::prefix('fitness-camp')->group(function () {
+    Route::get('/', [FitnessCampController::class, 'index'])->name('fitness.camp');
+    Route::post('register-camp', [FitnessCampController::class, 'campRegistration'])->name('register.camp');
+    Route::get('student-registeration/{token}', [FitnessCampController::class, 'studentRegistration'])->name('student.camp.registration');
 
+    Route::get('search-schools', [FitnessCampController::class, 'searchSchools'])->name('fitness.camp.search-schools');
+    Route::get('search-students', [FitnessCampController::class, 'searchCampStudents'])->name('fitness.camp.search-students');
+    Route::get('student/{studentId}', [FitnessCampController::class, 'getCampStudent'])->name('fitness.camp.student');
+    Route::post('register-student', [FitnessCampController::class, 'registerCampStudent'])->name('fitness.camp.register-student');
+    Route::post('add-school', [FitnessCampController::class, 'addSchool'])->name('fitness.camp.add-school');
+    Route::get('school-classes/{schoolId}', [FitnessCampController::class, 'getSchoolClasses'])->name('fitness.camp.school-classes');
+    Route::get('school-sections/{schoolId}/{customClassId}', [FitnessCampController::class, 'getSchoolSections'])->name('fitness.camp.school-sections');
+
+});
 
 
 /* Route for handling API's */

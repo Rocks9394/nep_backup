@@ -1505,6 +1505,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
 		try {
 			$email = $request->email;
+			$studentId = $request->student_id;
 			$student = DB::table('students')->where('id', $studentId)->first();
 			// Update Email
 			DB::table('students')
