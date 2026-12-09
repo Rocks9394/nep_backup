@@ -57,7 +57,7 @@ Route::middleware('auth:student-api')->group(function () {
 Route::middleware('auth:student-api,user-api')->group(function () {
 	Route::get('activitylist', [GeneralController::class,'GetActivityList']);
 	Route::get('getactivity', [GeneralController::class,'activityAccordingToClass']);
-
+	// report view 
 	Route::get('/reports-view', [ReportController::class, 'viewFitnessReport']);
 
 });
