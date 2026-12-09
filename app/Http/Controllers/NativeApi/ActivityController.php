@@ -140,7 +140,7 @@ class ActivityController extends Controller
 		->join('skillareas','skillareas.id','=','reports.skill_area_id')
 		->where('schools.id', $StudentDetails->school_id)
 		->where('reports.class_id', $StudentDetails->class_id)
-		->groupBy('schools_id','reports.class_id', 'reports.activity_id','reports.skill_area_id','reports.skill_sports_id')
+		->groupBy('skillareas.name','schools_id','reports.class_id', 'reports.activity_id','reports.skill_area_id','reports.skill_sports_id')
 		->get();
 
 

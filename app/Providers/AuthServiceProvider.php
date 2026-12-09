@@ -26,7 +26,7 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerPolicies();
-
+        Passport::$clientUuids = false;
         Passport::tokensCan([
             'trainer' => 'Access trainer actions',
             'student' => 'Access student actions',

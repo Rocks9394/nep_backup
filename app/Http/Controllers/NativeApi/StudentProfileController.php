@@ -349,12 +349,104 @@ class StudentProfileController extends Controller
 
 
 
+    // public function dailyReport(Request $request) { 
+
+    //     $termId = $request->query('term_id');
+    //     $UserData = Auth::guard('student-api')->user();
+    //     if (!$UserData) {
+    //         return redirect()->route('login');
+    //     }
+
+    //     $school_id = $UserData->school_id;
+    //     $SessionAndTerm = TermMaster::where('school_id', $school_id)
+    //         ->where('is_active', 1)
+    //         ->select('id', 'term_name', 'academic_year')
+    //         ->get();
+
+    //     $userId = $UserData->id;
+    //     $selectedItem = [
+    //         'id','academic_year', 'dob','gender','rollno','school_id','student_name','class_id','section_id','custom_class_id',
+    //     ];
+        
+    //     $UserData = DB::table('students')->select($selectedItem)->where('id', $userId)->first();
+    //     if (!$UserData) {
+    //         abort(404, 'Student record not found.');
+    //     }
+
+    //     $termId = $termId ?? TermMaster::where('school_id', $school_id)
+    //                 ->where('is_active', 1)
+    //                 ->whereDate('term_start_date', '<=', today())
+    //                 ->whereDate('term_end_date', '>=', today())
+    //                 ->value('id');
+
+    //     if ($termId) {
+
+
+    //         $userId = SwitchUser::switchuser($userId,  $termId);
+    //         $UserData = DB::table('students')->select($selectedItem)->where('id', $userId)->first();
+
+    //         $reportCardDetail = DB::select('CALL getStudentsReportTermWize(?, ?)', [$UserData->id, $termId]);
+
+    //         $sections = [];
+    //         foreach ($reportCardDetail as $data) {
+    //             $categoryName = $data->name;
+                
+    //             if (!isset($sections[$categoryName])) {
+    //                 $sections[$categoryName] = [
+    //                     'title' => $categoryName,
+    //                     'data' => []
+    //                 ];
+    //             }
+    //             $imageUrl = '';
+    //             if($data->image){
+    //                 if (str_starts_with($data->image, 'https')) {
+    //                    $imageUrl = $data->image;
+    //                 }else{
+    //                     $imageUrl = 'https://nep.goforfit.in/uploads/'.$data->image;
+    //                 }
+    //             }else{
+    //                 $imageUrl = 'https://nep.goforfit.in/change-activities/default_activity_img.svg';
+    //             }
+                
+    //             $sections[$categoryName]['data'][] = [
+    //                 'id' => (string)$data->activity_id,
+    //                 'date' => $data->date ? (new DateTime($data->date))->format('d-m-Y') : null,
+    //                 'class_id' =>$UserData->class_id,
+    //                 'period' => $data->period,
+    //                 'title' => $data->activity,
+    //                 'skillType' => $data->skillsport,
+    //                 'technique' => $data->techniques,
+    //                 'imageUrl' => $imageUrl,
+    //                 'levelValue' => (int)$data->level,
+    //                 'levelStatus' => $data->level_name,
+    //                 'rating' => (int)$data->level 
+    //             ];
+    //         } 
+    //     }
+
+    //     $class = Helper::changeToRoman($UserData->custom_class_id);
+        
+
+    //     return response()->json([
+    //         'studentProfile' => [
+    //             'name' => $UserData->student_name, 
+    //             'class_info' => $class ?? null,
+    //             'rollno' => $UserData->rollno,
+    //         ],
+    //         'terms' => $SessionAndTerm,
+    //         'reportSections' => array_values($sections) 
+    //     ]);
+    // }
+
     public function dailyReport(Request $request) { 
 
         $termId = $request->query('term_id');
         $UserData = Auth::guard('student-api')->user();
         if (!$UserData) {
-            return redirect()->route('login');
+            return response()->json([
+                'status' => false,
+                'message' => 'Unauthenticated.',
+            ], 401);
         }
 
         $school_id = $UserData->school_id;
@@ -370,7 +462,10 @@ class StudentProfileController extends Controller
         
         $UserData = DB::table('students')->select($selectedItem)->where('id', $userId)->first();
         if (!$UserData) {
-            abort(404, 'Student record not found.');
+            return response()->json([
+                'status' => false,
+                'message' => 'Student record not found.',
+            ], 404);
         }
 
         $termId = $termId ?? TermMaster::where('school_id', $school_id)
@@ -379,61 +474,130 @@ class StudentProfileController extends Controller
                     ->whereDate('term_end_date', '>=', today())
                     ->value('id');
 
-        if ($termId) {
+        $defaultClass = !empty($UserData->custom_class_id)
+            ? Helper::changeToRoman($UserData->custom_class_id)
+            : null;
 
-
-            $userId = SwitchUser::switchuser($userId,  $termId);
-            $UserData = DB::table('students')->select($selectedItem)->where('id', $userId)->first();
-
-            $reportCardDetail = DB::select('CALL getStudentsReportTermWize(?, ?)', [$UserData->id, $termId]);
-
-            $sections = [];
-            foreach ($reportCardDetail as $data) {
-                $categoryName = $data->name;
-                
-                if (!isset($sections[$categoryName])) {
-                    $sections[$categoryName] = [
-                        'title' => $categoryName,
-                        'data' => []
-                    ];
-                }
-                $imageUrl = '';
-                if($data->image){
-                    if (str_starts_with($data->image, 'https')) {
-                       $imageUrl = $data->image;
-                    }else{
-                        $imageUrl = 'https://nep.goforfit.in/uploads/'.$data->image;
-                    }
-                }else{
-                    $imageUrl = 'https://nep.goforfit.in/change-activities/default_activity_img.svg';
-                }
-                
-                $sections[$categoryName]['data'][] = [
-                    'id' => (string)$data->activity_id,
-                    'date' => $data->date ? (new DateTime($data->date))->format('d-m-Y') : null,
-                    'class_id' =>$UserData->class_id,
-                    'period' => $data->period,
-                    'title' => $data->activity,
-                    'skillType' => $data->skillsport,
-                    'technique' => $data->techniques,
-                    'imageUrl' => $imageUrl,
-                    'levelValue' => (int)$data->level,
-                    'levelStatus' => $data->level_name,
-                    'rating' => (int)$data->level 
-                ];
-            } 
+        if (!$termId) {
+            return response()->json([
+                'status' => true,
+                'studentProfile' => [
+                    'name' => $UserData->student_name,
+                    'class_info' => $defaultClass ?? null,
+                    'rollno' => $UserData->rollno ?? 'N/A',
+                ],
+                'terms' => $SessionAndTerm,
+                'selectedTermId' => null,
+                'reportSections' => [],
+                'message' => 'Daily tracker data not available for the selected term.',
+            ]);
         }
 
-        $class = Helper::changeToRoman($UserData->custom_class_id);
-        
+        $termExists = TermMaster::where('school_id', $school_id)
+            ->where('id', $termId)
+            ->exists();
+
+        if (!$termExists) {
+            return response()->json([
+                'status' => false,
+                'studentProfile' => [
+                    'name' => $UserData->student_name,
+                    'class_info' => $defaultClass ?? null,
+                    'rollno' => $UserData->rollno ?? 'N/A',
+                ],
+                'terms' => $SessionAndTerm,
+                'selectedTermId' => (int) $termId,
+                'reportSections' => [],
+                'message' => 'Selected term not found.',
+            ], 404);
+        }
+
+        $switchedUserId = SwitchUser::switchuser($userId, $termId);
+        $SwitchedUserData = $switchedUserId
+            ? DB::table('students')->select($selectedItem)->where('id', $switchedUserId)->first()
+            : null;
+
+        if (!$SwitchedUserData) {
+            return response()->json([
+                'status' => true,
+                'studentProfile' => [
+                    'name' => $UserData->student_name,
+                    'class_info' => null,
+                    'rollno' => 'N/A',
+                ],
+                'terms' => $SessionAndTerm,
+                'selectedTermId' => (int) $termId,
+                'reportSections' => [],
+                'message' => 'This student is not present in this session, so data is not available.',
+            ]);
+        }
+
+        $class = !empty($SwitchedUserData->custom_class_id)
+            ? Helper::changeToRoman($SwitchedUserData->custom_class_id)
+            : null;
+
+        $reportCardDetail = DB::select('CALL getStudentsReportTermWize(?, ?)', [$SwitchedUserData->id, $termId]);
+
+        $sections = [];
+        foreach ($reportCardDetail as $data) {
+            $categoryName = $data->name;
+            
+            if (!isset($sections[$categoryName])) {
+                $sections[$categoryName] = [
+                    'title' => $categoryName,
+                    'data' => []
+                ];
+            }
+            $imageUrl = '';
+            if($data->image){
+                if (str_starts_with($data->image, 'https')) {
+                   $imageUrl = $data->image;
+                }else{
+                    $imageUrl = 'https://nep.goforfit.in/uploads/'.$data->image;
+                }
+            }else{
+                $imageUrl = 'https://nep.goforfit.in/change-activities/default_activity_img.svg';
+            }
+            
+            $sections[$categoryName]['data'][] = [
+                'id' => (string)$data->activity_id,
+                'date' => $data->date ? (new DateTime($data->date))->format('d-m-Y') : null,
+                'class_id' => $SwitchedUserData->class_id,
+                'period' => $data->period,
+                'title' => $data->activity,
+                'skillType' => $data->skillsport,
+                'technique' => $data->techniques,
+                'imageUrl' => $imageUrl,
+                'levelValue' => (int)$data->level,
+                'levelStatus' => $data->level_name,
+                'rating' => (int)$data->level 
+            ];
+        }
+
+        if (empty($sections)) {
+            return response()->json([
+                'status' => true,
+                'studentProfile' => [
+                    'name' => $SwitchedUserData->student_name,
+                    'class_info' => $class ?? null,
+                    'rollno' => $SwitchedUserData->rollno,
+                ],
+                'terms' => $SessionAndTerm,
+                'selectedTermId' => (int) $termId,
+                'reportSections' => [],
+                'message' => 'Daily tracker data not available for the selected term.',
+            ]);
+        }
 
         return response()->json([
+            'status' => true,
             'studentProfile' => [
-                'name' => $UserData->student_name, 
+                'name' => $SwitchedUserData->student_name, 
                 'class_info' => $class ?? null,
-                'rollno' => $UserData->rollno,
+                'rollno' => $SwitchedUserData->rollno,
             ],
             'terms' => $SessionAndTerm,
+            'selectedTermId' => (int) $termId,
             'reportSections' => array_values($sections) 
         ]);
     }
