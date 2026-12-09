@@ -38,8 +38,6 @@
 	</div>
 </div>
 <!-- camp registration modal  -->
-
-
 <div class="modal fade" id="campRegistrationModal" tabindex="-1" role="dialog" aria-labelledby="campRegistrationModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -467,12 +465,7 @@
         const link = $('#campRegistrationLink').val();
         const campName = $('#shareCampName').text();
 
-        const message = `Registration is now open for ${campName}.
-
-Students can register using this link:
-${link}
-
-The QR code is attached for quick access.`;
+        const message = `Registration is now open for ${campName}. Students can register using this link: ${link} The QR code is attached for quick access.`;
         const qrContainer = document.getElementById('campQRCode');
         const qrCanvas = qrContainer.querySelector('canvas');
 
@@ -600,9 +593,6 @@ The QR code is attached for quick access.`;
                 year: 'numeric'
             });
     }
-
-
-
 
 </script>
 

@@ -19,8 +19,10 @@ class FitnessCampController extends Controller
         $title = 'Fitness Camp';
         if (! Auth::check()) {
             Auth::logout();
-
             return redirect()->route('login');
+        }
+        if(Auth::user()->role_id != '4'){
+            return redirect()->route('filldart.dashboard');
         }
         $userId = Auth::id();
 
@@ -614,19 +616,16 @@ class FitnessCampController extends Controller
             ->where('class.status', 1)
             ->select(
                 'class.id',
-                'custom_classes.id as custom_class_id',
-                'custom_classes.section',
                 DB::raw("
                     CASE
-                        WHEN custom_classes.nomenclature IS NOT NULL AND custom_classes.nomenclature <> ''
-                        THEN custom_classes.nomenclature
+                        WHEN MAX(NULLIF(custom_classes.nomenclature, '')) IS NOT NULL
+                        THEN MAX(NULLIF(custom_classes.nomenclature, ''))
                         ELSE class.name
                     END AS classname
                 ")
             )
-            ->groupBy('class.id', 'custom_classes.id', 'custom_classes.section', 'class.name')
+            ->groupBy('class.id', 'class.name', 'class.orders')
             ->orderBy('class.orders')
-            ->orderBy('custom_classes.section')
             ->get();
 
         return response()->json([
@@ -635,12 +634,14 @@ class FitnessCampController extends Controller
         ]);
     }
 
-    public function getSchoolSections($schoolId, $customClassId)
+    public function getSchoolSections($schoolId, $classId)
     {
         $sections = DB::table('custom_classes')
             ->where('school_id', $schoolId)
-            ->where('id', $customClassId)
-            ->pluck('section');
+            ->where('class_id', $classId)
+            ->select('id as custom_class_id', 'section')
+            ->orderBy('section')
+            ->get();
 
         return response()->json([
             'status' => true,
