@@ -335,9 +335,10 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                     <label for="campStudentClass">Class <span class="text-danger">*</span></label>
-                                    <select class="form-select" name="class" id="campStudentClass" disabled>
+                                    <select class="form-select" id="campStudentClass" disabled>
                                         <option value="">Select School First</option>
                                     </select>
+                                    <input type="hidden" name="class" id="campSelectedCustomClassId">
                                     <span id="camp_class_error" class="text-danger"></span>
                                 </div>
                             </div>
@@ -579,6 +580,7 @@
         function resetClassAndSection() {
             $('#campStudentClass').html('<option value="">Select School First</option>').prop('disabled', true);
             $('#campStudentSection').html('<option value="">Select Section</option>').prop('disabled', true);
+            $('#campSelectedCustomClassId').val('');
         }
 
         function resetCampPwdTypes() {
@@ -692,7 +694,7 @@
 
                     if (response.status && response.classes.length > 0) {
                         $.each(response.classes, function (index, item) {
-                            options += '<option value="' + item.custom_class_id + '">' +
+                            options += '<option value="' + item.id + '">' +
                                 $('<div>').text(item.classname).html() + '</option>';
                         });
 
@@ -887,6 +889,7 @@
             const schoolId = $('#campSelectedSchoolId').val();
             const classId = $(this).val();
 
+            $('#campSelectedCustomClassId').val('');
             $('#campStudentSection').html('<option value="">Select Section</option>').prop('disabled', true);
 
             if (!schoolId || !classId) {
@@ -904,7 +907,9 @@
 
                     if (response.status && response.sections.length > 0) {
                         $.each(response.sections, function (index, section) {
-                            options += '<option value="' + $('<div>').text(section).html() + '">' + $('<div>').text(section).html() + '</option>';
+                            const sectionName = $('<div>').text(section.section).html();
+                            options += '<option value="' + sectionName + '" data-custom-class-id="' + section.custom_class_id + '">' +
+                                sectionName + '</option>';
                         });
 
                         $('#campStudentSection').html(options).prop('disabled', false);
@@ -916,6 +921,11 @@
                     $('#campStudentSection').html('<option value="">Unable to load sections</option>').prop('disabled', true);
                 }
             });
+        });
+
+        $('#campStudentSection').on('change', function () {
+            const selectedCustomClassId = $(this).find(':selected').data('custom-class-id') || '';
+            $('#campSelectedCustomClassId').val(selectedCustomClassId);
         });
 
         $(document).on('keyup', '#campStudentRegistration', function() {
@@ -1047,6 +1057,7 @@
                         $('#campStudentSubmitActions').hide();
                         $('#campStudentName, #campStudentDob, #campStudentEmail, #campStudentRollno, #campStudentRegistration, #campStudentUserId').val('');
                         $('#campStudentGender, #campStudentClass, #campStudentSection').val('');
+                        $('#campSelectedCustomClassId').val('');
                         $('#campStudentPwd').val('0').trigger('change');
                         button.prop('disabled', false).text('Submit Registration').removeClass('btn-success').addClass('btn-primary');
                     },
