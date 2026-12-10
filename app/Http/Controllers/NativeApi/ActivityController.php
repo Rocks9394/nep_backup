@@ -162,7 +162,7 @@ class ActivityController extends Controller
     	$items = DB::table('learn_sports')->select('id', 'name', 'img')
 		->where('status', 'active')->orderBy('sequence', 'asc')->get();
 
-		$path = 'https://nep.goforfit.in/change-sports/';
+		$path = config('app.url') . '/change-sports/';
 
  		$result = $items->map( function($items) use ($path) {
  			$array = [
@@ -186,7 +186,7 @@ class ActivityController extends Controller
 		$items = DB::table('learn_sports') ->select('name', 'img', 'video', 'desc','id')
 		->where('id', $sport_id)->get();
 
-		$path = 'https://nep.goforfit.in/change-sports/';
+		$path = config('app.url') . '/change-sports/';
 		$sport_details = $items->map( function($items) use ($path) {
  			$array = [
  				'id' => $items->id,
@@ -247,8 +247,7 @@ class ActivityController extends Controller
 	        )
 	        ->get();
 
-
-	    $imageurl = 'https://nep.goforfit.in/uploads/BatteryOfTests/';   
+		$imageurl = config('app.url') . '/uploads/BatteryOfTests/';
 
 	    $skill_data = $TestData->groupBy('id')->map(function ($items) use ($imageurl) {
 	  

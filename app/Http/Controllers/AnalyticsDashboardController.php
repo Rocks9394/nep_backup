@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Services\AnalyticsDashboardDataService;
+use App\Services\CwsnFitnessNationalApi;
 use App\Services\NationalFitnessDistributionApi;
+use App\Services\NationalHealthDistributionApi;
+use App\Services\SchoolRankingApi;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 
 class AnalyticsDashboardController extends Controller
 {
@@ -124,6 +129,92 @@ class AnalyticsDashboardController extends Controller
             $validated['academic_year'],
             $validated['skill'] ?? null
         ));
+    }
+
+    /**
+     * National CWSN fitness zone summary from CISCE, for the CWSN fitness indicator chart.
+     *
+     * It is loaded separately from the school results so the school bars do not wait for the national API.
+     */
+    public function nationalCwsnFitness(Request $request, CwsnFitnessNationalApi $nationalApi): JsonResponse
+    {
+        $validated = $request->validate([
+            'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
+            'test_id' => ['required', Rule::in([...array_map('strval', CwsnFitnessNationalApi::TEST_IDS), 'all'])],
+        ]);
+
+        try {
+            return response()->json([
+                'national' => $nationalApi->fetchSummary($validated['academic_year'], (string) $validated['test_id']),
+                'national_error' => null,
+            ]);
+        } catch (ConnectionException|RuntimeException $exception) {
+            report($exception);
+
+            return response()->json([
+                'national' => null,
+                'national_error' => 'National CWSN data is unavailable; showing school results only.',
+            ]);
+        }
+    }
+
+    /**
+     * National result rates from CISCE for the school comparison cards, with the school's ranks once the CISCE ranking API is enabled.
+     *
+     * It is loaded after the page so the dashboard does not wait for the national APIs.
+     */
+    public function nationalComparison(
+        Request $request,
+        NationalHealthDistributionApi $nationalHealthApi,
+        NationalFitnessDistributionApi $nationalFitnessApi,
+        CwsnFitnessNationalApi $nationalCwsnApi,
+        SchoolRankingApi $schoolRankingApi
+    ): JsonResponse {
+        $validated = $request->validate([
+            'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
+        ]);
+        $academicYear = $validated['academic_year'];
+        $schoolDetails = $this->schoolDetailsForCurrentUser();
+        abort_unless($schoolDetails, 403, 'No active school is available for this account.');
+
+        return response()->json([
+            'national' => $this->nationalRates($nationalHealthApi, $nationalFitnessApi, $nationalCwsnApi, $academicYear),
+            'rankings' => $schoolRankingApi->fetchRankings((string) ($schoolDetails->school_code ?? ''), $academicYear),
+        ]);
+    }
+
+    /**
+     * The national share of results with normal BMI, at L5–L7 and (for CWSN) in HFZ, or null for an indicator whose API has no data.
+     *
+     * @return array{health: array{percentage: float, sample_size: int}|null, fitness: array{percentage: float, sample_size: int}|null, cwsn: array{percentage: float, sample_size: int}|null}
+     */
+    private function nationalRates(
+        NationalHealthDistributionApi $nationalHealthApi,
+        NationalFitnessDistributionApi $nationalFitnessApi,
+        CwsnFitnessNationalApi $nationalCwsnApi,
+        string $academicYear
+    ): array {
+        $healthDistribution = $nationalHealthApi->fetchDistribution();
+        $fitnessDistribution = $nationalFitnessApi->fetchDistribution($academicYear);
+
+        try {
+            $cwsnSummary = $nationalCwsnApi->fetchSummary($academicYear, 'all');
+        } catch (ConnectionException|RuntimeException $exception) {
+            report($exception);
+            $cwsnSummary = null;
+        }
+
+        return [
+            'health' => $healthDistribution['sample_size'] > 0
+                ? ['percentage' => (float) $healthDistribution['percentages'][1], 'sample_size' => $healthDistribution['sample_size']]
+                : null,
+            'fitness' => $fitnessDistribution['sample_size'] > 0
+                ? ['percentage' => round(array_sum(array_slice($fitnessDistribution['percentages'], 4, 3)), 1), 'sample_size' => $fitnessDistribution['sample_size']]
+                : null,
+            'cwsn' => $cwsnSummary !== null && (int) $cwsnSummary['total_results'] > 0
+                ? ['percentage' => round((float) $cwsnSummary['categories']['HFZ']['percentage'], 1), 'sample_size' => (int) $cwsnSummary['total_results']]
+                : null,
+        ];
     }
 
     private function renderPage(string $section): View
@@ -265,7 +356,7 @@ class AnalyticsDashboardController extends Controller
         }
 
         return DB::table('schools')
-            ->select('id', 'school_name', 'logo')
+            ->select('id', 'school_name', 'school_code', 'logo')
             ->where('id', $schoolId)
             ->first();
     }

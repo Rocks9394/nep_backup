@@ -33,7 +33,6 @@ Route::middleware('auth:student-api')->group(function () {
     Route::get('/student/profile', [StudentProfileController::class, 'studentProfile']);
     Route::get('/student/dashboard', [StudentProfileController::class,'dashboard'])->name('students.dashboard');
     Route::get('/reports-download', [ReportController::class, 'downloadFitnessReport']);
-	
     Route::get('daily-tracker', [StudentProfileController::class,'dailyreport']);
     Route::get('skill-report', [StudentProfileController::class,'SkillReports']);
 
@@ -59,7 +58,6 @@ Route::middleware('auth:student-api,user-api')->group(function () {
 	Route::get('getactivity', [GeneralController::class,'activityAccordingToClass']);
 	// report view 
 	Route::get('/reports-view', [ReportController::class, 'viewFitnessReport']);
-
 });
 
 

@@ -11,6 +11,14 @@ class AnalyticsDashboardDataService
 {
     use ReportHelperTrait;
 
+    /**
+     * CWSN tests whose score must be converted to VO2 max (which needs BMI) before it can be benchmarked,
+     * so their results are counted as not benchmarked instead of being compared with the benchmark.
+     *
+     * @var array<int, int>
+     */
+    private const CWSN_TESTS_REQUIRING_VO2_MAX = [32];
+
     public function __construct(private NationalHealthDistributionApi $nationalHealthDistributionApi) {}
 
     /**
@@ -19,13 +27,13 @@ class AnalyticsDashboardDataService
      *     students: array{total: int, normal: int, cwsn: int, boys: int, girls: int},
      *     assessment: array{registered: int, completed: int, ongoing: int, yet_to_start: int, completion_percentage: float, ongoing_percentage: float, yet_to_start_percentage: float, uncategorised: int, groups: array{normal: array{registered: int, completed: int, ongoing: int, yet_to_start: int, completed_percentage: float, ongoing_percentage: float, yet_to_start_percentage: float}, cwsn: array{registered: int, completed: int, ongoing: int, yet_to_start: int, completed_percentage: float, ongoing_percentage: float, yet_to_start_percentage: float}}},
      *     health: array{previous_term: ?string, current_term: ?string, categories: array<int, array{label: string, previous: float, current: float, previous_count: int, current_count: int}>, groups: array<string, array<int, array{label: string, previous: float, current: float, previous_count: int, current_count: int}>>, national_percentages: array<int, float>, national_sample_size: int},
-     *     fitness: array{target_percentage: float, categories: array<int, array{key: string, name: string, levels: array<string, float>, target_percentage: float, sample_size: int}>, tests: array<string, array<int, array{name: string, percentage: float, sample_size: int, terms: array<int, array{label: string, percentage: float, sample_size: int}>}>>},
+     *     fitness: array{target_percentage: float, categories: array<int, array{key: string, name: string, levels: array<string, float>, target_percentage: float, sample_size: int, student_count: int, level_counts: array<string, int>, below_range: int, above_range: int, not_benchmarked: int}>, tests: array<string, array<int, array{name: string, percentage: float, sample_size: int, student_count: int, below_range: int, above_range: int, not_benchmarked: int, terms: array<int, array{label: string, percentage: float, sample_size: int}>}>>},
      *     fitness_levels: array{previous_term: ?string, current_term: ?string, skills: array<int, string>, counts: array{previous: array<string, array<string, int>>, current: array<string, array<string, int>>}},
-     *     cwsn: array{assessed_students: int, enrolled_students: int, test_results: int, outcomes: array<string, float>, categories: array<int, array{key: string, name: string, outcomes: array<string, float>, sample_size: int}>, tests: array<string, array<int, array{name: string, percentage: float, sample_size: int, terms: array<int, array{label: string, percentage: float, sample_size: int}>}>>},
+     *     cwsn: array{assessed_students: int, enrolled_students: int, test_results: int, outcomes: array<string, float>, categories: array<int, array{key: string, name: string, outcomes: array<string, float>, outcome_counts: array<string, int>, sample_size: int, not_benchmarked: int}>, tests: array<string, array<int, array{name: string, percentage: float, outcomes: array<string, float>, outcome_counts: array<string, int>, sample_size: int, not_benchmarked: int, terms: array<int, array{label: string, percentage: float, sample_size: int}>}>>, fitness_test_options: array<int, array{id: int, name: string}>, profile: array{gender: array{boys: int, girls: int, other: int}, disability: array{categories: array<int, array{name: string, count: int, types: array<int, array{name: string, count: int}>}>, unmapped: int}}},
      *     class_performance: array<int, array{name: string, groups: array<string, array{health: ?float, fitness: ?float, health_level: string, fitness_level: string}>}>,
      *     leaderboard: array<int, array{id: int, name: string, class_name: string, group: string, health: ?float, fitness: ?float, health_level: string, fitness_level: string}>,
      *     activity: array{sessions: int, trainers: int, unique_activities: int, present: int, absent: int, trainers_list: array<int, array{name: string, sessions: int, days_active: int}>, latest: array<int, array{date: string, activity: string, trainer: string, class_name: string, section: string, period: string}>, classes: array<int, array{name: string, section: string, students: int, boys: int, girls: int, sessions: int, present: int}>},
-     *     rankings: array<string, array<string, array{rank: ?int, total_schools: int, percentage: ?float}>>,
+     *     school_comparison: array{health: array{percentage: ?float, sample_size: int}, fitness: array{percentage: ?float, sample_size: int}, cwsn: array{percentage: ?float, sample_size: int}},
      *     geography: array{healthy_percentage: float, needs_improvement_percentage: float, health_risk_percentage: float, sample_size: int, states: array<int, array{name: string, healthy_percentage: float, sample_size: int}>}
      */
     public function forSchoolYear(int $schoolId, string $academicYear, Collection $terms): array
@@ -144,20 +152,54 @@ class AnalyticsDashboardDataService
                 ->whereIn('r.TermId', $termIds)
                 ->whereIn('r.TestTypeID', [16, 17, 19, 20, 21, 22, 23])
                 ->where('s.is_pwd', '0')
-                ->whereIn('r.level', ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'])
-                ->selectRaw('
+                ->selectRaw("
                     category.TestCategoryID as category_id,
                     category.TestCategoryName as category_name,
                     sr.id as test_id,
                     sr.skill_name as test_name,
                     r.TermId as term_id,
-                    r.level,
+                    CASE
+                        WHEN r.level IN ('L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8') THEN r.level
+                        ELSE 'N.A.'
+                    END as level,
                     COUNT(*) as result_count
-                ')
-                ->groupBy('category.TestCategoryID', 'category.TestCategoryName', 'sr.id', 'sr.skill_name', 'r.TermId', 'r.level')
+                ")
+                ->groupBy('category.TestCategoryID', 'category.TestCategoryName', 'sr.id', 'sr.skill_name', 'r.TermId', 'level')
                 ->orderBy('category.TestCategoryID')
                 ->orderBy('sr.id')
                 ->get();
+
+        $fitnessStudentCounts = $termIds === []
+            ? collect()
+            : DB::table('SeniorTestResults as r')
+                ->join('students as s', 's.id', '=', 'r.StudentID')
+                ->join('skill_reports as sr', 'sr.id', '=', 'r.TestTypeID')
+                ->join('TestTypeMaster as test_type', 'test_type.TestTypeID', '=', 'sr.TestTypeMasterID')
+                ->where('r.SchoolID', $schoolId)
+                ->whereIn('r.TermId', $termIds)
+                ->whereIn('r.TestTypeID', [16, 17, 19, 20, 21, 22, 23])
+                ->where('s.is_pwd', '0')
+                ->whereIn('r.level', ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'])
+                ->selectRaw('test_type.TestCategoryID as category_id, sr.id as test_id, COUNT(DISTINCT r.StudentID) as student_count')
+                ->groupBy('test_type.TestCategoryID', 'sr.id')
+                ->get();
+        $fitnessCategoryStudentCounts = $termIds === []
+            ? collect()
+            : DB::table('SeniorTestResults as r')
+                ->join('students as s', 's.id', '=', 'r.StudentID')
+                ->join('skill_reports as sr', 'sr.id', '=', 'r.TestTypeID')
+                ->join('TestTypeMaster as test_type', 'test_type.TestTypeID', '=', 'sr.TestTypeMasterID')
+                ->where('r.SchoolID', $schoolId)
+                ->whereIn('r.TermId', $termIds)
+                ->whereIn('r.TestTypeID', [16, 17, 19, 20, 21, 22, 23])
+                ->where('s.is_pwd', '0')
+                ->whereIn('r.level', ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'])
+                ->selectRaw('test_type.TestCategoryID as category_id, COUNT(DISTINCT r.StudentID) as student_count')
+                ->groupBy('test_type.TestCategoryID')
+                ->pluck('student_count', 'category_id');
+        $fitnessTestStudentCounts = $fitnessStudentCounts->mapWithKeys(fn (object $row): array => [
+            (int) $row->test_id => (int) $row->student_count,
+        ]);
 
         $fitnessLevels = [];
         $fitnessTests = [];
@@ -180,50 +222,56 @@ class AnalyticsDashboardDataService
         $fitnessResultCount = 0;
 
         foreach ($categoryNames as $categoryId => $categoryName) {
-            $levelCounts = $fitnessLevels[$categoryId] ?? [];
-            $categoryTotal = array_sum($levelCounts);
-            $categoryTargetCount = array_sum(array_intersect_key($levelCounts, array_flip(['L5', 'L6', 'L7'])));
-            $fitnessTargetCount += $categoryTargetCount;
-            $fitnessResultCount += $categoryTotal;
-            $levelPercentages = [];
-
-            foreach (['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'] as $level) {
-                $levelPercentages[$level] = $this->percentage($levelCounts[$level] ?? 0, $categoryTotal);
-            }
+            $categorySummary = $this->summarizeFitnessLevelCounts($fitnessLevels[$categoryId] ?? []);
+            $fitnessTargetCount += $categorySummary['target_count'];
+            $fitnessResultCount += $categorySummary['sample_size'];
 
             $categoryKey = 'category-'.$categoryId;
             $fitnessCategories[] = [
                 'key' => $categoryKey,
                 'name' => $categoryName,
-                'levels' => $levelPercentages,
-                'target_percentage' => $this->percentage($categoryTargetCount, $categoryTotal),
-                'sample_size' => $categoryTotal,
+                'levels' => $categorySummary['levels'],
+                'target_percentage' => $categorySummary['target_percentage'],
+                'sample_size' => $categorySummary['sample_size'],
+                'student_count' => (int) ($fitnessCategoryStudentCounts[$categoryId] ?? 0),
+                'level_counts' => $categorySummary['level_counts'],
+                'below_range' => $categorySummary['below_range'],
+                'above_range' => $categorySummary['above_range'],
+                'not_benchmarked' => $categorySummary['not_benchmarked'],
             ];
             $interactiveTests[$categoryKey] = [];
 
-            foreach ($fitnessTests[$categoryId] ?? [] as $test) {
+            foreach ($fitnessTests[$categoryId] ?? [] as $testId => $test) {
                 $testTerms = [];
-                $testTotal = 0;
-                $testTargetCount = 0;
+                $testLevelCounts = [];
 
                 foreach ($terms as $term) {
                     $termId = (int) $term->id;
                     $termCounts = $test['terms'][$termId] ?? [];
-                    $termTotal = array_sum($termCounts);
-                    $termTargetCount = array_sum(array_intersect_key($termCounts, array_flip(['L5', 'L6', 'L7'])));
-                    $testTotal += $termTotal;
-                    $testTargetCount += $termTargetCount;
+                    $termSummary = $this->summarizeFitnessLevelCounts($termCounts);
+
+                    foreach ($termCounts as $level => $count) {
+                        $testLevelCounts[$level] = ($testLevelCounts[$level] ?? 0) + $count;
+                    }
+
                     $testTerms[] = [
                         'label' => $termLabels[$termId] ?? 'Term',
-                        'percentage' => $this->percentage($termTargetCount, $termTotal),
-                        'sample_size' => $termTotal,
+                        'percentage' => $termSummary['target_percentage'],
+                        'sample_size' => $termSummary['sample_size'],
                     ];
                 }
 
+                $testSummary = $this->summarizeFitnessLevelCounts($testLevelCounts);
                 $interactiveTests[$categoryKey][] = [
                     'name' => $test['name'],
-                    'percentage' => $this->percentage($testTargetCount, $testTotal),
-                    'sample_size' => $testTotal,
+                    'percentage' => $testSummary['target_percentage'],
+                    'sample_size' => $testSummary['sample_size'],
+                    'levels' => $testSummary['levels'],
+                    'level_counts' => $testSummary['level_counts'],
+                    'student_count' => (int) ($fitnessTestStudentCounts[$testId] ?? 0),
+                    'below_range' => $testSummary['below_range'],
+                    'above_range' => $testSummary['above_range'],
+                    'not_benchmarked' => $testSummary['not_benchmarked'],
                     'terms' => $testTerms,
                 ];
             }
@@ -258,6 +306,7 @@ class AnalyticsDashboardDataService
                 ->orderBy('category.TestCategoryID')
                 ->orderBy('sr.id')
                 ->get();
+        $cwsnFitnessTestOptions = $this->cwsnFitnessTestOptions(array_keys($cwsnColumns));
         $cwsnRows = $termIds === []
             ? collect()
             : DB::table('CwsnTestResultSummary as summary')
@@ -302,14 +351,23 @@ class AnalyticsDashboardDataService
             foreach ($cwsnTests as $test) {
                 $testId = (int) $test->test_id;
                 $categoryId = (int) $test->category_id;
-                $score = $row->{$cwsnColumns[$testId]};
+                $score = $this->cwsnScoreValue($row->{$cwsnColumns[$testId]});
 
-                if (! is_numeric($score) || ($testId === 32 && in_array((float) $score, [1000.0, 1001.0, 1002.0], true))) {
+                if ($score === null || ($testId === 32 && in_array($score, [1000.0, 1001.0, 1002.0], true))) {
                     continue;
                 }
 
                 $cwsnResultCount++;
                 $cwsnStudentIds[(int) $row->joined_student_id] = true;
+
+                if (in_array($testId, self::CWSN_TESTS_REQUIRING_VO2_MAX, true)) {
+                    $cwsnCounts[$categoryId]['not_benchmarked'] = ($cwsnCounts[$categoryId]['not_benchmarked'] ?? 0) + 1;
+                    $cwsnCounts[$categoryId]['tests'][$testId]['name'] = (string) $test->test_name;
+                    $cwsnCounts[$categoryId]['tests'][$testId]['not_benchmarked'] =
+                        ($cwsnCounts[$categoryId]['tests'][$testId]['not_benchmarked'] ?? 0) + 1;
+
+                    continue;
+                }
 
                 if ($age === null || $gender === null) {
                     continue;
@@ -321,7 +379,7 @@ class AnalyticsDashboardDataService
                     continue;
                 }
 
-                $outcome = $this->classifyCwsnFitnessOutcome((float) $score, $benchmark);
+                $outcome = $this->classifyCwsnFitnessOutcome($score, $benchmark);
                 $cwsnCounts[$categoryId][$outcome] = ($cwsnCounts[$categoryId][$outcome] ?? 0) + 1;
                 $cwsnCounts[$categoryId]['tests'][$testId]['name'] = (string) $test->test_name;
                 $cwsnCounts[$categoryId]['tests'][$testId]['terms'][$termId][$outcome] =
@@ -336,8 +394,9 @@ class AnalyticsDashboardDataService
         foreach ($cwsnCategoryNames as $categoryId => $categoryName) {
             $counts = $cwsnCounts[$categoryId] ?? [];
             $categoryTotal = ($counts['NI'] ?? 0) + ($counts['AFZ'] ?? 0) + ($counts['HFZ'] ?? 0);
+            $categoryNotBenchmarked = (int) ($counts['not_benchmarked'] ?? 0);
 
-            if ($categoryTotal === 0) {
+            if ($categoryTotal === 0 && $categoryNotBenchmarked === 0) {
                 continue;
             }
 
@@ -350,21 +409,31 @@ class AnalyticsDashboardDataService
                     'AFZ' => $this->percentage($counts['AFZ'] ?? 0, $categoryTotal),
                     'HFZ' => $this->percentage($counts['HFZ'] ?? 0, $categoryTotal),
                 ],
+                'outcome_counts' => [
+                    'NI' => (int) ($counts['NI'] ?? 0),
+                    'AFZ' => (int) ($counts['AFZ'] ?? 0),
+                    'HFZ' => (int) ($counts['HFZ'] ?? 0),
+                ],
                 'sample_size' => $categoryTotal,
+                'not_benchmarked' => $categoryNotBenchmarked,
             ];
             $interactiveCwsnTests[$categoryKey] = [];
 
             foreach ($counts['tests'] ?? [] as $test) {
                 $testTerms = [];
                 $testTotal = 0;
-                $testHfzCount = 0;
+                $testOutcomeCounts = ['NI' => 0, 'AFZ' => 0, 'HFZ' => 0];
 
                 foreach ($terms as $term) {
                     $termId = (int) $term->id;
                     $outcomes = $test['terms'][$termId] ?? [];
                     $termTotal = array_sum($outcomes);
                     $testTotal += $termTotal;
-                    $testHfzCount += $outcomes['HFZ'] ?? 0;
+
+                    foreach (array_keys($testOutcomeCounts) as $outcome) {
+                        $testOutcomeCounts[$outcome] += (int) ($outcomes[$outcome] ?? 0);
+                    }
+
                     $testTerms[] = [
                         'label' => $termLabels[$termId] ?? 'Term',
                         'percentage' => $this->percentage($outcomes['HFZ'] ?? 0, $termTotal),
@@ -374,8 +443,11 @@ class AnalyticsDashboardDataService
 
                 $interactiveCwsnTests[$categoryKey][] = [
                     'name' => $test['name'],
-                    'percentage' => $this->percentage($testHfzCount, $testTotal),
+                    'percentage' => $this->percentage($testOutcomeCounts['HFZ'], $testTotal),
+                    'outcomes' => array_map(fn (int $count): float => $this->percentage($count, $testTotal), $testOutcomeCounts),
+                    'outcome_counts' => $testOutcomeCounts,
                     'sample_size' => $testTotal,
+                    'not_benchmarked' => (int) ($test['not_benchmarked'] ?? 0),
                     'terms' => $testTerms,
                 ];
             }
@@ -605,9 +677,6 @@ class AnalyticsDashboardDataService
                 ? in_array($level, ['N', 'Healthy Fitness Zone'], true)
                 : in_array($level, ['L5', 'L6', 'L7'], true);
 
-            $schoolComparisonMetrics[$schoolIdValue]['region'] = $row->region;
-            $schoolComparisonMetrics[$schoolIdValue]['zone'] = $row->zonename;
-            $schoolComparisonMetrics[$schoolIdValue]['state'] = $row->state;
             $schoolComparisonMetrics[$schoolIdValue][$indicator]['total'] =
                 ($schoolComparisonMetrics[$schoolIdValue][$indicator]['total'] ?? 0) + $count;
             $schoolComparisonMetrics[$schoolIdValue][$indicator]['positive'] =
@@ -628,58 +697,24 @@ class AnalyticsDashboardDataService
             }
         }
 
-        $currentSchoolMetrics = $schoolComparisonMetrics[$schoolId] ?? [];
-        $rankings = [];
+        $schoolBmiCounts = ['N' => 0, 'total' => 0];
 
-        foreach (['health', 'fitness'] as $indicator) {
-            $currentTotal = (int) ($currentSchoolMetrics[$indicator]['total'] ?? 0);
-            $currentPercentage = $currentTotal > 0
-                ? $this->percentage((int) $currentSchoolMetrics[$indicator]['positive'], $currentTotal)
-                : null;
-            $rankings[$indicator] = [];
-
-            foreach ([
-                'national' => fn (array $metrics): bool => true,
-                'regional' => fn (array $metrics): bool => filled($currentSchoolMetrics['region'] ?? null)
-                    && (string) ($metrics['region'] ?? '') === (string) $currentSchoolMetrics['region'],
-                'zonal' => fn (array $metrics): bool => filled($currentSchoolMetrics['zone'] ?? null)
-                    && (string) ($metrics['zone'] ?? '') === (string) $currentSchoolMetrics['zone'],
-            ] as $scope => $matchesScope) {
-                $peerPercentages = [];
-
-                foreach ($schoolComparisonMetrics as $peerSchoolId => $metrics) {
-                    $peerTotal = (int) ($metrics[$indicator]['total'] ?? 0);
-
-                    if ($peerTotal === 0 || ! $matchesScope($metrics)) {
-                        continue;
-                    }
-
-                    $peerPercentages[$peerSchoolId] = $this->percentage(
-                        (int) $metrics[$indicator]['positive'],
-                        $peerTotal
-                    );
-                }
-
-                $rank = null;
-                $totalSchools = count($peerPercentages);
-
-                if ($currentPercentage !== null && isset($peerPercentages[$schoolId])) {
-                    $rank = 1;
-
-                    foreach ($peerPercentages as $peerPercentage) {
-                        if ($peerPercentage > $currentPercentage) {
-                            $rank++;
-                        }
-                    }
-                }
-
-                $rankings[$indicator][$scope] = [
-                    'rank' => $rank,
-                    'total_schools' => $totalSchools,
-                    'percentage' => $currentPercentage,
-                ];
+        foreach ($comparisonRows as $row) {
+            if ((int) $row->school_id !== $schoolId || (int) $row->test_id !== 18 || ! in_array($row->level, ['UW', 'N', 'OW', 'OB'], true)) {
+                continue;
             }
+
+            $schoolBmiCounts['total'] += (int) $row->result_count;
+            $schoolBmiCounts['N'] += $row->level === 'N' ? (int) $row->result_count : 0;
         }
+
+        $schoolFitnessMetrics = $schoolComparisonMetrics[$schoolId]['fitness'] ?? ['positive' => 0, 'total' => 0];
+        $cwsnBenchmarkedResults = array_sum($cwsnOverallCounts);
+        $schoolComparison = [
+            'health' => $this->comparisonRate($schoolBmiCounts['N'], $schoolBmiCounts['total']),
+            'fitness' => $this->comparisonRate((int) $schoolFitnessMetrics['positive'], (int) $schoolFitnessMetrics['total']),
+            'cwsn' => $this->comparisonRate($cwsnOverallCounts['HFZ'], $cwsnBenchmarkedResults),
+        ];
 
         $stateDistributions = [];
 
@@ -748,6 +783,8 @@ class AnalyticsDashboardDataService
                 ],
                 'categories' => $cwsnCategories,
                 'tests' => $interactiveCwsnTests,
+                'fitness_test_options' => $cwsnFitnessTestOptions,
+                'profile' => $this->cwsnStudentProfile($schoolId, $academicYear),
             ],
             'class_performance' => $classPerformance,
             'leaderboard' => array_values($leaderboardById),
@@ -772,7 +809,7 @@ class AnalyticsDashboardDataService
                 ])->all(),
                 'classes' => $activityClasses,
             ],
-            'rankings' => $rankings,
+            'school_comparison' => $schoolComparison,
             'geography' => [
                 'healthy_percentage' => $this->percentage($nationalHealthCounts['healthy'], $nationalHealthTotal),
                 'needs_improvement_percentage' => $this->percentage($nationalHealthCounts['needs_improvement'], $nationalHealthTotal),
@@ -1018,6 +1055,210 @@ class AnalyticsDashboardDataService
             'completed_percentage' => $this->percentage($completed, $registered),
             'ongoing_percentage' => $this->percentage($ongoing, $registered),
             'yet_to_start_percentage' => $this->percentage($yetToStart, $registered),
+        ];
+    }
+
+    /**
+     * Summarize fitness level counts for the skill level distribution.
+     *
+     * Only L1–L7 results are in the sample, and L5–L7 is the target zone. L0, L8 and N.A. results fall outside the
+     * benchmark range, so they are counted separately and kept out of the percentages.
+     *
+     * @param  array<string, int>  $levelCounts
+     * @return array{levels: array<string, float>, level_counts: array<string, int>, target_count: int, target_percentage: float, sample_size: int, below_range: int, above_range: int, not_benchmarked: int}
+     */
+    private function summarizeFitnessLevelCounts(array $levelCounts): array
+    {
+        // $benchmarkedLevels = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'];
+        $benchmarkedLevels = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'];
+        $benchmarkedCounts = array_intersect_key($levelCounts, array_flip($benchmarkedLevels));
+        $sampleSize = array_sum($benchmarkedCounts);
+        $targetCount = array_sum(array_intersect_key($benchmarkedCounts, array_flip(['L5', 'L6', 'L7'])));
+        $levelPercentages = [];
+        $benchmarkedLevelCounts = [];
+
+        foreach ($benchmarkedLevels as $level) {
+            $benchmarkedLevelCounts[$level] = (int) ($levelCounts[$level] ?? 0);
+            $levelPercentages[$level] = $this->percentage($benchmarkedLevelCounts[$level], $sampleSize);
+        }
+
+        return [
+            'levels' => $levelPercentages,
+            'level_counts' => $benchmarkedLevelCounts,
+            'target_count' => $targetCount,
+            'target_percentage' => $this->percentage($targetCount, $sampleSize),
+            'sample_size' => $sampleSize,
+            'below_range' => (int) ($levelCounts['L0'] ?? 0),
+            'above_range' => (int) ($levelCounts['L8'] ?? 0),
+            'not_benchmarked' => (int) ($levelCounts['N.A.'] ?? 0),
+        ];
+    }
+
+    /**
+     * Gender and disability category breakdown of the school's CWSN students, for the CWSN overview card.
+     *
+     * @return array{gender: array{boys: int, girls: int, other: int}, disability: array{categories: array<int, array{name: string, count: int, types: array<int, array{name: string, count: int}>}>, unmapped: int}}
+     */
+    private function cwsnStudentProfile(int $schoolId, string $academicYear): array
+    {
+        $cwsnStudents = DB::table('students as student')
+            ->where('student.school_id', $schoolId)
+            ->where('student.academic_year', $academicYear)
+            ->whereIn('student.status', ['active', 'promoted'])
+            ->where('student.is_pwd', '1');
+
+        $gender = (clone $cwsnStudents)
+            ->selectRaw("
+                SUM(CASE WHEN LOWER(student.gender) IN ('male', 'boy', 'boys') THEN 1 ELSE 0 END) as boys,
+                SUM(CASE WHEN LOWER(student.gender) IN ('female', 'girl', 'girls') THEN 1 ELSE 0 END) as girls,
+                COUNT(*) as total
+            ")
+            ->first();
+
+        $disabilityRows = (clone $cwsnStudents)
+            ->leftJoin('student_rpwd_mapping as mapping', 'mapping.student_id', '=', 'student.id')
+            ->leftJoin('pwd_types as type', 'type.id', '=', 'mapping.pwd_type_id')
+            ->leftJoin('pwd_categories as category', 'category.id', '=', 'type.pwd_cat_id')
+            ->select('student.id as student_id', 'category.disability_category as category_name', 'type.disability_type as type_name')
+            ->get();
+
+        return [
+            'gender' => [
+                'boys' => (int) ($gender->boys ?? 0),
+                'girls' => (int) ($gender->girls ?? 0),
+                'other' => max(0, (int) ($gender->total ?? 0) - (int) ($gender->boys ?? 0) - (int) ($gender->girls ?? 0)),
+            ],
+            'disability' => $this->summarizeCwsnDisabilities($disabilityRows),
+        ];
+    }
+
+    /**
+     * Count distinct students per disability category and per disability type, largest first.
+     *
+     * A student with several disability types is counted once in each of their categories and types.
+     * Students with no recorded disability type are counted as unmapped.
+     *
+     * @param  Collection<int, object{student_id: int|string, category_name: ?string, type_name: ?string}>  $rows
+     * @return array{categories: array<int, array{name: string, count: int, types: array<int, array{name: string, count: int}>}>, unmapped: int}
+     */
+    private function summarizeCwsnDisabilities(Collection $rows): array
+    {
+        $categoryStudents = [];
+        $typeStudents = [];
+        $mappedStudents = [];
+        $allStudents = [];
+
+        foreach ($rows as $row) {
+            $studentId = (int) $row->student_id;
+            $allStudents[$studentId] = true;
+
+            if (blank($row->category_name) || blank($row->type_name)) {
+                continue;
+            }
+
+            $categoryName = trim((string) $row->category_name);
+            $typeName = trim((string) $row->type_name);
+            $mappedStudents[$studentId] = true;
+            $categoryStudents[$categoryName][$studentId] = true;
+            $typeStudents[$categoryName][$typeName][$studentId] = true;
+        }
+
+        $categories = [];
+
+        foreach ($categoryStudents as $categoryName => $students) {
+            $types = [];
+
+            foreach ($typeStudents[$categoryName] as $typeName => $typeStudentIds) {
+                $types[] = ['name' => $typeName, 'count' => count($typeStudentIds)];
+            }
+
+            usort($types, fn (array $first, array $second): int => [$second['count'], $first['name']] <=> [$first['count'], $second['name']]);
+            $categories[] = ['name' => $categoryName, 'count' => count($students), 'types' => $types];
+        }
+
+        usort($categories, fn (array $first, array $second): int => [$second['count'], $first['name']] <=> [$first['count'], $second['name']]);
+
+        return [
+            'categories' => $categories,
+            'unmapped' => count($allStudents) - count($mappedStudents),
+        ];
+    }
+
+    /**
+     * List the CWSN tests that have fitness benchmarks, for the CWSN fitness indicator filter.
+     *
+     * @param  array<int, int>  $testIds
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function cwsnFitnessTestOptions(array $testIds): array
+    {
+        return DB::table('skill_reports as sr')
+            ->join('TestTypeMaster as test_type', 'test_type.TestTypeID', '=', 'sr.TestTypeMasterID')
+            ->join('cwsn_fitness_benchmarks as benchmark', 'benchmark.test_type_id', '=', 'test_type.TestTypeID')
+            ->whereIn('sr.id', $testIds)
+            ->select('sr.id', 'sr.skill_name')
+            ->distinct()
+            ->orderBy('sr.skill_name')
+            ->get()
+            ->map(fn (object $test): array => [
+                'id' => (int) $test->id,
+                'name' => (string) $test->skill_name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Turn a stored CWSN score into one number for benchmarking.
+     *
+     * Two-sided tests (Shoulder Stretch, Back Saver Sit and Reach, Modified Apley) are stored as "left | right",
+     * with P/F for pass/fail. The weaker (lower) side is used, so a student reaches a zone only when both sides do.
+     */
+    private function cwsnScoreValue(mixed $score): ?float
+    {
+        if (is_numeric($score)) {
+            return (float) $score;
+        }
+
+        if (! is_string($score) || ! str_contains($score, '|')) {
+            return null;
+        }
+
+        $sides = array_map('trim', explode('|', $score));
+
+        if (count($sides) !== 2) {
+            return null;
+        }
+
+        $sideValues = [];
+
+        foreach ($sides as $side) {
+            $sideValue = match (strtoupper($side)) {
+                'P' => 1.0,
+                'F' => 0.0,
+                default => is_numeric($side) ? (float) $side : null,
+            };
+
+            if ($sideValue === null) {
+                return null;
+            }
+
+            $sideValues[] = $sideValue;
+        }
+
+        return min($sideValues);
+    }
+
+    /**
+     * The school's whole-year result rate for one indicator, or a null rate when it has no results.
+     *
+     * @return array{percentage: ?float, sample_size: int}
+     */
+    private function comparisonRate(int $positive, int $total): array
+    {
+        return [
+            'percentage' => $total > 0 ? $this->percentage($positive, $total) : null,
+            'sample_size' => $total,
         ];
     }
 
