@@ -515,7 +515,7 @@
     <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open menu">
         <i class="fas fa-bars"></i>
     </button>
-
+    @if($schoolId)
     <div class="mobile-term-wrapper">
         <select name="term_id" id="mobileTerm" class="mobile-term-select">
             @foreach($terms as $term)
@@ -526,6 +526,7 @@
             @endforeach
         </select>
     </div>
+    @endif
 </div>
 
 <div class="container-fluid">
@@ -533,7 +534,7 @@
         @php  $getActiveTerm = \App\Helpers\Helper::getActiveTerm();  @endphp
 
         @include('fill-darts.layouts.sidebar')
-
+        @if($schoolId)
         <!-- MAIN DASHBOARD -->
         <div class="col pt-3 pb-4 mb-5 main-content">
             <div class="row mb-3">
@@ -830,7 +831,7 @@
             </div>
 
         </div>
-
+        @endif
     </div>
 </div>
 
@@ -890,7 +891,7 @@
 					<select name="select_school_id" required class="form-select form-select-lg form-control mx-0 w-100" aria-label=".form-select-lg example">
 						<option value="">Select </option>
 						  @foreach($SchoolTrainers as $key => $val)
-							<option value="{{ $val->id }}">{{ $val->school_name }}</option>
+							<option value="{{ Crypt::encryptString($val->id) }}">{{ $val->school_name }}</option>
 						  @endforeach
 					</select>
 					<div class="modal-footer p-0 mt-4 border-0">

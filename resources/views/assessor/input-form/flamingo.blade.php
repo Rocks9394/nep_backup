@@ -76,6 +76,7 @@
             <input type="hidden" name="TestTypeMasterID" value="{{ $TestTypeMasterID }}">
             <input type="hidden" id="SchoolId" name="SchoolId" value="{{ $SchoolId }}">
             <input type="hidden" id="selected_student_id" name="student_id">
+            <input type="hidden" id="selected_student_class" name="class">
             
 
               <input type="hidden" id="timetaken" name="timetaken">

@@ -64,7 +64,9 @@ trait UpdateFitnessTestResults
             22 => 'sit_and_reach',
             21 => 'curlup',
             23 => 'pushups',
+            25 => 'vertical_jump',
             26 => 'hand_wall_toss',
+            27 => 'flexed_bent_arm_hang',
             28 => 'wingspan',
         ];
 

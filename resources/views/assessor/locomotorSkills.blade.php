@@ -105,59 +105,84 @@ document.addEventListener("DOMContentLoaded", function() {
         let filtered = allVideos.filter(v => v.testType_id == testTypeId);
         let html = '';
 
-        if (flag == 1) {
-            // Case 1: show only video with "_1"
-            let specialVideo = filtered.find(v => v.video_url.startsWith("_1"));
-            if (specialVideo) {
-                let url = specialVideo.video_url.substring(2); // remove "_1"
+        // if (flag == 1) {
+        //     // Case 1: show only video with "_1"
+        //     let specialVideo = filtered.find(v => v.video_url.startsWith("_1"));
+        //     if (specialVideo) {
+        //         let url = specialVideo.video_url.substring(2); // remove "_1"
 
-                if (url.includes('youtu.be/')) {
-                    url = url.replace('youtu.be/', 'www.youtube.com/embed/').split('?')[0];
-                } else if (url.includes('watch?v=')) {
-                    url = url.replace('watch?v=', 'embed/').split('&')[0];
-                }
+        //         if (url.includes('youtu.be/')) {
+        //             url = url.replace('youtu.be/', 'www.youtube.com/embed/').split('?')[0];
+        //         } else if (url.includes('watch?v=')) {
+        //             url = url.replace('watch?v=', 'embed/').split('&')[0];
+        //         }
 
-                let title = specialVideo.type_video.charAt(0).toUpperCase() + specialVideo.type_video.slice(1) + " Video";
+        //         let title = specialVideo.type_video.charAt(0).toUpperCase() + specialVideo.type_video.slice(1) + " Video";
 
-                html += `
-                    <div class="mb-4">
-                        <h4 class="test-cat" style="font-size:14px; background-color:#2a2876;">${title}</h4>
-                        <iframe class="demo-video"
-                            src="${url}"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowfullscreen>
-                        </iframe>
-                    </div>
-                `;
+        //         html += `
+        //             <div class="mb-4">
+        //                 <h4 class="test-cat" style="font-size:14px; background-color:#2a2876;">${title}</h4>
+        //                 <iframe class="demo-video"
+        //                     src="${url}"
+        //                     frameborder="0"
+        //                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        //                     allowfullscreen>
+        //                 </iframe>
+        //             </div>
+        //         `;
+        //     }
+        // } else {
+        //     // Case 2: show videos that do NOT start with "_1"
+        //     let otherVideos = filtered.filter(v => !v.video_url.startsWith("_1"));
+
+        //     otherVideos.forEach(video => {
+        //         let url = video.video_url;
+        //         if (url.includes('youtu.be/')) {
+        //             url = url.replace('youtu.be/', 'www.youtube.com/embed/').split('?')[0];
+        //         } else if (url.includes('watch?v=')) {
+        //             url = url.replace('watch?v=', 'embed/').split('&')[0];
+        //         }
+
+        //         let title = video.type_video.charAt(0).toUpperCase() + video.type_video.slice(1) + " Video";
+
+        //         html += `
+        //             <div class="mb-4">
+        //                 <h4 class="test-cat" style="font-size:14px; background-color:#2a2876;">${title}</h4>
+        //                 <iframe class="demo-video"
+        //                     src="${url}"
+        //                     frameborder="0"
+        //                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        //                     allowfullscreen>
+        //                 </iframe>
+        //             </div>
+        //         `;
+        //     });
+        // }
+
+        let otherVideos = filtered.filter(v => !v.video_url.startsWith("_1"));
+
+        otherVideos.forEach(video => {
+            let url = video.video_url;
+            if (url.includes('youtu.be/')) {
+                url = url.replace('youtu.be/', 'www.youtube.com/embed/').split('?')[0];
+            } else if (url.includes('watch?v=')) {
+                url = url.replace('watch?v=', 'embed/').split('&')[0];
             }
-        } else {
-            // Case 2: show videos that do NOT start with "_1"
-            let otherVideos = filtered.filter(v => !v.video_url.startsWith("_1"));
 
-            otherVideos.forEach(video => {
-                let url = video.video_url;
-                if (url.includes('youtu.be/')) {
-                    url = url.replace('youtu.be/', 'www.youtube.com/embed/').split('?')[0];
-                } else if (url.includes('watch?v=')) {
-                    url = url.replace('watch?v=', 'embed/').split('&')[0];
-                }
+            let title = video.type_video.charAt(0).toUpperCase() + video.type_video.slice(1) + " Video";
 
-                let title = video.type_video.charAt(0).toUpperCase() + video.type_video.slice(1) + " Video";
-
-                html += `
-                    <div class="mb-4">
-                        <h4 class="test-cat" style="font-size:14px; background-color:#2a2876;">${title}</h4>
-                        <iframe class="demo-video"
-                            src="${url}"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowfullscreen>
-                        </iframe>
-                    </div>
-                `;
-            });
-        }
+            html += `
+                <div class="mb-4">
+                    <h4 class="test-cat" style="font-size:14px; background-color:#2a2876;">${title}</h4>
+                    <iframe class="demo-video"
+                        src="${url}"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            `;
+        });
 
         if (html === '') {
             html = '<p>No videos available for this test.</p>';

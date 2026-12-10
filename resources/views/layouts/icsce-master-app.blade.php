@@ -156,6 +156,7 @@
                                     <a class="dropdown-item" href="{{ url('editprofile') }}">
                                         {{ __('Edit Profile') }}
                                     </a>
+                                    <a class="dropdown-item switch-school" href="#"> {{ __('Switch School') }}</a>
                                     @endif
                                 @elseif(auth()->guard('sstudent')->check())
                                     <a class="dropdown-item" href="{{ route('student.profile')}}">
@@ -188,6 +189,28 @@
 <!-- Footer -->
 
 @include('layouts.icsce-master-footer')
+<script>
+    $(document).on('click', '.switch-school', function(e) {
+        e.preventDefault();
+
+        $.ajax({
+            url: "{{ route('clear.selected.school') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}"
+            },
+            success: function(response) {
+                if (response.success) {
+                    window.location.replace("{{ route('filldart.dashboard') }}");
+                }
+
+            },
+            error: function(xhr) {
+                alert('Unable to switch school. Please try again.');
+            }
+        });
+    });
+</script>
 </body>
 
 </html>

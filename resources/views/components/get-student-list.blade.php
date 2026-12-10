@@ -65,7 +65,7 @@
                 <div class="d-flex w-100 align-items-center">
                     
                     <!-- Left Side (Takes up exactly 50% width) -->
-                    <div class="w-50 pe-3">
+                    <div class="w-100 pe-3">
                         <p class="mb-1 text-dark">
                             <strong id="student_name">Student Name </strong>&nbsp;|&nbsp;<span id="student_registration_no"> Registration Number: </span> 
                         </p>
@@ -75,7 +75,7 @@
                     </div>
                     @if($cwsnType == 3)
                     <div style="border-left: 1px solid #343a40; opacity: 0.3; height: 40px; margin: 0 20px;" class="anthropometric_id"></div>
-                    <div class="w-50 border-start border-dark ps-4 anthropometric_id">
+                    <div class="w-100 border-start border-dark ps-4 anthropometric_id">
                         <p class="mb-1 text-dark">
                             <strong id="anthropometric_id">Anthropometric Measurement</strong>
                         </p>
@@ -792,6 +792,7 @@ function openFastAPIScreen() {
                     $('#student_class').text(response.data.class_name);
                     $('#student_registration_no').text(response.data.student_registration_no);
                     $('#selected_student_id').val(response.data.student_id);
+                    $('#selected_student_class').val(response.data.class_name);
                     $('#student_roll_no').text(response.data.student_roll_no);
                     $('#AGE_GENDER_ID').attr('placeholder', response.data.Age+ '/' + response.data.Gender);
 

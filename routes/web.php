@@ -247,7 +247,6 @@ Route::group(['middleware' => 'auth'], function () {
 		Route::post('app-bmi-record-submit',[AssessorAppController::class, 'SubmitBMIRecord'])->name('bmi.record.submit'); //Ok
 		Route::post('app-speed-record-submit',[AssessorAppController::class, 'SubmitSpeedRecord'])->name('speed.record.submit'); //Ok
 		Route::post('app-partial-curl-up-record-submit',[AssessorAppController::class, 'SubmitPartialCurlUpRecord'])->name('partial.curl.up.record.submit'); //Ok
-		Route::post('app-alternative-hand-toss-submit',[AssessorAppController::class, 'AlternativeHandTossRecord'])->name('alternative.hand.toss'); //Ok
 		Route::post('app-modified-curl-up-record-submit',[AssessorAppController::class, 'SubmitModifiedCurlUpRecord'])->name('modified.curl.up.record.submit'); //Ok
 		Route::post('app-sit-and-reach-record-submit',[AssessorAppController::class, 'SubmitSitAndReachRecord'])->name('sit.and.reach.record.submit'); //OK
 		Route::post('app-modified-push-up-record-submit',[AssessorAppController::class, 'SubmitModifiedPushUpRecord'])->name('modified.push.up.record.submit'); //OK
@@ -255,6 +254,10 @@ Route::group(['middleware' => 'auth'], function () {
 		Route::get('app-physical-senior-test/{TestcategoryId}/{SeniorBMI}', [AssessorAppController::class, 'PhysicalSkills'])->name('assessor.app.physical.senior.test'); //OK
 		Route::get('app-fms-skills-senior/{TestTypeId}/{SeniorBMI}', [AssessorAppController::class, 'FMSTypes'])->name('fms-types-senior');//ok
 		Route::post('app-wingspan-record-submit',[AssessorAppController::class, 'SubmitWingSpanRecord'])->name('wingspan.record.submit'); //Ok
+		Route::post('app-alternative-hand-toss-submit',[AssessorAppController::class, 'AlternativeHandTossRecord'])->name('alternative.hand.toss'); //Ok
+		Route::post('app-vertical-jump-submit',[AssessorAppController::class, 'SubmitVerticalJump'])->name('vertical.jump.submit'); //Ok
+		Route::post('app-flexed-bent-arm-hang-submit',[AssessorAppController::class, 'SubmitFlexedBentArmHang'])->name('flexed.bent.arm.hang.submit'); //Ok
+		Route::post('app-shuttle-run-submit',[AssessorAppController::class, 'SubmitShuttleRun'])->name('shuttle.run.submit'); //Ok
 		Route::get('app-bmi', [AssessorAppController::class, 'bmi'])->name('assessor.app.bmi');
 	});
 	
@@ -267,6 +270,8 @@ Route::group(['middleware' => 'auth'], function () {
 	* */
 	Route::get('editprofile', [App\Http\Controllers\ViewTrainerController::class, 'trainerProfile'])->name('editprofile');
 	Route::post('update-profile',[App\Http\Controllers\ViewTrainerController::class, 'trainerUpdate'])->name('update-profile');
+	Route::post('/clear-selected-school', [App\Http\Controllers\ViewTrainerController::class, 'clearSelectedSchool'])->name('clear.selected.school'); //Ok
+
 
 	/**
 	* Date : 15-10-2026

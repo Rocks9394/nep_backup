@@ -23,6 +23,7 @@ use DB;
 use Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Crypt;
 use Redirect;
 use Response;
 use Session;
@@ -38,8 +39,7 @@ class FillDartController extends Controller
         $this->middleware(['auth', 'trainerschool'])->except('ParisOlympics', 'viewSchoolDart');
     }
 
-    public function dashboard(Request $request)
-    {
+    public function dashboard(Request $request){
         $user = auth()->user();
         $userId = $user->id;
         $roleId = $user->role_id;
@@ -51,15 +51,7 @@ class FillDartController extends Controller
             ? $year.'-'.($year + 1)
             : ($year - 1).'-'.$year;
 
-        if (Auth::user()->role_id == 3) {
-            if (Session::get('SelectSchoolId')) {
-                $schoolId = Session::get('SelectSchoolId');
-            } else {
-                $schoolId = DB::table('school_trainers')->where('trainer_id', $userId)->where('status', 1)->value('school_id');
-            }
-        } else {
-            $schoolId = DB::table('school_reference')->where('school_user_id', $userId)->where('status', 1)->value('school_id');
-        }
+
         // Fetch schools assigned to trainer
         $SchoolTrainers = DB::table('school_trainers')
             ->join('schools', 'schools.id', '=', 'school_trainers.school_id')
@@ -70,24 +62,198 @@ class FillDartController extends Controller
 
         $hasSchools = $SchoolTrainers->isNotEmpty();
 
-        /*
-        $selectSchoolId = $request->input('select_school_id') ?? $SchoolTrainers->pluck('id')->first();
-        if ($hasSchools && $selectSchoolId) {
-            Session::put('SelectSchoolId', $selectSchoolId);
-        }
-        */
-
         $SchoolName = 'Select School';
         $dashboardModules = collect();
+        $schoolDetails = null;
+        $schoolId = null;
 
-        if ($schoolId) {
-            $SchoolName = DB::table('schools')->select('school_name', 'logo')->where('id', $schoolId)->first();
+        $categories = [];
+        $levelNames = [];
+        $levelColors = [];
+        $chartSeries = [];
+        $matrix = [];
+
+        $terms = collect();
+        $selectedTerm = null;
+
+        $normalStudents = 0;
+        $cwsnStudents = 0;
+        $hasNormalStudents = false;
+        $hasCwsnStudents = false;
+
+        $totalStudents = 0;
+        $totalCompleted = 0;
+        $totalOngoing = 0;
+        $totalYetToStart = 0;
+
+        $healthData = ['labels' => []];
+        $healthBreakdown = [];
+
+        $cwsnFitnessTests = collect();
+
+        $cwsnSkillAnalysis = [
+            'labels' => [],
+            'datasets' => [],
+        ];
+
+        // Role-based dashboard logic
+        switch ($roleId) {
+
+            case 4: // School role
+
+                $schoolId = DB::table('school_reference')
+                    ->where('school_user_id', $userId)
+                    ->where('status', 1)
+                    ->value('school_id');
+
+                break;
+
+            case 3: // Trainer role
+
+                // Automatically select if trainer has only one school
+                if ($SchoolTrainers->count() == 1) {
+
+                    $schoolId = $SchoolTrainers->first()->id;
+                    Session::put('SelectSchoolId', $schoolId);
+
+                } elseif ($SchoolTrainers->count() > 1) {
+
+                    // Get selected school from request
+                    if ($request->filled('select_school_id')) {
+
+                        $encryptedSchoolId = ($request->input('select_school_id'));
+
+                        $selectedSchoolId = Crypt::decryptString($encryptedSchoolId);
+                        // Validate school assignment
+                        $isAssigned = $SchoolTrainers->contains(function ($school) use ($selectedSchoolId) {
+                            return (int) $school->id === (int) $selectedSchoolId;
+                        });
+
+                        if ($isAssigned) {
+                            Session::put('SelectSchoolId', $selectedSchoolId);
+                        }
+                    }
+
+                    $schoolId = Session::get('SelectSchoolId');
+
+                    // Validate session school
+                    if ($schoolId && !$SchoolTrainers->contains(function ($school) use ($schoolId) {
+                        return (int) $school->id === (int) $schoolId;
+                    })) {
+                        Session::forget('SelectSchoolId');
+                        $schoolId = null;
+                    }
+
+                    // Do not load dashboard data until school selection
+                    if (!$schoolId) {
+                        return view('fill-darts.dashboard-new', compact(
+                            'title',
+                            'SchoolTrainers',
+                            'SchoolName',
+                            'hasSchools',
+                            'schoolId',
+                            'user',
+                            'dashboardModules',
+                            'academicYear',
+                            'categories',
+                            'levelNames',
+                            'levelColors',
+                            'chartSeries',
+                            'matrix',
+                            'terms',
+                            'selectedTerm',
+                            'normalStudents',
+                            'cwsnStudents',
+                            'hasNormalStudents',
+                            'hasCwsnStudents',
+                            'totalStudents',
+                            'totalCompleted',
+                            'totalOngoing',
+                            'totalYetToStart',
+                            'healthData',
+                            'healthBreakdown',
+                            'cwsnFitnessTests',
+                            'cwsnSkillAnalysis'
+                        ));
+                    }
+                } else {
+
+                    // Trainer has no assigned schools
+                    Session::forget('SelectSchoolId');
+
+                    return view('fill-darts.dashboard-new', compact(
+                        'title',
+                        'SchoolTrainers',
+                        'SchoolName',
+                        'hasSchools',
+                        'schoolId',
+                        'user',
+                        'dashboardModules',
+                        'academicYear',
+                        'categories',
+                        'levelNames',
+                        'levelColors',
+                        'chartSeries',
+                        'matrix',
+                        'terms',
+                        'selectedTerm',
+                        'normalStudents',
+                        'cwsnStudents',
+                        'hasNormalStudents',
+                        'hasCwsnStudents',
+                        'totalStudents',
+                        'totalCompleted',
+                        'totalOngoing',
+                        'totalYetToStart',
+                        'healthData',
+                        'healthBreakdown',
+                        'cwsnFitnessTests',
+                        'cwsnSkillAnalysis'
+                    ));
+                }
+
+                break;
+
+            case 8: // Delegate role
+
+                $schoolRef = DB::table('school_reference')
+                    ->where('school_user_id', $userId)
+                    ->first();
+
+                if ($schoolRef) {
+
+                    $schoolId = $schoolRef->school_id;
+
+                    $schoolDetails = DB::table('schools')
+                        ->select('school_name', 'logo', 'school_code')
+                        ->where('id', $schoolId)
+                        ->first();
+
+                    if ($schoolRef->status == 1) {
+
+                        $allowedModules = json_decode(
+                            $user->usermeta->module_access ?? '[]',
+                            true
+                        );
+
+                        $dashboardModules = DB::table('dashboard_modules')
+                            ->whereIn('route_name', $allowedModules)
+                            ->whereIn('role_id', [0, 4])
+                            ->where('status', 1)
+                            ->orderBy('order_no', 'asc')
+                            ->get();
+                    }
+                }
+
+                break;
         }
 
-        // Access check for role 4
-        // if ($roleId != 4 && $roleId != 3) {
-        // 	return view('fill-darts.dashboard', compact('title','SchoolTrainers','SchoolName', 'hasSchools','user'));
-        // }
+        if ($schoolId) {
+            $SchoolName = DB::table('schools')
+                ->select('school_name', 'logo')
+                ->where('id', $schoolId)
+                ->first();
+        }
 
         if ($request->term_id) {
             [$academic_year, $term_id] = explode('|', $request->term_id);
@@ -128,7 +294,6 @@ class FillDartController extends Controller
         $terms = TermMaster::whereIn('id', $termIds)->get();
 
         if ($request->has('term_id')) {
-            // $selectedTerm = $request->term_id;
             [$academic_year, $selectedTerm] = explode('|', $request->term_id);
             $isValidTerm = TermMaster::where('id', $selectedTerm)
                 ->where('school_id', $schoolId)
@@ -299,61 +464,10 @@ class FillDartController extends Controller
         $totalOngoing = $totals->total_ongoing;
         $totalYetToStart = $totals->total_yet_to_start;
 
-        // Role-based dashboard logic
-        switch ($roleId) {
-            case 8: // School Role
-                $schoolRef = DB::table('school_reference')
-                    ->where('school_user_id', $userId)
-                    ->first();
-
-                $schoolDetails = null;
-                if ($schoolRef) {
-                    $schoolDetails = DB::table('schools')
-                        ->select('school_name', 'logo', 'school_code')
-                        ->where('id', $schoolRef->school_id)
-                        ->first();
-                }
-
-                if ($schoolRef && $schoolRef->status == 1) {
-                    $allowedModules = json_decode($user->usermeta->module_access ?? '[]', true);
-                    $dashboardModules = DB::table('dashboard_modules')
-                        ->whereIn('route_name', $allowedModules)
-                        ->whereIn('role_id', [0, 4])
-                        ->where('status', 1)
-                        ->orderBy('order_no', 'asc')
-                        ->get();
-                }
-
-                // return view('fill-darts.dashboard', compact(
-                // 	'title', 'SchoolTrainers', 'schoolDetails', 'hasSchools', 'dashboardModules','user'
-                // ));
-                break;
-
-            case 3:
-
-                if ($hasSchools && $SchoolTrainers->count() == 1) {           // Automatically select if belong to single school.
-                    Session::put('SelectSchoolId', $SchoolTrainers->pluck('id')->first());
-                }
-
-                $select_school_id = $request->input('select_school_id');
-                if ($hasSchools && ! empty($select_school_id)) { 			// User selected a school from modal
-                    Session::put('SelectSchoolId', $select_school_id);
-                }
-
-                $schoolId = Session::get('SelectSchoolId');
-                // if(!$schoolId) {
-                //    return view('fill-darts.dashboard', compact('title','SchoolTrainers','SchoolName', 'hasSchools'));
-                // }
-
-                break;
-
-            default:
-                break;
-        }
-
         return view('fill-darts.dashboard-new', compact(
             'title',
             'SchoolTrainers',
+            'schoolId',
             'SchoolName',
             'hasSchools',
             'user',

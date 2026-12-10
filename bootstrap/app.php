@@ -21,7 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         
         $middleware->alias([
-            // $middleware->trustProxies(at: ['127.0.0.1', '::1']),
             'auth' => \App\Http\Middleware\Authenticate::class,
             'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
             'client' => \Laravel\Passport\Http\Middleware\CheckToken::class,
@@ -39,4 +38,24 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (Throwable $e, Request $request) {
+
+            if ($request->is('api/*')) {
+                Log::error('API Exception', [
+                    'url'       => $request->fullUrl(),
+                    'method'    => $request->method(),
+                    'exception' => get_class($e),
+                    'message'   => $e->getMessage(),
+                    'file'      => $e->getFile(),
+                    'line'      => $e->getLine(),
+                ]);
+
+                return response()->json([
+                    'status'  => false,
+                    'message' => 'Something went wrong. Please try again later.',
+                ], 500);
+            }
+
+        });
     })->create();
