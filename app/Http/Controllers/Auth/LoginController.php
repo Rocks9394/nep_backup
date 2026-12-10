@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 use Artisan;
 use Illuminate\Support\Facades\Log;
+use Laravel\Socialite\Facades\Socialite;
 
 class LoginController extends Controller
 {
@@ -344,6 +345,67 @@ class LoginController extends Controller
 	    Cookie::queue('student_remember_token', $rememberToken, 60 * 24 * 30);
 	}
 
+
+	public function redirectToGoogle()
+	{
+		return Socialite::driver('google')->redirect();
+	}
+
+	public function handleGoogleCallback()
+	{
+		try {
+			$googleUser = Socialite::driver('google')->user();
+
+			// Find existing user by email
+			$user = \App\Models\User::where(
+				'email',
+				$googleUser->getEmail()
+			)->first();
+
+			if (!$user || $user->status != 1) {
+				return redirect()->route('login')
+					->with([
+						'status' => 'error',
+						'msg' => 'Google account is not registered or inactive.'
+					]);
+			}
+
+			// Allow only Trainer and School accounts
+			if (!in_array($user->role_id, [3, 4, 8])) {
+				return redirect()->route('login')
+					->with([
+						'status' => 'error',
+						'msg' => 'Google login is not allowed for this account.'
+					]);
+			}
+
+			Auth::login($user);
+
+			request()->session()->regenerate();
+
+			Helper::auditLog('login', 'Google');
+
+			if (in_array($user->role_id, [3, 4])) {
+				return redirect()->route('filldart.dashboard');
+			}
+
+			if ($user->role_id == 8) {
+				return redirect()->route('filldart.dashboard');
+			}
+
+			return redirect()->route('index');
+
+		} catch (\Exception $e) {
+
+			Log::error('Google Login Error: ' . $e->getMessage());
+
+			return redirect()->route('login')
+				->with([
+					'status' => 'error',
+					'msg' => 'Unable to login with Google. Please try again.'
+				]);
+		}
+	}
     
 
 }

@@ -990,6 +990,13 @@ unset($__errorArgs, $__bag); ?>
                     <span>Sign in</span>
                     <i class="fas fa-arrow-right"></i>
                 </button>
+                <a href="<?php echo e(route('google.redirect')); ?>"
+                class="btn btn-outline-dark w-100">
+                    <img src="https://www.google.com/favicon.ico"
+                        width="20"
+                        class="me-2">
+                    Continue with Google
+                </a>
             </form>
         </div>
     </div>
