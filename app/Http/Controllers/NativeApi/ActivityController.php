@@ -247,7 +247,7 @@ class ActivityController extends Controller
 	        )
 	        ->get();
 
-		$imageurl = config('app.url') . '/uploads/BatteryOfTests/';
+		  $imageurl = config('app.url') . '/uploads/BatteryOfTests/';
 
 	    $skill_data = $TestData->groupBy('id')->map(function ($items) use ($imageurl) {
 	  
