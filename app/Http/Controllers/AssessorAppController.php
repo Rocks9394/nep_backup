@@ -75,7 +75,7 @@ class AssessorAppController extends Controller
 		}
 
 		if(Auth::user()->id == 995){
-			$senior = array(8, 9, 5, 4, 15, 3); //on development stage
+			$senior = array(8, 9, 5, 4, 15, 3, 37); //on development stage
 		}else{
 			$senior = array(8, 9, 5, 4, 15, 3);
 		}
@@ -183,14 +183,16 @@ class AssessorAppController extends Controller
 	
 	public function PhysicalSkills($TestcategoryId, $SeniorBMI = false) 
 	{
+		
+		
 		$CategoryName = DB::table('TestCategoryMaster')->where('TestCategoryID',$TestcategoryId)->value('TestCategoryName');
 		
 		if($SeniorBMI){
 			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->whereNot('TestTypeId', 55)->where('TestsApplicable', 2)->where('IsActive', '1')->get();
 		}else{
-			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->whereNotIn('TestTypeId', [1015,1014,1016])->where('TestsApplicable', 2)->where('IsActive', '1')->get();
+			$testType = DB::table('TestTypeMaster')->where('TestCategoryID',$TestcategoryId)->whereNot('TestTypeId', 1015)->where('TestsApplicable', 2)->where('IsActive', '1')->get();
 		}
-		// echo"<pre>";print_r($testType);exit();
+
 		$title = $CategoryName ?? 'Test';
 
 		$testTypeIds = $testType->pluck('TestTypeID');
@@ -199,13 +201,17 @@ class AssessorAppController extends Controller
 			->whereIn('testType_id', $testTypeIds)
 			->get();
 
+		// echo"<pre>";print_r($testType);exit();
+
 		return view('assessor.locomotorSkills', compact('title','testType', 'TestcategoryId', 'SeniorBMI','videos'));		
 
 	}
 
 
-    public function FMSTypes($TestTypeId, $SeniorBMI = false) {
+    public function FMSTypes($TestTypeId, $SeniorBMI = false) 
+	{
 		
+	
 		$skillReport = DB::table('skill_reports')->select('id','skill_name','TestTypeMasterID')->where('TestTypeMasterID',$TestTypeId)->first();
 		
 		$skillTypes = DB::table('skill_types')->where('skill_report_id',$skillReport->id)->where('status', 1)->get();
@@ -352,6 +358,11 @@ class AssessorAppController extends Controller
 
 		$TermMasterId =  $this->getTermId($SchoolId);
 		
+		
+		
+		
+		
+
 		if($skillReport->skill_name == 'BMI' && $SeniorBMI == false)
 		{
 			//die('---part1---');
@@ -436,7 +447,7 @@ class AssessorAppController extends Controller
 			return view('assessor.input-form.vertical-jump', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		// Plate Tapping for cbse 
-		elseif(($skillReport->skill_name == 'Plate Tapping' || $skillReport->skill_name == 'Bow Hand Holding' || $skillReport->skill_name == 'Plank Test')  && $SeniorBMI == true)
+		elseif(($skillReport->skill_name == 'Plate Tapping'  || $skillReport->skill_name == 'Bow Hand Holding' || $skillReport->skill_name == 'Plank Test' ) && $SeniorBMI == true) 
 		{
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
@@ -449,7 +460,8 @@ class AssessorAppController extends Controller
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
 			return view('assessor.input-form.hand-toss', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}elseif($skillReport->skill_name == 'Medicine Ball Throw')
+		}
+		elseif($skillReport->skill_name == 'Medicine Ball Throw')
 		{  
 		     
 			$classes = $additionalClasses;
@@ -457,7 +469,66 @@ class AssessorAppController extends Controller
 			
 			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
-					
+		
+		
+		elseif($skillReport->skill_name == 'Bow Hand Holding' || $skillReport->skill_name == 'Plank Test' ) 
+		{
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			
+			return view('assessor.input-form.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
+		}
+		
+		elseif($skillReport->skill_name == '60 m / 100 m / 200 m' || $skillReport->skill_name == '300 m / 400 m / 600 m' || $skillReport->skill_name == '800 m / 1500 m' || $skillReport->skill_name == 'Long Distances' || $skillReport->skill_name == '80 m Hurdles' || $skillReport->skill_name == 'Race Walk')
+		{  
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			
+			return view('assessor.input-form.athletic_60', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			
+		}
+		elseif($skillReport->skill_name == 'Long Jump / Triple Jump')
+		{  
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			
+			die('---Long Jump / Triple Jump---');			
+			
+			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}elseif($skillReport->skill_name == 'High Jump')
+		{  
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			
+			die('---High Jump---');			
+			
+			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}elseif($skillReport->skill_name == 'Shot Put')
+		{  
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			
+			die('---Shot Put---');			
+			
+			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}elseif($skillReport->skill_name == 'Javelin')
+		{  
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			
+			die('---Javelin---');			
+			
+			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}elseif($skillReport->skill_name == 'Triathlon')
+		{  
+			$classes = $additionalClasses;
+			$title = $skillReport->skill_name;
+			
+			die('---Triathlon---');			
+			
+			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+		}
+		// need to be remove 
 		else
 		{
 			$classes = $selectedClass;
@@ -2041,8 +2112,6 @@ class AssessorAppController extends Controller
 
 	    return "The {$testNames[$testTypeId]} score for {$namesStr} have been submitted successfully.";
 	}
-
-
 
 
     public function enterTest($schoolId = 2831)  {

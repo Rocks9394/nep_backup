@@ -19,7 +19,11 @@
             nationalHealthSampleSize: @json($dashboardData['health']['national_sample_size'] ?? 0),
             fitnessLevels: @json($dashboardData['fitness_levels'] ?? null),
             nationalFitnessUrl: @json(\Illuminate\Support\Facades\Route::has('filldart.analytic-dashboard.national-fitness') ? route('filldart.analytic-dashboard.national-fitness') : null),
-            academicYear: @json($selectedAcademicYear)
+            academicYear: @json($selectedAcademicYear),
+            cwsnFitnessUrl: @json(\Illuminate\Support\Facades\Route::has('api.cwsn-fitness-analytics') ? route('api.cwsn-fitness-analytics') : null),
+            cwsnFitnessTermId: @json(\Illuminate\Support\Arr::last($selectedTermIds ?? [])),
+            cwsnNationalFitnessUrl: @json(\Illuminate\Support\Facades\Route::has('filldart.analytic-dashboard.national-cwsn-fitness') ? route('filldart.analytic-dashboard.national-cwsn-fitness') : null),
+            nationalComparisonUrl: @json(\Illuminate\Support\Facades\Route::has('filldart.analytic-dashboard.national-comparison') ? route('filldart.analytic-dashboard.national-comparison') : null)
         };
     </script>
     <script src="{{ asset('assets/js/analytic-dashboard.js') }}?v={{ filemtime(public_path('assets/js/analytic-dashboard.js')) }}" defer></script>
@@ -551,11 +555,20 @@
                                 $lowLevels = ($category['levels']['L1'] ?? 0) + ($category['levels']['L2'] ?? 0);
                                 $middleLevels = ($category['levels']['L3'] ?? 0) + ($category['levels']['L4'] ?? 0);
                                 $highLevels = ($category['levels']['L5'] ?? 0) + ($category['levels']['L6'] ?? 0) + ($category['levels']['L7'] ?? 0);
+                                $categoryLevelCounts = $category['level_counts'] ?? [];
                             @endphp
-                            <button class="skill-row fitness-skill-category" type="button" data-fitness-skill="{{ $category['key'] }}" aria-controls="fitnessTestDetails" aria-expanded="false">
+                            <button class="skill-row fitness-skill-category" type="button" data-fitness-skill="{{ $category['key'] }}" aria-controls="fitnessTestDetails" aria-expanded="false" aria-describedby="fitnessCategoryTooltip"
+                                data-low-count="{{ ($categoryLevelCounts['L1'] ?? 0) + ($categoryLevelCounts['L2'] ?? 0) }}"
+                                data-middle-count="{{ ($categoryLevelCounts['L3'] ?? 0) + ($categoryLevelCounts['L4'] ?? 0) }}"
+                                data-high-count="{{ ($categoryLevelCounts['L5'] ?? 0) + ($categoryLevelCounts['L6'] ?? 0) + ($categoryLevelCounts['L7'] ?? 0) }}"
+                                data-result-count="{{ $category['sample_size'] ?? 0 }}"
+                                data-student-count="{{ $category['student_count'] ?? 0 }}"
+                                data-not-benchmarked="{{ $category['not_benchmarked'] ?? 0 }}"
+                                data-below-range="{{ $category['below_range'] ?? 0 }}"
+                                data-above-range="{{ $category['above_range'] ?? 0 }}">
                                 <span class="skill-name">{{ $category['name'] }}</span>
-                                <span class="skill-track" aria-hidden="true"><i style="width: {{ $lowLevels }}%"></i><i style="width: {{ $middleLevels }}%"></i><i style="width: {{ $highLevels }}%"></i></span>
-                                <strong title="L5–L7 share; n={{ $category['sample_size'] }}">{{ number_format($category['target_percentage'], 1) }}%</strong>
+                                <span class="skill-track" aria-hidden="true"><i style="width: {{ $lowLevels }}%" data-range="L1–L2" data-range-count="{{ ($categoryLevelCounts['L1'] ?? 0) + ($categoryLevelCounts['L2'] ?? 0) }}" data-range-share="{{ $lowLevels }}"></i><i style="width: {{ $middleLevels }}%" data-range="L3–L4" data-range-count="{{ ($categoryLevelCounts['L3'] ?? 0) + ($categoryLevelCounts['L4'] ?? 0) }}" data-range-share="{{ $middleLevels }}"></i><i style="width: {{ $highLevels }}%" data-range="L5–L7" data-range-count="{{ ($categoryLevelCounts['L5'] ?? 0) + ($categoryLevelCounts['L6'] ?? 0) + ($categoryLevelCounts['L7'] ?? 0) }}" data-range-share="{{ $highLevels }}"></i></span>
+                                <strong>{{ number_format($category['target_percentage'], 1) }}%</strong>
                             </button>
                             @endforeach
                             @endif
@@ -565,19 +578,34 @@
                                 <div>
                                     <h3 data-skill-detail-title></h3>
                                     <p>Share of students in the target fitness zone for each test.</p>
+                                    <p class="fitness-test-summary" data-skill-detail-summary hidden></p>
                                 </div>
                                 <button class="fitness-test-back" type="button" data-close-skill-details>Back to skills</button>
                             </div>
                             <div class="fitness-test-list" data-fitness-test-list></div>
-                            <div class="panel-insight">
+                           {{--                            <div class="panel-insight">
                                 <span class="insight-check" aria-hidden="true">i</span>
-                                <span>Percentages show the share of recorded L5–L7 results; each test includes its sample count.</span>
+                                <span>Percentages show the share of L1–L7 results at L5–L7; each test includes its sample count. N.A., L0 and L8 results are outside the benchmark range, so they are counted separately and not included in the percentage.</span>
                             </div>
+                            --}}
+                            
                         </div>
                         <div class="panel-insight">
                             <span class="insight-check" aria-hidden="true">i</span>
                             <span>Results at levels L5–L7 <strong>{{ number_format($dashboardData['fitness']['target_percentage'] ?? 0, 1) }}%</strong></span>
                         </div>
+                        @php
+                            $fitnessNotBenchmarked = collect($fitnessCategories)->sum('not_benchmarked');
+                            $fitnessBelowRange = collect($fitnessCategories)->sum('below_range');
+                            $fitnessAboveRange = collect($fitnessCategories)->sum('above_range');
+                            $fitnessNotIncluded = $fitnessNotBenchmarked + $fitnessBelowRange + $fitnessAboveRange;
+                        @endphp
+                        @if ($fitnessNotIncluded > 0)
+                        <div class="panel-insight fitness-not-benchmarked-note">
+                            <span class="insight-check" aria-hidden="true">i</span>
+                            <span><strong>{{ number_format($fitnessNotIncluded) }}</strong> test results are not included (outside the benchmark range): {{ number_format($fitnessNotBenchmarked) }} N.A. · {{ number_format($fitnessBelowRange) }} L0 · {{ number_format($fitnessAboveRange) }} L8</span>
+                        </div>
+                        @endif
                     </article>
 
                     @php
@@ -646,183 +674,294 @@
                 </section>
                 @endif
 
-                @if ($showAllDashboardSections || $activeSection === 'cwsn')                
-                <section class="dashboard-grid dashboard-grid--map" aria-label="CWSN analytics">
+                @if ($showAllDashboardSections || $activeSection === 'cwsn')
+                <section class="dashboard-grid dashboard-grid--single cwsn-profile-section" aria-label="CWSN students">
                     <article class="panel cwsn-panel" id="cwsn">
                         <div class="panel-heading">
                             <div>
                                 <span class="panel-kicker">INCLUSIVE FITNESS</span>
-                                <h2>CWSN overview</h2>
-                                <p>Assessment coverage and outcomes</p>
+                                <h2>Disability categories</h2>
+                                <p>CWSN students by gender and disability category. Hover for counts and disability types.</p>
                             </div>
                             <span class="cwsn-icon"><svg><use href="#analytics-icon-accessibility"></use></svg></span>
                         </div>
-                        <div class="cwsn-summary">
-                            @php
-                                $cwsnEnrolled = $dashboardData['cwsn']['enrolled_students'] ?? 0;
-                                $cwsnAssessed = $dashboardData['cwsn']['assessed_students'] ?? 0;
-                                $cwsnCoverage = $cwsnEnrolled > 0 ? ($cwsnAssessed / $cwsnEnrolled) * 100 : 0;
-                            @endphp
-                            <div class="cwsn-summary-item"><span>Students assessed</span><strong>{{ number_format($cwsnAssessed) }} <small>/ {{ number_format($cwsnEnrolled) }}</small></strong><div class="mini-progress"><i style="width: {{ min(100, $cwsnCoverage) }}%"></i></div></div>
-                            <div class="cwsn-summary-item"><span>Test results</span><strong>{{ number_format($dashboardData['cwsn']['test_results'] ?? 0) }}</strong><div class="cwsn-summary-note">Across recorded CWSN tests</div></div>
-                        </div>
+
+                       
                         
-                        <div class="outcome-title"><strong>Fitness outcomes</strong>
-                            <span>Selected academic year</span>
+                        @php
+                            $cwsnProfile = $dashboardData['cwsn']['profile'] ?? null;
+                            $cwsnGender = $cwsnProfile['gender'] ?? ['boys' => 0, 'girls' => 0, 'other' => 0];
+                            $cwsnProfileTotal = array_sum($cwsnGender);
+                            $cwsnShare = fn (int $count): float => $cwsnProfileTotal > 0 ? round(($count / $cwsnProfileTotal) * 100, 1) : 0.0;
+                            $cwsnGenderSlices = array_values(array_filter([
+                                ['name' => 'Boys', 'count' => (int) $cwsnGender['boys'], 'colour_class' => 'cwsn-gender--boys'],
+                                ['name' => 'Girls', 'count' => (int) $cwsnGender['girls'], 'colour_class' => 'cwsn-gender--girls'],
+                                ['name' => 'Not recorded', 'count' => (int) $cwsnGender['other'], 'colour_class' => 'cwsn-gender--other'],
+                            ], fn (array $slice): bool => $slice['count'] > 0));
+                            $cwsnDisabilityCategories = $cwsnProfile['disability']['categories'] ?? [];
+                            $cwsnDisabilitySegments = [];
+
+                            foreach (array_slice($cwsnDisabilityCategories, 0, 5) as $index => $disabilityCategory) {
+                                $cwsnDisabilitySegments[] = $disabilityCategory + ['colour_class' => 'cwsn-cat--'.($index + 1)];
+                            }
+
+                            $cwsnOtherCategories = array_slice($cwsnDisabilityCategories, 5);
+
+                            if ($cwsnOtherCategories !== []) {
+                                $cwsnDisabilitySegments[] = [
+                                    'name' => 'Other ('.count($cwsnOtherCategories).' categories)',
+                                    'count' => array_sum(array_column($cwsnOtherCategories, 'count')),
+                                    'types' => array_map(fn (array $category): array => ['name' => $category['name'], 'count' => $category['count']], $cwsnOtherCategories),
+                                    'colour_class' => 'cwsn-cat--other',
+                                ];
+                            }
+
+                            $cwsnSegmentTotal = array_sum(array_column($cwsnDisabilitySegments, 'count'));
+                        @endphp
+                        @if ($cwsnProfileTotal > 0)
+                        <div class="cwsn-profile" data-cwsn-profile>
+                            <div class="cwsn-profile-gender">
+                                <div class="outcome-title"><strong>Gender</strong>
+                                    <span>{{ number_format($cwsnProfileTotal) }} CWSN students</span>
+                                </div>
+
+                                <div class="cwsn-chart-body">
+                                    <svg class="cwsn-donut" viewBox="0 0 42 42" role="img" aria-label="CWSN students: {{ $cwsnGender['boys'] }} boys, {{ $cwsnGender['girls'] }} girls{{ $cwsnGender['other'] > 0 ? ', '.$cwsnGender['other'].' not recorded' : '' }}">
+                                        <circle class="cwsn-donut-track" cx="21" cy="21" r="15.915"></circle>
+                                        @php $donutOffset = 0.0; @endphp
+                                        @foreach ($cwsnGenderSlices as $slice)
+                                        @php
+                                            $sliceShare = $cwsnShare($slice['count']);
+                                            $sliceLength = max(0.0, $sliceShare - (count($cwsnGenderSlices) > 1 ? 0.8 : 0.0));
+                                        @endphp
+                                        <circle class="cwsn-donut-slice {{ $slice['colour_class'] }}" cx="21" cy="21" r="15.915" tabindex="0"
+                                            stroke-dasharray="{{ $sliceLength }} {{ 100 - $sliceLength }}"
+                                            stroke-dashoffset="{{ 25 - $donutOffset }}"
+                                            data-disability-category="{{ $slice['name'] }}" data-disability-count="{{ $slice['count'] }}" data-disability-share="{{ number_format($sliceShare, 1) }}" data-disability-types='[]'></circle>
+                                        @php $donutOffset += $sliceShare; @endphp
+                                        @endforeach
+                                        <text class="cwsn-donut-total" x="21" y="21">{{ number_format($cwsnProfileTotal) }}</text>
+                                        <text class="cwsn-donut-caption" x="21" y="26">students</text>
+                                    </svg>
+                                    <div class="cwsn-gender-legend">
+                                        <span><i class="cwsn-gender--boys"></i> Boys <strong>{{ number_format($cwsnGender['boys']) }}</strong> <small>{{ number_format($cwsnShare($cwsnGender['boys']), 1) }}%</small></span>
+                                        <span><i class="cwsn-gender--girls"></i> Girls <strong>{{ number_format($cwsnGender['girls']) }}</strong> <small>{{ number_format($cwsnShare($cwsnGender['girls']), 1) }}%</small></span>
+                                        @if ($cwsnGender['other'] > 0)
+                                        <span><i class="cwsn-gender--other"></i> Not recorded <strong>{{ number_format($cwsnGender['other']) }}</strong> <small>{{ number_format($cwsnShare($cwsnGender['other']), 1) }}%</small></span>
+                                        @endif
+                                    </div>
+
+
+                                  
+
+                                </div>
+
+                                
+                            </div>
+
+                            <div class="cwsn-profile-categories">
+                             <div class="outcome-title"><strong>Disability categories</strong>
+                                <span>Students per category</span>
+                            </div>
+
+                            @if ($cwsnDisabilitySegments === [])
+                            <p class="fitness-test-note">No disability types are recorded for these students.</p>
+                            @else
+                                <div class="cwsn-segmented-bar" role="img" aria-label="Disability categories: {{ collect($cwsnDisabilitySegments)->map(fn (array $segment): string => $segment['name'].' '.$segment['count'])->implode(', ') }}" aria-describedby="cwsnDisabilityTooltip">
+                                    @foreach ($cwsnDisabilitySegments as $segment)
+                                    @php $segmentShare = $cwsnSegmentTotal > 0 ? round(($segment['count'] / $cwsnSegmentTotal) * 100, 1) : 0.0; @endphp
+                                    <span class="cwsn-segment {{ $segment['colour_class'] }}" style="width: {{ $segmentShare }}%" tabindex="0" data-disability-category="{{ $segment['name'] }}" data-disability-count="{{ $segment['count'] }}" data-disability-share="{{ number_format($segmentShare, 1) }}" data-disability-types='@json($segment['types'])'>
+                                        @if ($segmentShare >= 8)<span class="cwsn-segment-label">{{ round($segmentShare) }}%</span>@endif
+                                    </span>
+                                    @endforeach
+                                </div>
+
+                                <ul class="cwsn-chart-legend">
+                                    @foreach ($cwsnDisabilitySegments as $segment)
+                                    <li><i class="{{ $segment['colour_class'] }}"></i><span>{{ $segment['name'] }}</span><strong>{{ number_format($segment['count']) }}<small>{{ number_format($cwsnSegmentTotal > 0 ? ($segment['count'] / $cwsnSegmentTotal) * 100 : 0, 1) }}%</small></strong></li>
+                                    @endforeach
+                                    @if ((int) ($cwsnProfile['disability']['unmapped'] ?? 0) > 0)
+                                    <li><i class="cwsn-cat--unmapped"></i><span>No type recorded</span><strong>{{ number_format($cwsnProfile['disability']['unmapped']) }}</strong></li>
+                                    @endif
+                                </ul>
+
+                                @php
+                                    $largestDisabilityCategory = $cwsnDisabilityCategories[0];
+                                @endphp
+
+                                {{--
+                                <div class="panel-insight">
+                                    <span class="insight-check" aria-hidden="true">i</span>
+                                    <p class="cwsn-profile-note">
+                                        Most CWSN students have <strong>{{ $largestDisabilityCategory['name'] }}</strong> ({{ number_format($largestDisabilityCategory['count']) }} of {{ number_format($cwsnProfileTotal) }}). Plan adapted activities with this group in mind.
+                                    </p>
+                                </div>
+                                --}}
+                            @endif
+                            </div>
+                        </div>
+
+                       
+
+
+                        <div class="panel-insight cwsn-profile-insight">
+                            <span class="insight-check" aria-hidden="true">i</span>
+
+                            <div class="cwsn-profile-notes">
+                                @if (!empty($largestDisabilityCategory) && ($cwsnProfileTotal ?? 0) > 0)
+                                    <p class="cwsn-profile-note">
+                                        Most CWSN students have <strong>{{ $largestDisabilityCategory['name'] }}</strong> ({{ number_format($largestDisabilityCategory['count']) }} of {{ number_format($cwsnProfileTotal) }}). Plan adapted activities with this group in mind.
+                                    </p>
+
+                                    <p class="cwsn-profile-note">
+                                        A student with more than one disability type is counted in each matching category, so the counts can add up to more than {{ number_format($cwsnProfileTotal) }}. These counts are for planning support; categories with very few students may identify individuals, so please share with care.
+                                    </p>
+                                @endif
+
+                                 @php
+                            $unmappedCwsnStudents = (int) ($cwsnProfile['disability']['unmapped'] ?? 0);
+                        @endphp
+                                @if (($unmappedCwsnStudents ?? 0) > 0)
+                                    <p class="cwsn-profile-note">
+                                        <strong>{{ number_format($unmappedCwsnStudents) }} {{ \Illuminate\Support\Str::plural('student', $unmappedCwsnStudents) }} </strong>{{ $unmappedCwsnStudents === 1 ? 'has' : 'have' }} no disability type recorded. Update {{ $unmappedCwsnStudents === 1 ? 'their profile' : 'their profiles' }} so they are included here and get suitable test recommendations.
+                                    </p>
+                                @endif
+                            </div>
                         </div>
 
 
-                        <div class="outcome-list">
-                            <div><span class="outcome-mark outcome-mark--good"></span><span>Healthy Fitness Zone</span><strong>{{ number_format($dashboardData['cwsn']['outcomes']['HFZ'] ?? 0, 1) }}%</strong></div>
-                            <div><span class="outcome-mark outcome-mark--mid"></span><span>Adopted Fitness Zone</span><strong>{{ number_format($dashboardData['cwsn']['outcomes']['AFZ'] ?? 0, 1) }}%</strong></div>
-                            <div><span class="outcome-mark outcome-mark--low"></span><span>Needs Improvement</span><strong>{{ number_format($dashboardData['cwsn']['outcomes']['NI'] ?? 0, 1) }}%</strong></div>
-                        </div>
-
-                        <div class="panel-insight">                    
-                            <span>Outcome percentages include results with an applicable age- and gender-specific benchmark.</span>
-                        </div>
+                        @else
+                        <p class="fitness-test-note">No CWSN students are enrolled for this academic year.</p>
+                        @endif
 
                     </article>
                 </section>
-                @endif
 
-
-
-                @if ($showAllDashboardSections || $activeSection === 'cwsn')
-                <section class="panel cwsn-skills-panel" aria-label="CWSN skill analysis" data-fitness-skill-panel>
-                    <div class="panel-heading">
-                        <div>
-                            <span class="panel-kicker">CWSN SKILL ANALYSIS</span>
-                            <h2>Fitness zone by skill</h2>
-                            <p>Select a category to view benchmarked test outcomes.</p>
+                @php
+                    $hasCwsnFitnessIndicator = ($dashboardData['cwsn']['enrolled_students'] ?? 0) > 0;
+                @endphp
+                <section class="dashboard-grid {{ $hasCwsnFitnessIndicator ? 'dashboard-grid--map' : 'dashboard-grid--single' }} cwsn-fitness-section" aria-label="CWSN fitness analytics">
+                    <article class="panel cwsn-skills-panel" aria-label="CWSN skill analysis" data-fitness-skill-panel data-cwsn-skill-panel>
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-kicker">CWSN SKILL ANALYSIS</span>
+                                <h2>Fitness zone by skill</h2>
+                                <p>CWSN results across benchmarked fitness categories. Select a category to inspect test results.</p>
+                            </div>
+                            <div class="chart-filter" data-chart-filter="cwsn-skills">
+                                <button class="static-select" type="button" aria-expanded="false" aria-controls="cwsnSkillFilterMenu" data-chart-filter-toggle @disabled($cwsnCategories === [])>
+                                    <span data-chart-filter-label>All skills</span>
+                                    <svg aria-hidden="true"><use href="#analytics-icon-chevron"></use></svg>
+                                </button>
+                                <div class="chart-filter-menu" id="cwsnSkillFilterMenu" data-chart-filter-menu hidden>
+                                    <button class="chart-filter-option" type="button" data-filter-option="all" aria-pressed="true">All skills</button>
+                                    @foreach ($cwsnCategories as $category)
+                                    <button class="chart-filter-option" type="button" data-filter-option="{{ $category['key'] }}" aria-pressed="false">{{ $category['name'] }}</button>
+                                    @endforeach
+                                </div>
+                            </div>
                         </div>
-                        <span class="small-static-label">Selected academic year</span>
-                    </div>
-                    <div class="cwsn-skill-layout">
-                        <div class="cwsn-skill-chart" role="group" aria-label="CWSN fitness zone results by skill. Select a skill to view its demo tests.">
+                        <div class="fitness-chart-legend">
+                            <span><i class="fitness-dot zone-ni"></i> Needs Improvement (NI)</span>
+                            <span><i class="fitness-dot zone-afz"></i> Adopted Fitness Zone (AFZ)</span>
+                            <span><i class="fitness-dot zone-hfz"></i> Healthy Fitness Zone (HFZ)</span>
+                        </div>
+                        <div class="skill-bars" role="group" aria-label="CWSN fitness zone results by skill. Select a skill to view its tests.">
                             @forelse ($cwsnCategories as $category)
-                            <button class="cwsn-skill-row fitness-skill-category" type="button" data-fitness-skill="{{ $category['key'] }}" aria-controls="cwsnFitnessTestDetails" aria-expanded="false">
-                                <span>{{ $category['name'] }}</span>
-                                <span class="stacked-track" aria-hidden="true"><i class="zone-ni" style="width:{{ $category['outcomes']['NI'] }}%"></i><i class="zone-afz" style="width:{{ $category['outcomes']['AFZ'] }}%"></i><i class="zone-hfz" style="width:{{ $category['outcomes']['HFZ'] }}%"></i></span>
-                                <strong title="Benchmarked results; n={{ $category['sample_size'] }}">{{ number_format($category['outcomes']['HFZ'], 1) }}%</strong>
+                            @php
+                                $cwsnZoneCounts = $category['outcome_counts'] ?? [];
+                            @endphp
+                            <button class="skill-row fitness-skill-category" type="button" data-fitness-skill="{{ $category['key'] }}" aria-controls="cwsnFitnessTestDetails" aria-expanded="false" aria-describedby="cwsnCategoryTooltip"
+                                data-ni-count="{{ $cwsnZoneCounts['NI'] ?? 0 }}"
+                                data-afz-count="{{ $cwsnZoneCounts['AFZ'] ?? 0 }}"
+                                data-hfz-count="{{ $cwsnZoneCounts['HFZ'] ?? 0 }}"
+                                data-result-count="{{ $category['sample_size'] ?? 0 }}"
+                                data-not-benchmarked="{{ $category['not_benchmarked'] ?? 0 }}">
+                                <span class="skill-name">{{ $category['name'] }}</span>
+                                <span class="skill-track" aria-hidden="true"><i class="zone-ni" style="width: {{ $category['outcomes']['NI'] }}%" data-range="NI" data-range-count="{{ $cwsnZoneCounts['NI'] ?? 0 }}" data-range-share="{{ $category['outcomes']['NI'] }}"></i><i class="zone-afz" style="width: {{ $category['outcomes']['AFZ'] }}%" data-range="AFZ" data-range-count="{{ $cwsnZoneCounts['AFZ'] ?? 0 }}" data-range-share="{{ $category['outcomes']['AFZ'] }}"></i><i class="zone-hfz" style="width: {{ $category['outcomes']['HFZ'] }}%" data-range="HFZ" data-range-count="{{ $cwsnZoneCounts['HFZ'] ?? 0 }}" data-range-share="{{ $category['outcomes']['HFZ'] }}"></i></span>
+                                <strong>{{ number_format($category['outcomes']['HFZ'], 1) }}%</strong>
                             </button>
                             @empty
                             <p class="fitness-test-note">No benchmarked CWSN fitness results are available for this academic year.</p>
                             @endforelse
                         </div>
-                        <div class="zone-legend">
-                            <span><i class="zone-ni"></i> Needs Improvement</span>
-                            <span><i class="zone-afz"></i> Adopted Fitness Zone</span>
-                            <span><i class="zone-hfz"></i> Healthy Fitness Zone</span>
-                        </div>
-                    </div>
-                    <div class="fitness-test-details" id="cwsnFitnessTestDetails" data-skill-details hidden aria-live="polite">
-                        <div class="fitness-test-details-heading">
-                            <div>
-                                <h3 data-skill-detail-title></h3>
-                                <p>Share of benchmarked results in the Healthy Fitness Zone for each test.</p>
+                        <div class="fitness-test-details" id="cwsnFitnessTestDetails" data-skill-details hidden aria-live="polite">
+                            <div class="fitness-test-details-heading">
+                                <div>
+                                    <h3 data-skill-detail-title></h3>
+                                    <p>Share of benchmarked results in each fitness zone for each test.</p>
+                                    <p class="fitness-test-summary" data-skill-detail-summary hidden></p>
+                                </div>
+                                <button class="fitness-test-back" type="button" data-close-skill-details>Back to skills</button>
                             </div>
-                            <button class="fitness-test-back" type="button" data-close-skill-details>Back to skills</button>
+                            <div class="fitness-test-list" data-fitness-test-list></div>
                         </div>
-                        <div class="fitness-test-list" data-fitness-test-list></div>
                         <div class="panel-insight">
                             <span class="insight-check" aria-hidden="true">i</span>
-                            <span>Each test shows the share of benchmarked results in HFZ and its sample count.</span>
+                            <span>Percentages on the right show the share of benchmarked results in the Healthy Fitness Zone (HFZ). Counts are shown on hover.</span>
                         </div>
-                    </div>
+                    </article>
+
+                    @if ($hasCwsnFitnessIndicator)
+                    <article class="panel cwsn-indicator-panel" id="cwsn-fitness-indicator" data-cwsn-indicator-panel>
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-kicker">INCLUSIVE FITNESS</span>
+                                <h2>CWSN Fitness Indicator</h2>
+                               
+                            </div>
+                            <div class="chart-filter" data-chart-filter="cwsn-indicator">
+                                <button class="static-select" type="button" aria-expanded="false" aria-controls="cwsnIndicatorFilterMenu" data-chart-filter-toggle>
+                                    <span data-chart-filter-label>All Tests (Combined)</span>
+                                    <svg aria-hidden="true"><use href="#analytics-icon-chevron"></use></svg>
+                                </button>
+                                <div class="chart-filter-menu" id="cwsnIndicatorFilterMenu" data-chart-filter-menu hidden>
+                                    <button class="chart-filter-option" type="button" data-filter-option="all" aria-pressed="true">All Tests (Combined)</button>
+                                    @foreach ($dashboardData['cwsn']['fitness_test_options'] ?? [] as $cwsnFitnessTestOption)
+                                    <button class="chart-filter-option" type="button" data-filter-option="{{ $cwsnFitnessTestOption['id'] }}" aria-pressed="false">{{ $cwsnFitnessTestOption['name'] }}</button>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-legend">
+                            <span><i class="legend-swatch legend-swatch--previous"></i> Previous Term</span>
+                            <span><i class="legend-swatch legend-swatch--current"></i> Current Term</span>
+                            <span data-cwsn-indicator-national-legend hidden><i class="health-national-curve-swatch"></i>National</span>
+                            <span class="fitness-national-status" data-cwsn-indicator-status role="status" aria-live="polite" hidden></span>
+                        </div>
+
+                        <div class="health-chart cwsn-indicator-chart" role="group" aria-label="Grouped bar chart for CWSN fitness zones">
+                            <div class="chart-axis" aria-hidden="true" data-cwsn-indicator-axis>
+                                <span>100%</span><span>90%</span><span>80%</span><span>70%</span><span>60%</span><span>50%</span><span>40%</span><span>30%</span><span>20%</span><span>10%</span><span>0%</span>
+                            </div>
+                            <div class="cwsn-indicator-chart-content" data-cwsn-indicator-content>
+                                <div class="health-chart-grid" aria-hidden="true"></div>
+                                <svg class="health-national-curve" data-cwsn-indicator-national-curve role="group" aria-label="National CWSN fitness zone distribution" hidden></svg>
+                                <p class="fitness-test-note health-chart-empty" data-cwsn-indicator-empty hidden>No CWSN fitness results are available for this selection.</p>
+                            </div>
+                        </div>
+
+                        <div class="panel-insight">
+                            <span class="insight-check" aria-hidden="true">i</span>
+                            <span>NI – Needs Improvement · AFZ – Adopted Fitness Zone · HFZ – Healthy Fitness Zone. 
+                                {{--
+                                <p class="cwsn-profile-note">
+                                    The national line represents nationwide fitness health data for the selected academic year. Counts are shown on hover
+                                </p>
+                                --}}
+                            </span>
+
+
+                        </div>
+                    </article>
+                    @endif
                 </section>
                 @endif
+
+
 
                 {{--
-                @if ($showAllDashboardSections || $activeSection === 'cwsn')                
-                <section class="dashboard-grid dashboard-grid--single" aria-label="CWSN analytics">
-                    <article class="panel cwsn-panel" id="cwsn">
-                        <div class="panel-heading">
-                            <div>
-                                <span class="panel-kicker">INCLUSIVE FITNESS</span>
-                                <h2>CWSN overview</h2>
-                                <p>Assessment coverage and outcomes</p>
-                            </div>
-                            <span class="cwsn-icon"><svg><use href="#analytics-icon-accessibility"></use></svg></span>
-                        </div>
-                        <div class="cwsn-summary">
-                            @php
-                                $cwsnEnrolled = $dashboardData['cwsn']['enrolled_students'] ?? 0;
-                                $cwsnAssessed = $dashboardData['cwsn']['assessed_students'] ?? 0;
-                                $cwsnCoverage = $cwsnEnrolled > 0 ? ($cwsnAssessed / $cwsnEnrolled) * 100 : 0;
-                            @endphp
-                            <div class="cwsn-summary-item"><span>Students assessed</span><strong>{{ number_format($cwsnAssessed) }} <small>/ {{ number_format($cwsnEnrolled) }}</small></strong><div class="mini-progress"><i style="width: {{ min(100, $cwsnCoverage) }}%"></i></div></div>
-                            <div class="cwsn-summary-item"><span>Test results</span><strong>{{ number_format($dashboardData['cwsn']['test_results'] ?? 0) }}</strong><div class="cwsn-summary-note">Across recorded CWSN tests</div></div>
-                        </div>
-                        
-                        <div class="outcome-title"><strong>Fitness outcomes</strong>
-                            <span>Selected academic year</span>
-                        </div>
-
-
-                        <div class="outcome-list">
-                            <div><span class="outcome-mark outcome-mark--good"></span><span>Healthy Fitness Zone</span><strong>{{ number_format($dashboardData['cwsn']['outcomes']['HFZ'] ?? 0, 1) }}%</strong></div>
-                            <div><span class="outcome-mark outcome-mark--mid"></span><span>Adopted Fitness Zone</span><strong>{{ number_format($dashboardData['cwsn']['outcomes']['AFZ'] ?? 0, 1) }}%</strong></div>
-                            <div><span class="outcome-mark outcome-mark--low"></span><span>Needs Improvement</span><strong>{{ number_format($dashboardData['cwsn']['outcomes']['NI'] ?? 0, 1) }}%</strong></div>
-                        </div>
-
-                        <div class="panel-insight">                    
-                            <span>Outcome percentages include results with an applicable age- and gender-specific benchmark.</span>
-                        </div>
-
-                    </article>
-                </section>
-                @endif
-
-
-
-                @if ($showAllDashboardSections || $activeSection === 'cwsn')
-                <section class="panel cwsn-skills-panel" aria-label="CWSN skill analysis" data-fitness-skill-panel>
-                    <div class="panel-heading">
-                        <div>
-                            <span class="panel-kicker">CWSN SKILL ANALYSIS</span>
-                            <h2>Fitness zone by skill</h2>
-                            <p>Select a category to view benchmarked test outcomes.</p>
-                        </div>
-                        <span class="small-static-label">Selected academic year</span>
-                    </div>
-                    <div class="cwsn-skill-layout">
-                        <div class="cwsn-skill-chart" role="group" aria-label="CWSN fitness zone results by skill. Select a skill to view its demo tests.">
-                            @forelse ($cwsnCategories as $category)
-                            <button class="cwsn-skill-row fitness-skill-category" type="button" data-fitness-skill="{{ $category['key'] }}" aria-controls="cwsnFitnessTestDetails" aria-expanded="false">
-                                <span>{{ $category['name'] }}</span>
-                                <span class="stacked-track" aria-hidden="true"><i class="zone-ni" style="width:{{ $category['outcomes']['NI'] }}%"></i><i class="zone-afz" style="width:{{ $category['outcomes']['AFZ'] }}%"></i><i class="zone-hfz" style="width:{{ $category['outcomes']['HFZ'] }}%"></i></span>
-                                <strong title="Benchmarked results; n={{ $category['sample_size'] }}">{{ number_format($category['outcomes']['HFZ'], 1) }}%</strong>
-                            </button>
-                            @empty
-                            <p class="fitness-test-note">No benchmarked CWSN fitness results are available for this academic year.</p>
-                            @endforelse
-                        </div>
-                        <div class="zone-legend">
-                            <span><i class="zone-ni"></i> Needs Improvement</span>
-                            <span><i class="zone-afz"></i> Adopted Fitness Zone</span>
-                            <span><i class="zone-hfz"></i> Healthy Fitness Zone</span>
-                        </div>
-                    </div>
-                    <div class="fitness-test-details" id="cwsnFitnessTestDetails" data-skill-details hidden aria-live="polite">
-                        <div class="fitness-test-details-heading">
-                            <div>
-                                <h3 data-skill-detail-title></h3>
-                                <p>Share of benchmarked results in the Healthy Fitness Zone for each test.</p>
-                            </div>
-                            <button class="fitness-test-back" type="button" data-close-skill-details>Back to skills</button>
-                        </div>
-                        <div class="fitness-test-list" data-fitness-test-list></div>
-                        <div class="panel-insight">
-                            <span class="insight-check" aria-hidden="true">i</span>
-                            <span>Each test shows the share of benchmarked results in HFZ and its sample count.</span>
-                        </div>
-                    </div>
-                </section>
-                @endif
-                --}}
-
-
                 @if ($showAllDashboardSections || $activeSection === 'trends')
                 <section class="school-insights-grid" id="school-insights" aria-label="Test trends and benchmark comparisons">
                     <article class="panel test-trend-panel">
@@ -872,52 +1011,63 @@
                 </section>
                 @endif
 
+                --}}
+                
                 @if ($showAllDashboardSections || $activeSection === 'rankings')
-                <section class="panel rankings-panel" id="rankings">
+                <section class="panel rankings-panel" id="rankings" data-school-comparison>
                     <div class="panel-heading">
                         <div>
                             <span class="panel-kicker">PERFORMANCE COMPARISON</span>
                             <h2>School indicator rankings</h2>
-                            <p>Ranks among active schools with recorded results for the selected academic year</p>
+                            <p>Your school's result rate compared with the national rate from CISCE for the selected academic year.</p>
                         </div>
                         <span class="small-static-label">Whole academic year</span>
                     </div>
                     <div class="ranking-chart-grid">
-                        @foreach (['health' => ['title' => 'Health indicator', 'icon' => 'analytics-icon-heart', 'class' => 'indicator-health'], 'fitness' => ['title' => 'Fitness indicator', 'icon' => 'analytics-icon-activity', 'class' => 'indicator-fitness']] as $indicator => $display)
+                        @foreach ([
+                            'health' => ['title' => 'Health indicator', 'measure' => 'Results with normal BMI', 'icon' => 'analytics-icon-heart', 'class' => 'indicator-health', 'ranking_key' => 'health'],
+                            'fitness' => ['title' => 'Fitness indicator', 'measure' => 'Results at L5–L7', 'icon' => 'analytics-icon-activity', 'class' => 'indicator-fitness', 'ranking_key' => 'fitness'],
+                            'cwsn' => ['title' => 'CWSN fitness', 'measure' => 'Benchmarked results in HFZ', 'icon' => 'analytics-icon-accessibility', 'class' => 'indicator-fitness', 'ranking_key' => 'cwsn_fitness'],
+                        ] as $indicator => $display)
                         @php
-                            $indicatorRanking = $dashboardData['rankings'][$indicator] ?? [];
+                            $schoolRate = $dashboardData['school_comparison'][$indicator] ?? ['percentage' => null, 'sample_size' => 0];
                         @endphp
-                        <article class="ranking-chart-card">
+                        <article class="ranking-chart-card" data-comparison-card="{{ $indicator }}" data-ranking-key="{{ $display['ranking_key'] }}" data-school-percentage="{{ $schoolRate['percentage'] ?? '' }}">
                             <div class="ranking-chart-heading">
                                 <span class="table-indicator {{ $display['class'] }}"><svg><use href="#{{ $display['icon'] }}"></use></svg></span>
-                                <h3>{{ $display['title'] }}</h3>
-                                <span class="ranking-outcome"><small>School result rate</small><strong>{{ isset($indicatorRanking['national']['percentage']) ? number_format($indicatorRanking['national']['percentage'], 1).'%' : 'N/A' }}</strong></span>
+                                <h3>{{ $display['title'] }}<small class="comparison-measure">{{ $display['measure'] }}</small></h3>
+                                <span class="ranking-outcome"><small>Your school</small><strong>{{ $schoolRate['percentage'] !== null ? number_format($schoolRate['percentage'], 1).'%' : 'N/A' }}</strong></span>
                             </div>
                             <div class="ranking-bars">
-                                @foreach (['national' => 'National', 'regional' => 'Regional', 'zonal' => 'Zonal'] as $scope => $scopeLabel)
-                                @php
-                                    $ranking = $indicatorRanking[$scope] ?? ['rank' => null, 'total_schools' => 0];
-                                    $standing = $ranking['rank'] && $ranking['total_schools'] > 0
-                                        ? (($ranking['total_schools'] - $ranking['rank'] + 1) / $ranking['total_schools']) * 100
-                                        : 0;
-                                    $topPercentage = $ranking['rank'] && $ranking['total_schools'] > 0
-                                        ? ($ranking['rank'] / $ranking['total_schools']) * 100
-                                        : null;
-                                @endphp
-                                <div class="ranking-bar-row ranking-bar-row--{{ $scope }}">
+                                <div class="ranking-bar-row comparison-row--school">
                                     <div class="ranking-bar-meta">
-                                        <span>{{ $scopeLabel }}</span>
-                                        <strong>{{ $ranking['rank'] ? '#'.$ranking['rank'] : 'N/A' }} <small>of {{ number_format($ranking['total_schools']) }}</small></strong>
-                                        <span class="ranking-top">{{ $topPercentage !== null ? 'Top '.number_format($topPercentage, 1).'%' : 'No comparison' }}</span>
+                                        <span>Your school</span>
+                                        <strong>{{ $schoolRate['percentage'] !== null ? number_format($schoolRate['percentage'], 1).'%' : 'N/A' }}</strong>
+                                        <span class="ranking-top">{{ number_format($schoolRate['sample_size']) }} {{ \Illuminate\Support\Str::plural('result', $schoolRate['sample_size']) }}</span>
                                     </div>
-                                    <div class="ranking-bar-track" role="img" aria-label="{{ $scopeLabel }} rank {{ $ranking['rank'] ?? 'unavailable' }} of {{ $ranking['total_schools'] }} schools">
-                                        <span style="--ranking-standing:{{ $standing }}%"></span>
+                                    <div class="ranking-bar-track" role="img" aria-label="Your school: {{ $schoolRate['percentage'] !== null ? number_format($schoolRate['percentage'], 1).'%' : 'no results' }}">
+                                        <span style="--ranking-standing:{{ $schoolRate['percentage'] ?? 0 }}%"></span>
                                     </div>
                                 </div>
-                                @endforeach
+                                <div class="ranking-bar-row comparison-row--national">
+                                    <div class="ranking-bar-meta">
+                                        <span>National</span>
+                                        <strong data-national-value>…</strong>
+                                        <span class="ranking-top" data-national-sample>Loading</span>
+                                    </div>
+                                    <div class="ranking-bar-track" role="img" aria-label="National rate loading" data-national-track>
+                                        <span style="--ranking-standing:0%"></span>
+                                    </div>
+                                </div>
                             </div>
+                            <p class="comparison-gap" data-comparison-gap>{{ $schoolRate['percentage'] === null ? 'No results for your school this year.' : 'Loading the national rate…' }}</p>
+                            <div class="ranking-bars comparison-ranks" data-ranking-rows hidden></div>
                         </article>
                         @endforeach
+                    </div>
+                    <div class="panel-insight">
+                        <span class="insight-check" aria-hidden="true">i</span>
+                        <span data-ranking-note>National, regional and zonal ranks will appear here once the CISCE school ranking service is available. National CWSN rates are calculated by CISCE and may treat two-sided and One-mile run/walk results differently from this dashboard.</span>
                     </div>
                 </section>
                 @endif

@@ -831,6 +831,12 @@
             </div>
 
         </div>
+        @else
+
+        <div class="col pt-3 pb-4 mb-5 main-content">
+            <!-- <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" alt="Dashboard" class="w-100 h-100" style="object-fit: contain;"> -->
+        </div>
+
         @endif
     </div>
 </div>

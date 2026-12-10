@@ -162,7 +162,11 @@ class ActivityController extends Controller
     	$items = DB::table('learn_sports')->select('id', 'name', 'img')
 		->where('status', 'active')->orderBy('sequence', 'asc')->get();
 
+<<<<<<< HEAD
 		$path = config('app.url').'/change-sports/';
+=======
+		$path = config('app.url') . '/change-sports/';
+>>>>>>> 5a93150 (update)
 
  		$result = $items->map( function($items) use ($path) {
  			$array = [
@@ -186,7 +190,11 @@ class ActivityController extends Controller
 		$items = DB::table('learn_sports') ->select('name', 'img', 'video', 'desc','id')
 		->where('id', $sport_id)->get();
 
+<<<<<<< HEAD
 		$path = config('app.url').'/change-sports/';
+=======
+		$path = config('app.url') . '/change-sports/';
+>>>>>>> 5a93150 (update)
 		$sport_details = $items->map( function($items) use ($path) {
  			$array = [
  				'id' => $items->id,
@@ -247,8 +255,12 @@ class ActivityController extends Controller
 	        )
 	        ->get();
 
+<<<<<<< HEAD
 
 	    $imageurl =  config('app.url').'/uploads/BatteryOfTests/';   
+=======
+		$imageurl = config('app.url') . '/uploads/BatteryOfTests/';
+>>>>>>> 5a93150 (update)
 
 	    $skill_data = $TestData->groupBy('id')->map(function ($items) use ($imageurl) {
 	  

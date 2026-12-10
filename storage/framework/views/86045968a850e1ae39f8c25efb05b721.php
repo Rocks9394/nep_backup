@@ -804,6 +804,12 @@
             </div>
 
         </div>
+        <?php else: ?>
+
+        <div class="col pt-3 pb-4 mb-5 main-content">
+            <!-- <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" alt="Dashboard" class="w-100 h-100" style="object-fit: contain;"> -->
+        </div>
+
         <?php endif; ?>
     </div>
 </div>

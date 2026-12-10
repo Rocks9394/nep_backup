@@ -95,6 +95,12 @@ Route::middleware(['auth', 'trainerschool'])->group(function (): void {
 
      Route::get('analytic-dashboard/national-fitness', [AnalyticsDashboardController::class, 'nationalFitness'])
         ->name('filldart.analytic-dashboard.national-fitness');
+
+    Route::get('analytic-dashboard/national-cwsn-fitness', [AnalyticsDashboardController::class, 'nationalCwsnFitness'])
+        ->name('filldart.analytic-dashboard.national-cwsn-fitness');
+
+    Route::get('analytic-dashboard/national-comparison', [AnalyticsDashboardController::class, 'nationalComparison'])
+        ->name('filldart.analytic-dashboard.national-comparison');
 });
 
 
