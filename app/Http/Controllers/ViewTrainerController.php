@@ -840,4 +840,14 @@ class ViewTrainerController extends Controller
 		
 		return back()->with('msg','Profile updated successfully');
 	}
+
+	public function clearSelectedSchool(Request $request){
+		Session::forget('SelectSchoolId');
+
+		return response()->json([
+			'success' => true,
+			'message' => 'School selection cleared successfully.'
+		]);
+	}
+
 }

@@ -21,7 +21,7 @@
         <x-get-student-list :classes="$classes" :type="$type"  :title="$title" />
             
             
-        <form class="row" method="POST" name="saveSitAndReachRecord" id="vertical_jump" action="">
+        <form class="row" method="POST" name="saveVerticalJumpRecord" id="vertical_jump" action="">
             {{method_field('post')}}
             @csrf
             
@@ -82,7 +82,7 @@
             @endif
             {{-- footer for submit and reset button --}}
                 @php
-                    $id = "flexibility";
+                    $id = "verticalJump";
                 @endphp
                 <x-reset-submit-btn :id="$id"/>
             {{-- footer close --}}
@@ -151,7 +151,7 @@ $(document).ready(function() {
         
         submitLoader();
         $.ajax({
-            url: '{{ route("sit.and.reach.record.submit") }}', // or your route URL
+            url: '{{ route("vertical.jump.submit") }}', // or your route URL
             method: 'POST',
             data: $(this).serialize(),
             success: function(response) {
@@ -192,7 +192,7 @@ $(document).ready(function() {
 document.getElementById("initial_cm_id").addEventListener("input", function (e) {
     let value = e.target.value;
     value = value.replace(/[^0-9]/g, '');    
-    let match = value.match(/^(\d{0,2})?$/);
+    let match = value.match(/^(\d{0,3})?$/);
     if (match) {
         value = match[0];
     } else {
@@ -206,7 +206,7 @@ document.getElementById("initial_cm_id").addEventListener("input", function (e) 
 document.getElementById("final_cm_id").addEventListener("input", function (e) {
     let value = e.target.value;
     value = value.replace(/[^0-9]/g, '');    
-    let match = value.match(/^(\d{0,2})?$/);
+    let match = value.match(/^(\d{0,3})?$/);
     if (match) {
         value = match[0];
     } else {
