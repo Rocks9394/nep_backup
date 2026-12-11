@@ -351,7 +351,7 @@
                RIGHT PANEL — Login Form
                ============================================================ */
         .login-form {
-            padding: 0rem 2.8rem;
+            padding: 1.5rem 2.8rem;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -393,7 +393,7 @@
         .form-header p a:hover { border-bottom-color: var(--brand-accent); }
 
         .input-group {
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.0rem;
             position: relative;
         }
         .input-group label {
@@ -557,7 +557,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin: 0.4rem 0 1.5rem;
+            margin: 0.4rem 0 1.0rem;
         }
         .form-options .remember {
             display: flex;
@@ -624,6 +624,57 @@
         }
         .btn-login:hover i { transform: translateX(4px); }
         .btn-login i { transition: transform 0.2s; }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0.5rem 0;
+            color: #9ca3af;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .btn-google {
+            width: 100%;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            border: 1px solid #d1d5db;
+            border-radius: 60px;
+            background: #ffffff;
+            color: #202124;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .btn-google:hover {
+            color: #202124;
+            background: #fafafa;
+            border-color: #bfc4ca;
+            box-shadow: 0 5px 14px rgba(17, 24, 39, 0.10);
+        }
+        .btn-google:focus-visible {
+            outline: 3px solid rgba(66, 133, 244, 0.25);
+            outline-offset: 2px;
+        }
+        .btn-google svg {
+            width: 20px;
+            height: 20px;
+            flex: 0 0 20px;
+        }
 
         /* Error messages */
         .error_message {
@@ -947,11 +998,16 @@
                     <span>Sign in</span>
                     <i class="fas fa-arrow-right"></i>
                 </button>
-                <a href="{{ route('google.redirect') }}"
-                class="btn btn-outline-dark w-100">
-                    <img src="https://www.google.com/favicon.ico"
-                        width="20"
-                        class="me-2">
+
+                <div class="auth-divider" aria-hidden="true">OR</div>
+
+                <a href="{{ route('google.redirect') }}" class="btn-google">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M21.35 12.23c0-.74-.07-1.46-.19-2.14H12v4.05h5.24a4.48 4.48 0 0 1-1.94 2.94v2.75h3.14c1.84-1.69 2.91-4.19 2.91-7.6z"/>
+                        <path fill="#34A853" d="M12 21.75c2.62 0 4.82-.87 6.43-2.35l-3.14-2.75c-.87.59-1.99.94-3.29.94-2.53 0-4.68-1.71-5.45-4.01H3.32v2.84A9.75 9.75 0 0 0 12 21.75z"/>
+                        <path fill="#FBBC05" d="M6.55 13.58A5.86 5.86 0 0 1 6.24 12c0-.55.11-1.09.31-1.58V7.58H3.32A9.75 9.75 0 0 0 2.25 12c0 1.58.38 3.08 1.07 4.42l3.23-2.84z"/>
+                        <path fill="#EA4335" d="M12 6.41c1.43 0 2.71.49 3.72 1.46l2.79-2.79A9.36 9.36 0 0 0 12 2.25a9.75 9.75 0 0 0-8.68 5.33l3.23 2.84C7.32 8.12 9.47 6.41 12 6.41z"/>
+                    </svg>
                     Continue with Google
                 </a>
             </form>

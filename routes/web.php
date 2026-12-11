@@ -20,6 +20,7 @@ use App\Http\Controllers\FitnessCampController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\PasswordRecoveryControlller;
 use App\Http\Controllers\AnalyticsDashboardController;
+use App\Http\Controllers\Auth\LoginController;
 
 
 use App\Services\EmailVerification\EmailVerificationService;
@@ -54,9 +55,9 @@ Route::get('/', function (Request $request) {
 
 
 Auth::routes([ 'login' => false, 'reset' => false]);
-Route::get('/login', [App\Http\Controllers\Auth\LoginController::class, 'newLoginForm'])->name('login'); //Ok
-Route::post('/login-test', [App\Http\Controllers\Auth\LoginController::class, 'authenticate'])->name('auth.login.new'); 
-// Route::get('/login-test', [App\Http\Controllers\Auth\LoginController::class, 'newLoginForm'])->name('login.test');
+Route::get('/login', [LoginController::class, 'newLoginForm'])->name('login'); //Ok
+Route::post('/login-test', [LoginController::class, 'authenticate'])->name('auth.login.new'); 
+// Route::get('/login-test', [LoginController::class, 'newLoginForm'])->name('login.test');
 
 /* Forget Passsword Route */
 Route::post('password/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.update');
@@ -494,11 +495,20 @@ Route::get('/test-risk-analyzer', function (RiskAnalyzer $riskAnalyzer) {
 
 
 Route::get('/auth/google/redirect', [
-    App\Http\Controllers\Auth\LoginController::class,
+    LoginController::class,
     'redirectToGoogle'
 ])->name('google.redirect');
 
 Route::get('/auth/google/callback', [
-    App\Http\Controllers\Auth\LoginController::class,
+    LoginController::class,
     'handleGoogleCallback'
 ])->name('google.callback');
+
+
+Route::get('/auth/google/confirm',
+    [LoginController::class, 'confirmGoogleRegistration']
+)->name('google.confirm');
+
+Route::post('/auth/google/register',
+    [LoginController::class, 'registerGoogleParent']
+)->name('google.register');

@@ -26,7 +26,8 @@ class User extends Authenticatable
         'password',
         'self_registrationId',
         'status',
-        'profile_picture'
+        'profile_picture',
+        'google_id',
     ];
 
     /**

@@ -10,10 +10,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Sstudent;
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cookie;
 use App\Helpers\Helper;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Artisan;
 use Illuminate\Support\Facades\Log;
@@ -346,64 +348,212 @@ class LoginController extends Controller
 	}
 
 
-	public function redirectToGoogle()
-	{
+	// Login with google 
+	public function redirectToGoogle(){
 		return Socialite::driver('google')->redirect();
 	}
 
-	public function handleGoogleCallback()
-	{
+	public function handleGoogleCallback(){
+
 		try {
 			$googleUser = Socialite::driver('google')->user();
 
-			// Find existing user by email
-			$user = \App\Models\User::where(
-				'email',
-				$googleUser->getEmail()
-			)->first();
+			$email = strtolower(trim($googleUser->getEmail()));
 
-			if (!$user || $user->status != 1) {
-				return redirect()->route('login')
-					->with([
-						'status' => 'error',
-						'msg' => 'Google account is not registered or inactive.'
-					]);
+			if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+				return redirect()->route('login')->with([
+					'status' => 'error',
+					'msg' => 'Google did not provide a valid email address.'
+				]);
 			}
 
-			// Allow only Trainer and School accounts
-			if (!in_array($user->role_id, [3, 4, 8])) {
-				return redirect()->route('login')
-					->with([
+			// Verify Google email
+			$googleData = $googleUser->getRaw();
+
+			$emailVerified = filter_var(
+				$googleData['email_verified']
+					?? $googleData['verified_email']
+					?? false,
+				FILTER_VALIDATE_BOOLEAN
+			);
+
+			if (!$emailVerified) {
+				return redirect()->route('login')->with([
+					'status' => 'error',
+					'msg' => 'Please use a verified Google email address.'
+				]);
+			}
+
+			$name = trim((string) $googleUser->getName());
+
+			if ($name === '') {
+				$name = explode('@', $email, 2)[0];
+			}
+
+			// Check existing account
+			$user = User::where('email', $email)->first();
+
+			// Existing account
+			if ($user) {
+
+				if ($user->status != 1) {
+					return redirect()->route('login')->with([
+						'status' => 'error',
+						'msg' => 'Google account is inactive.'
+					]);
+				}
+
+				// Allow only existing roles 3 and 10
+				if (!in_array((int) $user->role_id, [3, 10])) {
+					return redirect()->route('login')->with([
 						'status' => 'error',
 						'msg' => 'Google login is not allowed for this account.'
 					]);
+				}
+
+				// Check Google account linking
+				if ($user->google_id &&
+					$user->google_id !== $googleUser->getId()) {
+					return redirect()->route('login')->with([
+						'status' => 'error',
+						'msg' => 'This email is linked to another Google account.'
+					]);
+				}
+
+				if (!$user->google_id) {
+					$user->google_id = $googleUser->getId();
+					$user->email_verified_at = now();
+					$user->save();
+				}
+
+				Auth::login($user);
+				request()->session()->regenerate();
+
+				Helper::auditLog('login', 'Google');
+
+				if ((int) $user->role_id === 3) {
+					return redirect()->route('filldart.dashboard');
+				}
+
+				if ((int) $user->role_id === 10) {
+					return "Hello " . $name;
+					// return redirect()->route('guest.home');
+				}
+
+				return redirect()->route('login')
+					->with('status', 'success')
+					->with('msg', 'Welcome Parent!');
+
 			}
 
-			Auth::login($user);
+			// New user: Do NOT create account yet.
+			// Store Google details temporarily in session.
 
-			request()->session()->regenerate();
+			session([
+				'pending_google_parent' => [
+					'google_id' => $googleUser->getId(),
+					'name' => $name,
+					'email' => $email,
+				]
+			]);
 
-			Helper::auditLog('login', 'Google');
+			return redirect()->route('google.confirm');
 
-			if (in_array($user->role_id, [3, 4])) {
-				return redirect()->route('filldart.dashboard');
-			}
-
-			if ($user->role_id == 8) {
-				return redirect()->route('filldart.dashboard');
-			}
-
-			return redirect()->route('index');
-
-		} catch (\Exception $e) {
+		} catch (\Throwable $e) {
 
 			Log::error('Google Login Error: ' . $e->getMessage());
 
-			return redirect()->route('login')
-				->with([
-					'status' => 'error',
-					'msg' => 'Unable to login with Google. Please try again.'
-				]);
+			return redirect()->route('login')->with([
+				'status' => 'error',
+				'msg' => 'Unable to login with Google. Please try again.'
+			]);
+		}
+	}
+
+	public function confirmGoogleRegistration(){
+		$googleUser = session('pending_google_parent');
+
+		if (!$googleUser) {
+			return redirect()->route('login');
+		}
+
+		return view('auth.google-confirm', compact('googleUser'));
+	}
+
+
+	public function registerGoogleParent(Request $request){
+		$googleUser = session('pending_google_parent');
+
+		if (!$googleUser) {
+			return redirect()->route('login');
+		}
+
+		try {
+			$existingUser = User::where('email', $googleUser['email'])
+				->orWhere('google_id', $googleUser['google_id'])
+				->first();
+
+			if ($existingUser) {
+
+				if ((int) $existingUser->role_id !== 10) {
+					session()->forget('pending_google_parent');
+
+					return redirect()->route('login')->with([
+						'status' => 'error',
+						'msg' => 'This email is already registered with another account.'
+					]);
+				}
+
+				if ($existingUser->status != 1) {
+					return redirect()->route('login')->with([
+						'status' => 'error',
+						'msg' => 'Your account is inactive.'
+					]);
+				}
+
+				// Login existing Parent
+				Auth::login($existingUser);
+
+				$request->session()->regenerate();
+
+				session()->forget('pending_google_parent');
+
+				// return redirect()->route('guest.home');
+				return "Hello " . $name;
+
+			}
+
+			// Create new Parent account
+			$user = User::create([
+				'name' => $googleUser['name'],
+				'email' => $googleUser['email'],
+				'google_id' => $googleUser['google_id'],
+				'password' => Hash::make(Str::random(64)),
+				'role_id' => 10,
+				'status' => 1,
+				'email_verified_at' => now(),
+			]);
+
+			// Login newly registered Parent
+			Auth::login($user);
+
+			$request->session()->regenerate();
+
+			session()->forget('pending_google_parent');
+
+			Helper::auditLog('register', 'Google-Parent');
+
+			// return redirect()->route('guest.home');
+			return "Hello " . $name;
+
+		} catch (\Throwable $e) {
+
+			Log::error('Google Parent Registration Error: ' . $e->getMessage());
+
+			return redirect()->route('google.confirm')->with([
+				'status' => 'error',
+				'msg' => 'Unable to create your account. Please try again.'
+			]);
 		}
 	}
     
