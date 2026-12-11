@@ -454,7 +454,7 @@ class StudentProfileController extends Controller
             );
         }
 
-                $targetStudentId = (int) $switchedUserId;
+        $targetStudentId = (int) $switchedUserId;
         $classId = (int) $studentData->class_id;
         $isCwsn = (string) ($studentData->is_pwd ?? '0') === '1' && $classId >= 5 && $classId <= 12;
 
