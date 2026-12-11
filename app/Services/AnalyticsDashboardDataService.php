@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Rankings\SchoolIndicatorTotals;
 use App\Traits\ReportHelperTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -19,7 +20,10 @@ class AnalyticsDashboardDataService
      */
     private const CWSN_TESTS_REQUIRING_VO2_MAX = [32];
 
-    public function __construct(private NationalHealthDistributionApi $nationalHealthDistributionApi) {}
+    public function __construct(
+        private NationalHealthDistributionApi $nationalHealthDistributionApi,
+        private SchoolIndicatorTotals $schoolIndicatorTotals = new SchoolIndicatorTotals,
+    ) {}
 
     /**
      * @param  Collection<int, object>  $terms
@@ -33,7 +37,7 @@ class AnalyticsDashboardDataService
      *     class_performance: array<int, array{name: string, groups: array<string, array{health: ?float, fitness: ?float, health_level: string, fitness_level: string}>}>,
      *     leaderboard: array<int, array{id: int, name: string, class_name: string, group: string, health: ?float, fitness: ?float, health_level: string, fitness_level: string}>,
      *     activity: array{sessions: int, trainers: int, unique_activities: int, present: int, absent: int, trainers_list: array<int, array{name: string, sessions: int, days_active: int}>, latest: array<int, array{date: string, activity: string, trainer: string, class_name: string, section: string, period: string}>, classes: array<int, array{name: string, section: string, students: int, boys: int, girls: int, sessions: int, present: int}>},
-     *     school_comparison: array{health: array{percentage: ?float, sample_size: int}, fitness: array{percentage: ?float, sample_size: int}, cwsn: array{percentage: ?float, sample_size: int}},
+     *     school_comparison: array{health: array{percentage: ?float, positive: int, sample_size: int}, fitness: array{percentage: ?float, positive: int, sample_size: int}, cwsn_fitness: array{percentage: ?float, positive: int, sample_size: int}},
      *     geography: array{healthy_percentage: float, needs_improvement_percentage: float, health_risk_percentage: float, sample_size: int, states: array<int, array{name: string, healthy_percentage: float, sample_size: int}>}
      */
     public function forSchoolYear(int $schoolId, string $academicYear, Collection $terms): array
@@ -215,6 +219,8 @@ class AnalyticsDashboardDataService
             $fitnessTests[$categoryId][$testId]['name'] = (string) $row->test_name;
             $fitnessTests[$categoryId][$testId]['terms'][$termId][$row->level] = $count;
         }
+
+        // echo "<pre>"; print_r($fitnessRows); exit();
 
         $fitnessCategories = [];
         $interactiveTests = [];
@@ -658,7 +664,6 @@ class AnalyticsDashboardDataService
                 ->groupBy('r.SchoolID', 'school.region', 'school.zonename', 'school.state', 'r.TestTypeID', 'r.level')
                 ->get();
         $nationalHealthDistribution = $this->nationalHealthDistributionApi->fetchDistribution();
-        $schoolComparisonMetrics = [];
         $stateHealthLevels = [];
         $nationalHealthCounts = [
             'healthy' => 0,
@@ -668,7 +673,6 @@ class AnalyticsDashboardDataService
         ];
 
         foreach ($comparisonRows as $row) {
-            $schoolIdValue = (int) $row->school_id;
             $testId = (int) $row->test_id;
             $level = (string) $row->level;
             $count = (int) $row->result_count;
@@ -676,11 +680,6 @@ class AnalyticsDashboardDataService
             $positive = $indicator === 'health'
                 ? in_array($level, ['N', 'Healthy Fitness Zone'], true)
                 : in_array($level, ['L5', 'L6', 'L7'], true);
-
-            $schoolComparisonMetrics[$schoolIdValue][$indicator]['total'] =
-                ($schoolComparisonMetrics[$schoolIdValue][$indicator]['total'] ?? 0) + $count;
-            $schoolComparisonMetrics[$schoolIdValue][$indicator]['positive'] =
-                ($schoolComparisonMetrics[$schoolIdValue][$indicator]['positive'] ?? 0) + ($positive ? $count : 0);
 
             if ($indicator === 'health') {
                 $riskCount = in_array($level, ['OB', 'Health Risk'], true) ? $count : 0;
@@ -697,24 +696,15 @@ class AnalyticsDashboardDataService
             }
         }
 
-        $schoolBmiCounts = ['N' => 0, 'total' => 0];
+        $schoolTotals = $this->schoolIndicatorTotals->forAcademicYear($academicYear, $schoolId)[$schoolId] ?? null;
+        $schoolComparison = [];
 
-        foreach ($comparisonRows as $row) {
-            if ((int) $row->school_id !== $schoolId || (int) $row->test_id !== 18 || ! in_array($row->level, ['UW', 'N', 'OW', 'OB'], true)) {
-                continue;
-            }
-
-            $schoolBmiCounts['total'] += (int) $row->result_count;
-            $schoolBmiCounts['N'] += $row->level === 'N' ? (int) $row->result_count : 0;
+        foreach (SchoolIndicatorTotals::INDICATORS as $indicator) {
+            $schoolComparison[$indicator] = $this->comparisonRate(
+                (int) ($schoolTotals[$indicator]['positive'] ?? 0),
+                (int) ($schoolTotals[$indicator]['total'] ?? 0)
+            );
         }
-
-        $schoolFitnessMetrics = $schoolComparisonMetrics[$schoolId]['fitness'] ?? ['positive' => 0, 'total' => 0];
-        $cwsnBenchmarkedResults = array_sum($cwsnOverallCounts);
-        $schoolComparison = [
-            'health' => $this->comparisonRate($schoolBmiCounts['N'], $schoolBmiCounts['total']),
-            'fitness' => $this->comparisonRate((int) $schoolFitnessMetrics['positive'], (int) $schoolFitnessMetrics['total']),
-            'cwsn' => $this->comparisonRate($cwsnOverallCounts['HFZ'], $cwsnBenchmarkedResults),
-        ];
 
         $stateDistributions = [];
 
@@ -1252,12 +1242,13 @@ class AnalyticsDashboardDataService
     /**
      * The school's whole-year result rate for one indicator, or a null rate when it has no results.
      *
-     * @return array{percentage: ?float, sample_size: int}
+     * @return array{percentage: ?float, positive: int, sample_size: int}
      */
     private function comparisonRate(int $positive, int $total): array
     {
         return [
             'percentage' => $total > 0 ? $this->percentage($positive, $total) : null,
+            'positive' => $positive,
             'sample_size' => $total,
         ];
     }

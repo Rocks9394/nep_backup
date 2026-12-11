@@ -93,7 +93,7 @@ Route::middleware(['auth', 'trainerschool'])->group(function (): void {
         ->where('section', 'health|fitness|trends|cwsn|rankings|geography')
         ->name('filldart.analytic-dashboard.section');
 
-     Route::get('analytic-dashboard/national-fitness', [AnalyticsDashboardController::class, 'nationalFitness'])
+    Route::get('analytic-dashboard/national-fitness', [AnalyticsDashboardController::class, 'nationalFitness'])
         ->name('filldart.analytic-dashboard.national-fitness');
 
     Route::get('analytic-dashboard/national-cwsn-fitness', [AnalyticsDashboardController::class, 'nationalCwsnFitness'])
@@ -490,6 +490,7 @@ Route::get('/test-risk-analyzer', function (RiskAnalyzer $riskAnalyzer) {
 		],
     ]);
 });
+
 
 
 Route::get('/auth/google/redirect', [

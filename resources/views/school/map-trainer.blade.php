@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="{{ asset('admin-assets/plugins/jquery-ui/jquery-ui.min.css') }}">
 @endpush
 
-@section('title', 'CISCE | ' . $title)
+@section('title', 'Goforfit | ' . $title)
 @section('content')
 
 <style type="text/css">

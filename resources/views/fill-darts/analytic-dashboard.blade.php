@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,16 +19,21 @@
             nationalHealthPercentages: @json($dashboardData['health']['national_percentages'] ?? []),
             nationalHealthSampleSize: @json($dashboardData['health']['national_sample_size'] ?? 0),
             fitnessLevels: @json($dashboardData['fitness_levels'] ?? null),
+
             nationalFitnessUrl: @json(\Illuminate\Support\Facades\Route::has('filldart.analytic-dashboard.national-fitness') ? route('filldart.analytic-dashboard.national-fitness') : null),
             academicYear: @json($selectedAcademicYear),
+            
             cwsnFitnessUrl: @json(\Illuminate\Support\Facades\Route::has('api.cwsn-fitness-analytics') ? route('api.cwsn-fitness-analytics') : null),
             cwsnFitnessTermId: @json(\Illuminate\Support\Arr::last($selectedTermIds ?? [])),
+            
             cwsnNationalFitnessUrl: @json(\Illuminate\Support\Facades\Route::has('filldart.analytic-dashboard.national-cwsn-fitness') ? route('filldart.analytic-dashboard.national-cwsn-fitness') : null),
+            
             nationalComparisonUrl: @json(\Illuminate\Support\Facades\Route::has('filldart.analytic-dashboard.national-comparison') ? route('filldart.analytic-dashboard.national-comparison') : null)
         };
     </script>
     <script src="{{ asset('assets/js/analytic-dashboard.js') }}?v={{ filemtime(public_path('assets/js/analytic-dashboard.js')) }}" defer></script>
 </head>
+
 <body class="analytics-page" data-theme="light">
     <script>
         const savedAnalyticsTheme = localStorage.getItem('analyticsDashboardTheme');
@@ -260,6 +266,22 @@
                     $latestActivities = $dashboardData['activity']['latest'] ?? [];
                 @endphp
 
+                @php
+                    $showNormalSections = $showNormalSections ?? true;
+                    $showCwsnSections = $showCwsnSections ?? true;
+                    $hasBothStudentGroups = $showNormalSections && $showCwsnSections;
+                    $chartsWithData = $chartsWithData ?? [];
+                    $hasChart = fn (string $chart): bool => $chartsWithData[$chart] ?? true;
+                    $showFitnessSkills = $hasChart('fitness_skills');
+                    $showFitnessLevels = $hasChart('fitness_levels');
+                    $rankingIndicators = array_values(array_filter(
+                        ['health', 'fitness', 'cwsn_fitness'],
+                        fn (string $indicator): bool => $hasChart('ranking_'.$indicator)
+                            && ! ($indicator === 'fitness' && ! $showNormalSections)
+                            && ! ($indicator === 'cwsn_fitness' && ! $showCwsnSections)
+                    ));
+                @endphp
+
                 @unless ($showAllDashboardSections)
                 <section class="analytics-section-heading" aria-labelledby="analyticsPageTitle">
                     <div>
@@ -293,11 +315,13 @@
                             <span>{{ number_format($dashboardData['students']['girls'] ?? 0) }} Girls</span>
                         </div>
                         
+                        @if ($hasBothStudentGroups)
                         <div class="metric-foot">
                             <span>{{ number_format($dashboardData['students']['normal'] ?? 0) }} Normal</span>
                             <span class="metric-separator">|</span>
                             <span>{{ number_format($dashboardData['students']['cwsn'] ?? 0) }} CWSN</span>
-                        </div>                       
+                        </div>
+                        @endif
 
                     </article>
 
@@ -314,7 +338,7 @@
                         
 
 
-                        @if ($hasAssessmentGroupCounts)
+                        @if ($hasAssessmentGroupCounts && $hasBothStudentGroups)
                         <div class="metric-foot">
                             <span>{{ number_format($dashboardData['assessment']['groups']['normal']['completed'] ?? 0) }} Normal</span>
                             <span class="metric-separator">|</span>
@@ -338,7 +362,7 @@
                           <p></p>
                         
                         
-                        @if ($hasAssessmentGroupCounts)
+                        @if ($hasAssessmentGroupCounts && $hasBothStudentGroups)
                         <div class="metric-foot">
                             <span>{{ number_format($dashboardData['assessment']['groups']['normal']['ongoing'] ?? 0) }} Normal</span>
                             <span class="metric-separator">|</span>
@@ -359,7 +383,7 @@
                         <div class="metric-value">{{ number_format($dashboardData['assessment']['yet_to_start'] ?? 0) }}</div>
                           <p></p>
                         
-                        @if ($hasAssessmentGroupCounts)
+                        @if ($hasAssessmentGroupCounts && $hasBothStudentGroups)
                         <div class="metric-foot">
                             <span>{{ number_format($dashboardData['assessment']['groups']['normal']['yet_to_start'] ?? 0) }} Normal</span>
                             <span class="metric-separator">|</span>
@@ -372,9 +396,10 @@
                 </section>
                 @endif
 
-                @if ($showAllDashboardSections || $activeSection === 'health')
-                <section class="dashboard-grid dashboard-grid--health{{ $showAllDashboardSections ? '' : ' dashboard-grid--single' }}" aria-label="Health analytics">
-                    
+                @if ($showAllDashboardSections || ($activeSection === 'health' && $hasChart('health')))
+                <section class="dashboard-grid dashboard-grid--health{{ $showAllDashboardSections && $hasChart('health') ? '' : ' dashboard-grid--single' }}" aria-label="Health analytics">
+
+                    @if ($hasChart('health'))
                     <article class="panel health-panel" id="health">
                         <div class="panel-heading">
                             <div>
@@ -382,6 +407,7 @@
                                 <h2>Health indicator</h2>
                                 <p>BMI test-result distribution across health categories</p>
                             </div>
+                            @if ($hasBothStudentGroups)
                             <div class="chart-filter" data-chart-filter="health">
                                 <button class="static-select" type="button" aria-expanded="false" aria-controls="healthStudentFilterMenu" data-chart-filter-toggle>
                                     <span data-chart-filter-label>All students</span>
@@ -393,6 +419,7 @@
                                     <button class="chart-filter-option" type="button" data-filter-option="cwsn" aria-pressed="false">CWSN students</button>
                                 </div>
                             </div>
+                            @endif
                         </div>
 
                         <div class="chart-legend">
@@ -438,6 +465,7 @@
                             <span>Bars show each category's share of recorded health results for the latest two terms in the selected academic year. Counts are shown on hover.</span>
                         </div>
                     </article>
+                    @endif
 
                     @if ($showAllDashboardSections)
                     <article class="panel completion-panel">
@@ -519,8 +547,9 @@
 
                 
 
-                @if ($showAllDashboardSections || $activeSection === 'fitness')
-                <section class="dashboard-grid dashboard-grid--map" aria-label="Fitness analytics">
+                @if ($showNormalSections && ($showFitnessSkills || $showFitnessLevels) && ($showAllDashboardSections || $activeSection === 'fitness'))
+                <section class="dashboard-grid {{ $showFitnessSkills && $showFitnessLevels ? 'dashboard-grid--map' : 'dashboard-grid--single' }}" aria-label="Fitness analytics">
+                    @if ($showFitnessSkills)
                     <article class="panel fitness-panel" id="fitness" data-fitness-skill-panel>
                         <div class="panel-heading">
                             <div>
@@ -607,6 +636,7 @@
                         </div>
                         @endif
                     </article>
+                    @endif
 
                     @php
                         $fitnessLevelData = $dashboardData['fitness_levels'] ?? [];
@@ -614,6 +644,7 @@
                         $fitnessPreviousTerm = $fitnessLevelData['previous_term'] ?? null;
                         $fitnessCurrentTerm = $fitnessLevelData['current_term'] ?? null;
                     @endphp
+                    @if ($showFitnessLevels)
                     <article class="panel fitness-level-panel" id="fitness-levels">
                         <div class="panel-heading">
                             <div>
@@ -671,10 +702,11 @@
                             <span>Bars show each level's share of normal-student fitness results for the two terms compared. The national line represents nationwide fitness health data for the selected academic year. Counts are shown on hover</span>
                         </div>
                     </article>
+                    @endif
                 </section>
                 @endif
 
-                @if ($showAllDashboardSections || $activeSection === 'cwsn')
+                @if ($showCwsnSections && ($showAllDashboardSections || $activeSection === 'cwsn'))
                 <section class="dashboard-grid dashboard-grid--single cwsn-profile-section" aria-label="CWSN students">
                     <article class="panel cwsn-panel" id="cwsn">
                         <div class="panel-heading">
@@ -840,6 +872,7 @@
                 @php
                     $hasCwsnFitnessIndicator = ($dashboardData['cwsn']['enrolled_students'] ?? 0) > 0;
                 @endphp
+                @if ($hasChart('cwsn_fitness'))
                 <section class="dashboard-grid {{ $hasCwsnFitnessIndicator ? 'dashboard-grid--map' : 'dashboard-grid--single' }} cwsn-fitness-section" aria-label="CWSN fitness analytics">
                     <article class="panel cwsn-skills-panel" aria-label="CWSN skill analysis" data-fitness-skill-panel data-cwsn-skill-panel>
                         <div class="panel-heading">
@@ -958,6 +991,7 @@
                     @endif
                 </section>
                 @endif
+                @endif
 
 
 
@@ -1013,67 +1047,133 @@
 
                 --}}
                 
-                @if ($showAllDashboardSections || $activeSection === 'rankings')
+                @if ($rankingIndicators !== [] && ($showAllDashboardSections || $activeSection === 'rankings'))
                 <section class="panel rankings-panel" id="rankings" data-school-comparison>
                     <div class="panel-heading">
                         <div>
                             <span class="panel-kicker">PERFORMANCE COMPARISON</span>
                             <h2>School indicator rankings</h2>
-                            <p>Your school's result rate compared with the national rate from CISCE for the selected academic year.</p>
+                            <p>How your school compares with schools nationwide this academic year.</p>
                         </div>
-                        <span class="small-static-label">Whole academic year</span>
+                        <span class="small-static-label" data-ranked-at>Whole academic year</span>
                     </div>
-                    <div class="ranking-chart-grid">
+                    <div class="scorecard-wrap">
+                        <table class="scorecard-table">
+                            <caption class="visually-hidden">Your school's result rate, the nationwide rate, the difference and your school's rank for each indicator</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Indicator</th>
+                                    <th scope="col">Your school</th>
+                                    <th scope="col">Comparison</th>
+                                    <th scope="col">Nationwide</th>
+                                    <th scope="col">Difference</th>
+                                    <th scope="col">Rank</th>
+                                </tr>
+                            </thead>
+                            <tbody>
                         @foreach ([
-                            'health' => ['title' => 'Health indicator', 'measure' => 'Results with normal BMI', 'icon' => 'analytics-icon-heart', 'class' => 'indicator-health', 'ranking_key' => 'health'],
-                            'fitness' => ['title' => 'Fitness indicator', 'measure' => 'Results at L5–L7', 'icon' => 'analytics-icon-activity', 'class' => 'indicator-fitness', 'ranking_key' => 'fitness'],
-                            'cwsn' => ['title' => 'CWSN fitness', 'measure' => 'Benchmarked results in HFZ', 'icon' => 'analytics-icon-accessibility', 'class' => 'indicator-fitness', 'ranking_key' => 'cwsn_fitness'],
+                            'health' => [
+                                'title' => 'Health indicator',
+                                'measure' => 'Healthy BMI results',
+                                'icon' => 'analytics-icon-heart',
+                                'class' => 'indicator-health',
+                                'unit' => 'BMI results',
+                                'positive_word' => 'healthy',
+                                'about' => [
+                                    'Each BMI result of a student in a term counts once.',
+                                    'Healthy: Normal BMI (test 18), or Healthy Fitness Zone for CWSN students (test 33).',
+                                    'Not healthy: Underweight, Overweight, Obese, Very Lean, Needs Improvement or Health Risk.',
+                                ],
+                            ],
+                            'fitness' => [
+                                'title' => 'Fitness indicator',
+                                'measure' => 'Fitness results at L5–L7',
+                                'icon' => 'analytics-icon-activity',
+                                'class' => 'indicator-fitness',
+                                'unit' => 'fitness results',
+                                'positive_word' => 'at L5–L7',
+                                'about' => [
+                                    'Results of the 7 fitness tests at levels L1–L7, for students who are not CWSN.',
+                                    'Target: L5, L6 or L7.',
+                                    'L0, L8 and N.A. results are not counted.',
+                                ],
+                            ],
+                            'cwsn_fitness' => [
+                                'title' => 'CWSN fitness',
+                                'measure' => 'CWSN results in the Healthy Fitness Zone',
+                                'icon' => 'analytics-icon-accessibility',
+                                'class' => 'indicator-fitness',
+                                'unit' => 'CWSN results',
+                                'positive_word' => 'in HFZ',
+                                'about' => [
+                                    'CWSN fitness results checked against the age and gender benchmarks.',
+                                    'Target: Healthy Fitness Zone (HFZ).',
+                                    'Two-sided tests use the weaker side. One-mile run/walk is not counted.',
+                                ],
+                            ],
                         ] as $indicator => $display)
+                        @continue(! in_array($indicator, $rankingIndicators, true))
                         @php
-                            $schoolRate = $dashboardData['school_comparison'][$indicator] ?? ['percentage' => null, 'sample_size' => 0];
+                            $schoolRate = $dashboardData['school_comparison'][$indicator] ?? ['percentage' => null, 'positive' => 0, 'sample_size' => 0];
+                            $schoolPositive = (int) ($schoolRate['positive'] ?? 0);
+                            $schoolResults = (int) $schoolRate['sample_size'];
                         @endphp
-                        <article class="ranking-chart-card" data-comparison-card="{{ $indicator }}" data-ranking-key="{{ $display['ranking_key'] }}" data-school-percentage="{{ $schoolRate['percentage'] ?? '' }}">
-                            <div class="ranking-chart-heading">
-                                <span class="table-indicator {{ $display['class'] }}"><svg><use href="#{{ $display['icon'] }}"></use></svg></span>
-                                <h3>{{ $display['title'] }}<small class="comparison-measure">{{ $display['measure'] }}</small></h3>
-                                <span class="ranking-outcome"><small>Your school</small><strong>{{ $schoolRate['percentage'] !== null ? number_format($schoolRate['percentage'], 1).'%' : 'N/A' }}</strong></span>
-                            </div>
-                            <div class="ranking-bars">
-                                <div class="ranking-bar-row comparison-row--school">
-                                    <div class="ranking-bar-meta">
-                                        <span>Your school</span>
-                                        <strong>{{ $schoolRate['percentage'] !== null ? number_format($schoolRate['percentage'], 1).'%' : 'N/A' }}</strong>
-                                        <span class="ranking-top">{{ number_format($schoolRate['sample_size']) }} {{ \Illuminate\Support\Str::plural('result', $schoolRate['sample_size']) }}</span>
-                                    </div>
-                                    <div class="ranking-bar-track" role="img" aria-label="Your school: {{ $schoolRate['percentage'] !== null ? number_format($schoolRate['percentage'], 1).'%' : 'no results' }}">
-                                        <span style="--ranking-standing:{{ $schoolRate['percentage'] ?? 0 }}%"></span>
-                                    </div>
-                                </div>
-                                <div class="ranking-bar-row comparison-row--national">
-                                    <div class="ranking-bar-meta">
-                                        <span>National</span>
-                                        <strong data-national-value>…</strong>
-                                        <span class="ranking-top" data-national-sample>Loading</span>
-                                    </div>
-                                    <div class="ranking-bar-track" role="img" aria-label="National rate loading" data-national-track>
-                                        <span style="--ranking-standing:0%"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            <p class="comparison-gap" data-comparison-gap>{{ $schoolRate['percentage'] === null ? 'No results for your school this year.' : 'Loading the national rate…' }}</p>
-                            <div class="ranking-bars comparison-ranks" data-ranking-rows hidden></div>
-                        </article>
+                                <tr data-comparison-card="{{ $indicator }}" data-school-percentage="{{ $schoolRate['percentage'] ?? '' }}" data-school-positive="{{ $schoolPositive }}" data-school-results="{{ $schoolResults }}" data-indicator-title="{{ $display['title'] }}" data-unit="{{ $display['unit'] }}" data-positive-word="{{ $display['positive_word'] }}" data-about='@json($display['about'])'>
+                                    <th scope="row">
+                                        <div class="scorecard-indicator">
+                                            <span class="table-indicator {{ $display['class'] }}"><svg><use href="#{{ $display['icon'] }}"></use></svg></span>
+                                            <span class="scorecard-indicator-name"><strong>{{ $display['title'] }}</strong><small>{{ $display['measure'] }}</small></span>
+                                            <button class="comparison-info" type="button" data-comparison-tip="about" aria-label="What is counted in {{ $display['title'] }}" aria-describedby="rankingTooltip">i</button>
+                                        </div>
+                                    </th>
+                                    <td>
+                                        <div class="scorecard-cell" tabindex="0" data-comparison-tip="school" aria-describedby="rankingTooltip">
+                                            <strong class="scorecard-value">{{ $schoolRate['percentage'] !== null ? number_format($schoolRate['percentage'], 1).'%' : 'N/A' }}</strong>
+                                            <small>{{ $schoolResults > 0 ? number_format($schoolPositive).' of '.number_format($schoolResults).' results' : 'No results this year' }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="scorecard-cell comparison-scale" tabindex="0" role="img" data-comparison-tip="scale" aria-describedby="rankingTooltip" aria-label="Your school {{ $schoolRate['percentage'] !== null ? number_format($schoolRate['percentage'], 1).'%' : 'has no results' }}; nationwide rate loading" data-comparison-scale>
+                                            <div class="comparison-scale-track">
+                                                <span class="comparison-scale-fill" style="--school-rate:{{ min(100, max(0, $schoolRate['percentage'] ?? 0)) }}%"></span>
+                                                <span class="comparison-scale-marker" data-national-marker hidden></span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="scorecard-cell" tabindex="0" data-comparison-tip="national" aria-describedby="rankingTooltip">
+                                            <strong class="scorecard-value" data-national-value>…</strong>
+                                            <small data-national-sample>Loading</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="scorecard-cell" tabindex="0" data-comparison-tip="gap" aria-describedby="rankingTooltip">
+                                            <strong class="comparison-gap" data-comparison-gap>{{ $schoolRate['percentage'] === null ? '—' : '…' }}</strong>
+                                            <small data-comparison-gap-note>{{ $schoolRate['percentage'] === null ? 'No results this year' : 'Loading' }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="scorecard-rank-cell" data-ranking-rows><small class="scorecard-muted">Loading</small></div>
+                                    </td>
+                                </tr>
                         @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="scorecard-legend" aria-hidden="true">
+                        <span><i class="scorecard-legend-school"></i>Your school</span>
+                        <span><i class="scorecard-legend-national"></i>Nationwide</span>
                     </div>
                     <div class="panel-insight">
                         <span class="insight-check" aria-hidden="true">i</span>
-                        <span data-ranking-note>National, regional and zonal ranks will appear here once the CISCE school ranking service is available. National CWSN rates are calculated by CISCE and may treat two-sided and One-mile run/walk results differently from this dashboard.</span>
+                        <span data-ranking-note>Ranks will appear after the first nightly ranking. Hover over any value to see how it is worked out.</span>
                     </div>
                 </section>
                 @endif
 
-                @if ($showAllDashboardSections)
-                <section class="class-performance-grid" aria-label="Class and student health and fitness performance">
+                @if ($showAllDashboardSections && ($hasChart('class_performance') || $hasChart('leaderboard')))
+                <section class="class-performance-grid{{ $hasChart('class_performance') && $hasChart('leaderboard') ? '' : ' class-performance-grid--single' }}" aria-label="Class and student health and fitness performance">
+                    @if ($hasChart('class_performance'))
                     <article class="panel class-performance-panel">
                         <div class="panel-heading class-performance-heading">
                             <div>
@@ -1089,7 +1189,7 @@
                                         <option value="health">Health</option>
                                     </select>
                                 </label>
-                                <label class="performance-filter" for="classGroupSelect">
+                                <label class="performance-filter" for="classGroupSelect" @unless ($hasBothStudentGroups) hidden @endunless>
                                     <span>Student group</span>
                                     <select id="classGroupSelect">
                                         <option value="all">All students</option>
@@ -1100,8 +1200,12 @@
                             </div>
                         </div>
                         <div class="class-performance-legend" aria-label="Student group legend">
+                            @if ($showNormalSections)
                             <span><i class="performance-legend-swatch performance-legend-swatch--normal"></i>Normal</span>
+                            @endif
+                            @if ($showCwsnSections)
                             <span><i class="performance-legend-swatch performance-legend-swatch--cwsn"></i>CWSN</span>
+                            @endif
                         </div>
 
                         <div class="class-performance-chart-scroll">
@@ -1183,6 +1287,9 @@
                         </div>
                     </article>
 
+                    @endif
+
+                    @if ($hasChart('leaderboard'))
                     <article class="panel student-leaderboard-panel">
                         <div class="panel-heading class-performance-heading">
                             <div>
@@ -1192,7 +1299,7 @@
                             </div>
                             <div class="performance-filters">
                                 <label class="performance-filter" for="leaderboardMetricSelect"><span>Indicator</span><select id="leaderboardMetricSelect"><option value="fitness">Fitness</option><option value="health">Health</option></select></label>
-                                <label class="performance-filter" for="leaderboardGroupSelect"><span>Student group</span><select id="leaderboardGroupSelect"><option value="all">All students</option><option value="normal">Normal</option><option value="cwsn">CWSN</option></select></label>
+                                <label class="performance-filter" for="leaderboardGroupSelect" @unless ($hasBothStudentGroups) hidden @endunless><span>Student group</span><select id="leaderboardGroupSelect"><option value="all">All students</option><option value="normal">Normal</option><option value="cwsn">CWSN</option></select></label>
                             </div>
                         </div>
                         <p class="leaderboard-summary" id="leaderboardSummary" aria-live="polite">Showing top students with recorded results</p>
@@ -1226,6 +1333,7 @@
                             @endforelse
                         </div>
                     </article>
+                    @endif
                 </section>
                 @endif
 

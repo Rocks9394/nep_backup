@@ -39,3 +39,25 @@ Schedule::command('schools:update-assessment')
     ->onOneServer()
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+
+/*
+ * School rankings over the combined GoForFit and CISCE results. CISCE saves its totals at 01:00;
+ * GoForFit ranks at 03:00, and also re-ranks the previous academic year in April and May while late results arrive.
+ */
+Schedule::command('rankings:build')
+    ->dailyAt('03:00')
+    ->timezone('Asia/Kolkata')
+    ->withoutOverlapping(3600)
+    ->onOneServer()
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+Schedule::command('rankings:build --previous')
+    ->dailyAt('03:30')
+    ->timezone('Asia/Kolkata')
+    ->when(fn (): bool => in_array(now('Asia/Kolkata')->month, [4, 5], true))
+    ->withoutOverlapping(3600)
+    ->onOneServer()
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));

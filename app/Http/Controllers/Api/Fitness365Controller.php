@@ -53,7 +53,6 @@ class Fitness365Controller extends Controller
         }
     }
 
-
     public function nationalFitnessData(Request $request): mixed
     {
         $validated = $request->validate([
@@ -81,15 +80,13 @@ class Fitness365Controller extends Controller
         }
     }
 
-
-
-
     public function cwsnFitnessAnalytics(Request $request, CwsnFitnessNationalApi $nationalApi): JsonResponse
     {
         $testColumns = $this->cwsnFitnessTestColumns();
         $validated = $request->validate([
             'term_id' => ['required', 'integer'],
             'test_id' => ['required', Rule::in([...array_keys($testColumns), 'all'])],
+            'national' => ['sometimes', 'boolean'],
         ]);
 
         $schoolId = $this->dashboardSchoolId();
@@ -107,11 +104,13 @@ class Fitness365Controller extends Controller
         $nationalSummary = null;
         $nationalError = null;
 
-        try {
-            $nationalSummary = $nationalApi->fetchSummary((string) $selectedTerm->academic_year, $selectedTestId);
-        } catch (ConnectionException|RuntimeException $exception) {
-            report($exception);
-            $nationalError = 'National CWSN data is unavailable; showing school results only.';
+        if ($request->boolean('national', true)) {
+            try {
+                $nationalSummary = $nationalApi->fetchSummary((string) $selectedTerm->academic_year, $selectedTestId);
+            } catch (ConnectionException|RuntimeException $exception) {
+                report($exception);
+                $nationalError = 'National CWSN data is unavailable; showing school results only.';
+            }
         }
 
         if ($selectedTestId === 'all') {
@@ -438,5 +437,4 @@ class Fitness365Controller extends Controller
             'categories' => $distribution,
         ];
     }
-
 }

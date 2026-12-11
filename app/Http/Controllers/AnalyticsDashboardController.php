@@ -6,10 +6,12 @@ use App\Services\AnalyticsDashboardDataService;
 use App\Services\CwsnFitnessNationalApi;
 use App\Services\NationalFitnessDistributionApi;
 use App\Services\NationalHealthDistributionApi;
-use App\Services\SchoolRankingApi;
+use App\Services\Rankings\SchoolRankingCalculator;
+use App\Services\Rankings\SchoolRankingReader;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -99,12 +101,33 @@ class AnalyticsDashboardController extends Controller
         ],
     ];
 
-    public function index(): View
+    /**
+     * Sections that only concern one student group; they are hidden from schools without students in that group.
+     *
+     * @var array<string, string>
+     */
+    private const GROUP_SECTIONS = [
+        'fitness' => 'normal',
+        'cwsn' => 'cwsn',
+    ];
+
+    /**
+     * Sections that only show test results, with the charts that make them up; a section whose charts all lack results is hidden.
+     *
+     * @var array<string, list<string>>
+     */
+    private const RESULT_SECTIONS = [
+        'health' => ['health'],
+        'fitness' => ['fitness_skills', 'fitness_levels'],
+        'rankings' => ['ranking_health', 'ranking_fitness', 'ranking_cwsn_fitness'],
+    ];
+
+    public function index(): View|RedirectResponse
     {
         return $this->renderPage('overview');
     }
 
-    public function show(string $section): View
+    public function show(string $section): View|RedirectResponse
     {
         abort_unless(isset(self::PAGES[$section]) && $section !== 'overview', 404);
 
@@ -159,16 +182,18 @@ class AnalyticsDashboardController extends Controller
     }
 
     /**
-     * National result rates from CISCE for the school comparison cards, with the school's ranks once the CISCE ranking API is enabled.
+     * National result rates and the school's ranks for the school comparison cards.
      *
-     * It is loaded after the page so the dashboard does not wait for the national APIs.
+     * Once the rankings have been built, the national rates and ranks come from the combined GoForFit and CISCE totals;
+     * until then the national rates come from the CISCE APIs, and there are no ranks.
+     * It is loaded after the page so the dashboard never waits for the national APIs.
      */
     public function nationalComparison(
         Request $request,
+        SchoolRankingReader $rankingReader,
         NationalHealthDistributionApi $nationalHealthApi,
         NationalFitnessDistributionApi $nationalFitnessApi,
-        CwsnFitnessNationalApi $nationalCwsnApi,
-        SchoolRankingApi $schoolRankingApi
+        CwsnFitnessNationalApi $nationalCwsnApi
     ): JsonResponse {
         $validated = $request->validate([
             'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
@@ -177,16 +202,31 @@ class AnalyticsDashboardController extends Controller
         $schoolDetails = $this->schoolDetailsForCurrentUser();
         abort_unless($schoolDetails, 403, 'No active school is available for this account.');
 
+        $rankedAt = $rankingReader->lastUpdatedAt($academicYear);
+
+        if ($rankedAt === null) {
+            return response()->json([
+                'national' => $this->nationalRates($nationalHealthApi, $nationalFitnessApi, $nationalCwsnApi, $academicYear),
+                'national_source' => 'cisce',
+                'rankings' => null,
+                'ranked_at' => null,
+                'minimum_results' => SchoolRankingCalculator::minimumResultsFromConfig(),
+            ]);
+        }
+
         return response()->json([
-            'national' => $this->nationalRates($nationalHealthApi, $nationalFitnessApi, $nationalCwsnApi, $academicYear),
-            'rankings' => $schoolRankingApi->fetchRankings((string) ($schoolDetails->school_code ?? ''), $academicYear),
+            'national' => $rankingReader->combinedNationalRates($academicYear),
+            'national_source' => 'combined',
+            'rankings' => $rankingReader->schoolRankings($academicYear, trim((string) ($schoolDetails->school_code ?? ''))),
+            'ranked_at' => $rankedAt->toIso8601String(),
+            'minimum_results' => SchoolRankingCalculator::minimumResultsFromConfig(),
         ]);
     }
 
     /**
      * The national share of results with normal BMI, at L5–L7 and (for CWSN) in HFZ, or null for an indicator whose API has no data.
      *
-     * @return array{health: array{percentage: float, sample_size: int}|null, fitness: array{percentage: float, sample_size: int}|null, cwsn: array{percentage: float, sample_size: int}|null}
+     * @return array{health: array{percentage: float, sample_size: int}|null, fitness: array{percentage: float, sample_size: int}|null, cwsn_fitness: array{percentage: float, sample_size: int}|null}
      */
     private function nationalRates(
         NationalHealthDistributionApi $nationalHealthApi,
@@ -211,13 +251,13 @@ class AnalyticsDashboardController extends Controller
             'fitness' => $fitnessDistribution['sample_size'] > 0
                 ? ['percentage' => round(array_sum(array_slice($fitnessDistribution['percentages'], 4, 3)), 1), 'sample_size' => $fitnessDistribution['sample_size']]
                 : null,
-            'cwsn' => $cwsnSummary !== null && (int) $cwsnSummary['total_results'] > 0
+            'cwsn_fitness' => $cwsnSummary !== null && (int) $cwsnSummary['total_results'] > 0
                 ? ['percentage' => round((float) $cwsnSummary['categories']['HFZ']['percentage'], 1), 'sample_size' => (int) $cwsnSummary['total_results']]
                 : null,
         ];
     }
 
-    private function renderPage(string $section): View
+    private function renderPage(string $section): View|RedirectResponse
     {
         $activePage = self::PAGES[$section];
         $schoolDetails = $this->schoolDetailsForCurrentUser();
@@ -263,9 +303,20 @@ class AnalyticsDashboardController extends Controller
             ? $this->dashboardDataService->forSchoolYear((int) $schoolDetails->id, $selectedAcademicYear, $selectedTerms)
             : null;
         $termQuery = $selectedAcademicYear ? ['academic_year' => $selectedAcademicYear] : [];
+        $studentGroups = $this->studentGroupsToShow($dashboardData);
+        $chartsWithData = $this->chartsWithData($dashboardData, $studentGroups);
+
+        if (! $this->sectionIsShown($section, $studentGroups, $chartsWithData)) {
+            return redirect()->route('filldart.analytic-dashboard.preview', $termQuery);
+        }
+
         $analyticsMenu = [];
 
         foreach (self::PAGES as $key => $page) {
+            if (! $this->sectionIsShown($key, $studentGroups, $chartsWithData)) {
+                continue;
+            }
+
             $analyticsMenu[] = [
                 'key' => $key,
                 'label' => $page['label'],
@@ -328,7 +379,81 @@ class AnalyticsDashboardController extends Controller
             'selectedTermIds' => $selectedTermIds,
             'dashboardData' => $dashboardData,
             'showAllDashboardSections' => $section === 'overview',
+            'showNormalSections' => $studentGroups['normal'],
+            'showCwsnSections' => $studentGroups['cwsn'],
+            'chartsWithData' => $chartsWithData,
         ]);
+    }
+
+    /**
+     * @param  array{normal: bool, cwsn: bool}  $studentGroups
+     * @param  array<string, bool>  $chartsWithData
+     */
+    private function sectionIsShown(string $section, array $studentGroups, array $chartsWithData): bool
+    {
+        if (isset(self::GROUP_SECTIONS[$section]) && ! $studentGroups[self::GROUP_SECTIONS[$section]]) {
+            return false;
+        }
+
+        if (! isset(self::RESULT_SECTIONS[$section])) {
+            return true;
+        }
+
+        foreach (self::RESULT_SECTIONS[$section] as $chart) {
+            if ($chartsWithData[$chart]) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Which charts have test results to show for the selected academic year.
+     * Without dashboard data (no school or academic year) every chart keeps its own empty message.
+     *
+     * @param  array<string, mixed>|null  $dashboardData
+     * @param  array{normal: bool, cwsn: bool}  $studentGroups
+     * @return array{health: bool, fitness_skills: bool, fitness_levels: bool, cwsn_fitness: bool, class_performance: bool, leaderboard: bool, ranking_health: bool, ranking_fitness: bool, ranking_cwsn_fitness: bool}
+     */
+    private function chartsWithData(?array $dashboardData, array $studentGroups): array
+    {
+        if ($dashboardData === null) {
+            return array_fill_keys(['health', 'fitness_skills', 'fitness_levels', 'cwsn_fitness', 'class_performance', 'leaderboard', 'ranking_health', 'ranking_fitness', 'ranking_cwsn_fitness'], true);
+        }
+
+        $schoolResults = fn (string $indicator): bool => (int) ($dashboardData['school_comparison'][$indicator]['sample_size'] ?? 0) > 0;
+
+        return [
+            'health' => ($dashboardData['health']['current_term'] ?? null) !== null || ($dashboardData['health']['previous_term'] ?? null) !== null,
+            'fitness_skills' => ($dashboardData['fitness']['categories'] ?? []) !== [],
+            'fitness_levels' => ($dashboardData['fitness_levels']['skills'] ?? []) !== [],
+            'cwsn_fitness' => (int) ($dashboardData['cwsn']['test_results'] ?? 0) > 0 || ($dashboardData['cwsn']['categories'] ?? []) !== [],
+            'class_performance' => ($dashboardData['class_performance'] ?? []) !== [],
+            'leaderboard' => ($dashboardData['leaderboard'] ?? []) !== [],
+            'ranking_health' => $schoolResults('health'),
+            'ranking_fitness' => $studentGroups['normal'] && $schoolResults('fitness'),
+            'ranking_cwsn_fitness' => $studentGroups['cwsn'] && $schoolResults('cwsn_fitness'),
+        ];
+    }
+
+    /**
+     * Which student groups the school has in the selected academic year, by its registered students.
+     * A school with no registered students yet sees every section.
+     *
+     * @param  array<string, mixed>|null  $dashboardData
+     * @return array{normal: bool, cwsn: bool}
+     */
+    private function studentGroupsToShow(?array $dashboardData): array
+    {
+        $hasNormalStudents = (int) ($dashboardData['students']['normal'] ?? 0) > 0;
+        $hasCwsnStudents = (int) ($dashboardData['students']['cwsn'] ?? 0) > 0;
+
+        if (! $hasNormalStudents && ! $hasCwsnStudents) {
+            return ['normal' => true, 'cwsn' => true];
+        }
+
+        return ['normal' => $hasNormalStudents, 'cwsn' => $hasCwsnStudents];
     }
 
     private function schoolDetailsForCurrentUser(): ?object

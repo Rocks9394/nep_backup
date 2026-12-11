@@ -1,5 +1,5 @@
 @extends('layouts.filldart-app')
-@section('title', 'CISCE | ' . $title)
+@section('title', 'Goforfit | ' . $title)
 @section('content')
 
 @section('content')

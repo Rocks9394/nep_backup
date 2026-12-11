@@ -94,12 +94,12 @@
     <div class="mb-2 mt-2">
         <div class="row">
             <div class="col-6">
-                <button type="button" id="btn-fail" class="btn btn-outline-danger btn-block d-flex flex-column justify-content-center align-items-center assessment-btn custom-hover-btn"> 
+                <button type="button" id="btn-fail" class="btn btn-outline-danger btn-block w-100 d-flex flex-column justify-content-center align-items-center assessment-btn custom-hover-btn"> 
                     FAIL <small>Incorrect / Dropped</small>
                 </button>
             </div>
             <div class="col-6">
-                <button type="button" id="btn-pass" class="btn btn-outline-success btn-block d-flex flex-column justify-content-center align-items-center assessment-btn custom-hover-btn">
+                <button type="button" id="btn-pass" class="btn btn-outline-success btn-block w-100 d-flex flex-column justify-content-center align-items-center assessment-btn custom-hover-btn">
                     PASS <small>Held 2 Seconds</small>
                 </button>
             </div>
