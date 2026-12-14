@@ -54,6 +54,7 @@ class CwsnFitnessNationalApi
      */
     public function fetchSummary(string $academicYear, string $testId): array
     {
+
         $cacheKey = self::CACHE_KEY_PREFIX.sha1($academicYear.'|'.$testId);
         $failureCacheKey = $cacheKey.'.failed';
 
@@ -82,10 +83,11 @@ class CwsnFitnessNationalApi
      */
     private function requestSummary(string $academicYear, string $testId): array
     {
+
         $response = Http::timeout(self::TIMEOUT_SECONDS)
             ->withHeaders([
                 'Authorization' => 'Bearer '.config('services.cisce.token'),
-            ])->get(self::ENDPOINT, [
+            ])->get(config('services.cisce.base_url').self::ENDPOINT_PATH, [
                 'academic_year' => $academicYear,
                 'test_id' => $testId,
             ]);

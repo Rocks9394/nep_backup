@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101b33">
+    <meta name="theme-color" content="#292775">
     <title>Analytics Dashboard</title>
     <link rel="stylesheet" href="{{ asset('assets/css/analytic-dashboard.css') }}?v={{ filemtime(public_path('assets/css/analytic-dashboard.css')) }}">
     <script>
@@ -18,6 +18,9 @@
             },
             nationalHealthPercentages: @json($dashboardData['health']['national_percentages'] ?? []),
             nationalHealthSampleSize: @json($dashboardData['health']['national_sample_size'] ?? 0),
+            
+           
+
             fitnessLevels: @json($dashboardData['fitness_levels'] ?? null),
 
             nationalFitnessUrl: @json(\Illuminate\Support\Facades\Route::has('filldart.analytic-dashboard.national-fitness') ? route('filldart.analytic-dashboard.national-fitness') : null),
@@ -481,7 +484,7 @@
                             @php
                                 $completionPercentage = $dashboardData['assessment']['completion_percentage'] ?? 0;
                             @endphp
-                            <div class="completion-ring" style="background: conic-gradient(#4b66d4 0 {{ $completionPercentage }}%, #e8ebf3 {{ $completionPercentage }}% 100%)" role="img" aria-label="{{ $completionPercentage }} percent of reported assessments completed">
+                            <div class="completion-ring" style="background: conic-gradient(var(--analytics-ring-fill) 0 {{ $completionPercentage }}%, var(--analytics-ring-track) {{ $completionPercentage }}% 100%)" role="img" aria-label="{{ $completionPercentage }} percent of reported assessments completed">
                                 <div class="completion-ring-center"><strong>{{ number_format($completionPercentage, 1) }}%</strong><span>Completed</span></div>
                             </div>
                         </div>
@@ -1175,11 +1178,18 @@
                 <section class="class-performance-grid{{ $hasChart('class_performance') && $hasChart('leaderboard') ? '' : ' class-performance-grid--single' }}" aria-label="Class and student health and fitness performance">
                     @if ($hasChart('class_performance'))
                     <article class="panel class-performance-panel">
+                        @php
+                            $classPerformanceComparison = [
+                                'averages' => $dashboardData['class_performance_summary']['averages'] ?? [],
+                                'previous_term' => $dashboardData['class_performance_summary']['previous_term'] ?? null,
+                                'current_term' => $dashboardData['class_performance_summary']['current_term'] ?? null,
+                            ];
+                        @endphp
                         <div class="panel-heading class-performance-heading">
                             <div>
                                 <span class="panel-kicker">CLASS PERFORMANCE</span>
-                                <h2>Health &amp; fitness by class</h2>
-                                <p>Healthy BMI and L5–L7 target-zone result rates by class</p>
+                                <h2>Class health &amp; fitness results</h2>
+                                <p>How well each class scores in its tests, and which classes have the most healthy and fit students</p>
                             </div>
                             <div class="performance-filters">
                                 <label class="performance-filter" for="classMetricSelect">
@@ -1197,7 +1207,40 @@
                                         <option value="cwsn">CWSN</option>
                                     </select>
                                 </label>
+                                <label class="performance-filter" for="classTestSelect" @if (empty($dashboardData['class_performance_summary']['fitness_tests'] ?? [])) hidden @endif>
+                                    <span>Test</span>
+                                    <select id="classTestSelect">
+                                        <option value="all">All fitness tests</option>
+                                        @foreach ($dashboardData['class_performance_summary']['fitness_tests'] ?? [] as $fitnessTest)
+                                        <option value="{{ $fitnessTest['id'] }}">{{ $fitnessTest['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label class="performance-filter" for="classCountSelect">
+                                    <span>Count by</span>
+                                    <select id="classCountSelect">
+                                        <option value="results">Test results</option>
+                                        <option value="students">Students</option>
+                                    </select>
+                                </label>
+                                <label class="performance-filter" for="classSortSelect">
+                                    <span>Sort</span>
+                                    <select id="classSortSelect">
+                                        <option value="class">Class order</option>
+                                        <option value="best">Best first</option>
+                                    </select>
+                                </label>
                             </div>
+                        </div>
+                        <div class="class-view-toggle" role="group" aria-label="Class performance view">
+                            <button type="button" data-class-view-button="bars" aria-pressed="true">Test results</button>
+                            <button type="button" data-class-view-button="top" aria-pressed="false">Top classes</button>
+                        </div>
+                        <div class="class-performance-split" id="classPerformanceSplit" data-class-view="bars">
+                        <div class="class-performance-view class-performance-view--bars">
+                        <div class="top-classes-heading class-bars-heading">
+                            <h3 id="classPerformanceTitle">Fitness tests scored at a good level</h3>
+                            <p id="classPerformanceSubtitle">Share of all fitness test results in each class that reached L5–L7 (HFZ for CWSN tests in Classes 5–12)</p>
                         </div>
                         <div class="class-performance-legend" aria-label="Student group legend">
                             @if ($showNormalSections)
@@ -1206,72 +1249,73 @@
                             @if ($showCwsnSections)
                             <span><i class="performance-legend-swatch performance-legend-swatch--cwsn"></i>CWSN</span>
                             @endif
+                            @if ($showNormalSections)
+                            <span data-class-average-legend="normal"><i class="performance-legend-average performance-legend-average--normal"></i>Normal school avg <b data-class-average-value></b></span>
+                            @endif
+                            @if ($showCwsnSections)
+                            <span data-class-average-legend="cwsn"><i class="performance-legend-average performance-legend-average--cwsn"></i>CWSN school avg <b data-class-average-value></b></span>
+                            @endif
+                            @if ($classPerformanceComparison['previous_term'] && $classPerformanceComparison['current_term'])
+                            <span class="performance-legend-change"><b class="is-up">▲</b><b class="is-down">▼</b>{{ $classPerformanceComparison['current_term'] }} vs {{ $classPerformanceComparison['previous_term'] }}</span>
+                            @elseif (! empty($dashboardData['class_performance']))
+                            <span class="performance-legend-change performance-legend-change--unavailable">Term change: no earlier term with results to compare yet</span>
+                            @endif
                         </div>
 
-                        <div class="class-performance-chart-scroll">
-                            @php
-                                $classPerformanceRows = $dashboardData['class_performance'] ?? [];
-                                $classPlotLeft = 78;
-                                $classAxisLabelX = 64;
-                                $classPlotBottom = 220;
-                                $classPlotHeight = 160;
-                                $classChartHeight = 270;
-                                
-                                $classChartWidth = max(560, count($classPerformanceRows) * 90 + $classPlotLeft + 24);
-
-                                $classPlotWidth = $classChartWidth - $classPlotLeft - 24;
-                                $classSlotWidth = $classPlotWidth / max(1, count($classPerformanceRows));
-                                $initialFitnessValues = [];
-
-                                foreach ($classPerformanceRows as $classRow) {
-                                    foreach (['normal', 'cwsn'] as $groupKey) {
-                                        $fitnessValue = $classRow['groups'][$groupKey]['fitness'] ?? null;
-
-                                        if ($fitnessValue !== null) {
-                                            $initialFitnessValues[] = (float) $fitnessValue;
-                                        }
-                                    }
-                                }
-
-                                $initialClassScaleMax = $initialFitnessValues !== []
-                                    ? min(100, (int) (ceil((max($initialFitnessValues) + 10) / 10) * 10))
-                                    : 100;
-                            @endphp
-                            <svg class="class-performance-svg" id="classPerformanceChart" width="{{ $classChartWidth }}" height="{{ $classChartHeight }}" viewBox="40 0 {{ $classChartWidth }} {{ $classChartHeight }}" data-plot-bottom="{{ $classPlotBottom }}" data-plot-height="{{ $classPlotHeight }}" data-axis-x="{{ $classPlotLeft }}" data-axis-label-x="{{ $classAxisLabelX }}" role="img" aria-label="Health and fitness result rates by class" font-family="Arial, sans-serif">
-                                <title>Health and fitness result rates by class</title>
-                                <g id="classPerformanceAxis" aria-hidden="true">
-                                    @for ($tickValue = $initialClassScaleMax; $tickValue >= 0; $tickValue -= 10)
-                                    @php
-                                        $tickY = $classPlotBottom - (($tickValue / $initialClassScaleMax) * $classPlotHeight);
-                                    @endphp
-                                    <line class="class-performance-gridline" x1="{{ $classPlotLeft }}" y1="{{ $tickY }}" x2="{{ $classChartWidth }}" y2="{{ $tickY }}" stroke="#e7ebf2"></line>
-                                    <text class="class-performance-axis-label" x="{{ $classAxisLabelX }}" y="{{ $tickY + 4 }}" text-anchor="end">{{ $tickValue }}%</text>
-                                    @endfor
-                                </g>
-                                @foreach ($classPerformanceRows as $classIndex => $class)
-                                @php
-                                    $classCenter = $classPlotLeft + (($classIndex + 0.5) * $classSlotWidth);
-                                @endphp
-                                <g class="class-performance-row">
-                                    <text class="class-performance-name" x="{{ $classCenter }}" y="250" text-anchor="middle">{{ $class['name'] }}</text>
-                                    @foreach (['normal' => ['x' => $classCenter - 42, 'color' => '#536bd5'], 'cwsn' => ['x' => $classCenter + 4, 'color' => '#38a783']] as $group => $style)
-                                    @php
-                                        $groupData = $class['groups'][$group];
-                                        $hasInitialFitness = $groupData['fitness'] !== null;
-                                        $initialValue = $groupData['fitness'] ?? 0;
-                                        $initialHeight = ($initialValue / $initialClassScaleMax) * $classPlotHeight;
-                                        $initialY = $classPlotBottom - $initialHeight;
-                                    @endphp
-                                    <g class="class-performance-series" data-group="{{ $group }}" data-class-name="{{ $class['name'] }}" @if (! $hasInitialFitness) style="display: none" @endif>
-                                        <rect class="class-performance-bar" x="{{ $style['x'] }}" y="{{ $classPlotBottom - max(7, $initialHeight) }}" width="38" height="{{ max(7, $initialHeight) }}" rx="5" fill="{{ $style['color'] }}" role="img" tabindex="0" aria-describedby="classPerformanceTooltip" aria-label="{{ $class['name'] }}, {{ $group === 'normal' ? 'Normal students' : 'CWSN students' }}, Fitness target-zone rate {{ number_format($initialValue, 1) }}%, {{ $groupData['fitness_level'] }}" data-health="{{ $groupData['health'] ?? '' }}" data-fitness="{{ $groupData['fitness'] ?? '' }}" data-health-level="{{ $groupData['health_level'] }}" data-fitness-level="{{ $groupData['fitness_level'] }}"></rect>
-                                        <text class="class-performance-value" x="{{ $style['x'] + 19 }}" y="{{ $classPlotBottom - (max(7, $initialHeight) / 2) + 3 }}" text-anchor="middle" fill="#ffffff">{{ number_format($initialValue, 1) }}%</text>
-                                        <text class="class-performance-level" x="{{ $style['x'] + 19 }}" y="{{ $classPlotBottom - max(7, $initialHeight) - 8 }}" text-anchor="middle">{{ $groupData['fitness_level'] }}</text>
-                                    </g>
+                        @php
+                            $classPerformanceRows = $dashboardData['class_performance'] ?? [];
+                            $classPerformanceGroups = array_values(array_filter([
+                                $showNormalSections ? 'normal' : null,
+                                $showCwsnSections ? 'cwsn' : null,
+                            ]));
+                            $classGroupLabels = ['normal' => 'Normal students', 'cwsn' => 'CWSN students'];
+                        @endphp
+                        <div class="class-bars" id="classPerformanceChart" role="group" aria-label="Health and fitness result rates by class" data-groups="{{ implode(',', $classPerformanceGroups) }}" data-averages="{{ json_encode((object) $classPerformanceComparison['averages']) }}" data-previous-term="{{ $classPerformanceComparison['previous_term'] }}" data-current-term="{{ $classPerformanceComparison['current_term'] }}">
+                            <div class="class-bars-axis" aria-hidden="true">
+                                <span></span>
+                                <div class="class-bars-ticks">
+                                    @foreach ([0, 25, 50, 75, 100] as $tickValue)
+                                    <span style="left: {{ $tickValue }}%">{{ $tickValue }}%</span>
                                     @endforeach
-                                </g>
+                                </div>
+                                <span>Rate · change</span>
+                            </div>
+                            <div class="class-bars-body">
+                                @foreach ($classPerformanceRows as $classIndex => $class)
+                                <div class="class-bars-row" data-class-index="{{ $classIndex }}">
+                                    <div class="class-bars-label"><span class="class-bars-rank" hidden></span><span>{{ $class['name'] }}</span></div>
+                                    <div class="class-bars-plot">
+                                        <i class="class-bars-average class-bars-average--normal" data-average-group="normal" hidden></i>
+                                        <i class="class-bars-average class-bars-average--cwsn" data-average-group="cwsn" hidden></i>
+                                        @foreach ($classPerformanceGroups as $group)
+                                        @php
+                                            $groupData = $class['groups'][$group] ?? [];
+                                            $initialValue = $groupData['fitness'] ?? null;
+                                        @endphp
+                                        <div class="class-performance-series class-bars-track" data-group="{{ $group }}" data-class-name="{{ $class['name'] }}">
+                                            <i class="class-performance-bar class-bars-bar class-bars-bar--{{ $group }}" style="width: {{ $initialValue ?? 0 }}%" role="img" tabindex="0" aria-describedby="classPerformanceTooltip" aria-label="{{ $class['name'] }}, {{ $classGroupLabels[$group] }}, Fitness target-zone rate {{ $initialValue === null ? 'no results' : number_format($initialValue, 1).'%' }}" data-health="{{ $groupData['health'] ?? '' }}" data-fitness="{{ $groupData['fitness'] ?? '' }}" data-health-level="{{ $groupData['health_level'] ?? '—' }}" data-fitness-level="{{ $groupData['fitness_level'] ?? '—' }}" data-health-counts="{{ json_encode((object) ($groupData['health_counts'] ?? [])) }}" data-fitness-counts="{{ json_encode((object) ($groupData['fitness_counts'] ?? [])) }}" data-health-students="{{ $groupData['health_students'] ?? 0 }}" data-fitness-students="{{ $groupData['fitness_students'] ?? 0 }}" data-healthy-students="{{ $groupData['healthy_students'] ?? 0 }}" data-fit-students="{{ $groupData['fit_students'] ?? 0 }}" data-fitness-tests="{{ json_encode((object) ($groupData['fitness_tests'] ?? [])) }}" data-healthy-students-change="{{ $groupData['healthy_students_change'] ?? '' }}" data-fit-students-change="{{ $groupData['fit_students_change'] ?? '' }}" data-enrolled-students="{{ $groupData['enrolled_students'] ?? 0 }}" data-tested-students="{{ $groupData['tested_students'] ?? 0 }}" data-complete-students="{{ $groupData['complete_students'] ?? 0 }}" data-required-tests="{{ $groupData['required_fitness_tests'] ?? '' }}" data-health-change="{{ $groupData['health_change'] ?? '' }}" data-fitness-change="{{ $groupData['fitness_change'] ?? '' }}"></i>
+                                        </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="class-bars-values">
+                                        @foreach ($classPerformanceGroups as $group)
+                                        @php
+                                            $initialValue = $class['groups'][$group]['fitness'] ?? null;
+                                        @endphp
+                                        <div class="class-bars-value" data-group="{{ $group }}">
+                                            @if (count($classPerformanceGroups) > 1)
+                                            <span class="class-bars-group" aria-hidden="true">{{ $group === 'normal' ? 'N' : 'C' }}</span>
+                                            @endif
+                                            <b class="class-performance-level">{{ $initialValue === null ? 'No results' : number_format($initialValue, 1).'%' }}</b>
+                                            <span class="class-performance-change"></span>
+                                        </div>
+                                        @endforeach
+                                    </div>
+                                </div>
                                 @endforeach
-                            </svg>
+                            </div>
                         </div>
+                        <p class="class-bars-note" id="classPerformanceSmallNote" hidden></p>
 
                         @if (empty($classPerformanceRows))
                         <div class="panel-insight">
@@ -1283,7 +1327,31 @@
 
                         <div class="panel-insight">
                             <span class="insight-check" aria-hidden="true">i</span>
-                            <span>Bars show the share of results in the healthy BMI category or fitness levels L5–L7. CWSN fitness is shown in its benchmarked panel.</span>
+                            <span>Bars show the share of normal and CWSN results in the healthy BMI category or fitness levels L5–L7. Dashed lines mark each group's school average. Choose Sort → Best first to rank classes, and hover a bar for its level breakdown. Faded bars have fewer than 10 students tested (3 for CWSN) and are not ranked. Pick a Test to compare classes on one skill. Count by Students to see the share of students who are fit (at least half their fitness results at L5–L7) or healthy (latest BMI normal). Students mode only counts students who completed their class's required tests: BMI plus 2 fitness tests in Classes 1–3, 5 in Classes 4–12, and 3 CWSN tests for CWSN students in Classes 5–12 (judged by Healthy Fitness Zone). Hover a bar to see coverage.</span>
+                        </div>
+                        </div>
+                        <section class="class-performance-view class-performance-view--top top-classes" aria-labelledby="topClassesTitle">
+                            <div class="top-classes-heading">
+                                <h3 id="topClassesTitle">Top classes: healthy &amp; fit students</h3>
+                                <p>Ranked by the share of students who are both healthy and fit</p>
+                            </div>
+                            <div class="top-classes-legend" aria-label="Top classes legend">
+                                <span><i class="top-classes-swatch top-classes-swatch--both"></i>Healthy &amp; fit</span>
+                                <span><i class="top-classes-swatch top-classes-swatch--healthy"></i>Healthy only</span>
+                                <span><i class="top-classes-swatch top-classes-swatch--fit"></i>Fit only</span>
+                                <span><i class="top-classes-swatch top-classes-swatch--neither"></i>Neither</span>
+                            </div>
+                            <ol class="top-classes-podium" id="topClassesPodium" aria-label="Top three classes"></ol>
+                            <ol class="top-classes-list" id="topClassesList" data-classes="{{ json_encode($dashboardData['class_healthy_fit'] ?? []) }}" data-groups="{{ implode(',', $classPerformanceGroups) }}"></ol>
+                            <p class="top-classes-empty" id="topClassesEmpty" hidden>No students have both a health and a fitness result yet.</p>
+                            <p class="top-classes-note" id="topClassesNote" hidden></p>
+                            <button class="top-classes-more" id="topClassesMore" type="button" hidden aria-expanded="false"></button>
+                            {{--
+                            <div class="panel-insight">
+                                <span class="insight-check" aria-hidden="true">i</span>
+                                <span>Counts students who completed their class's required tests: BMI plus 2 fitness tests in Classes 1–3, 5 in Classes 4–12, and 3 CWSN tests for CWSN students in Classes 5–12. Healthy: latest BMI is normal or in the Healthy Fitness Zone. Fit: at least half of their fitness results are L5–L7 (HFZ for CWSN tests). Classes need at least 10 such students to be ranked (3 for CWSN). Hover a class to see coverage.</span>
+                            </div> --}}
+                        </section>
                         </div>
                     </article>
 

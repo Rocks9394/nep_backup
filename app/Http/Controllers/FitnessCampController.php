@@ -268,10 +268,17 @@ class FitnessCampController extends Controller
             return response()->json(['status' => true, 'students' => []]);
         }
 
+        $year = (int) date('Y');
+        $month = (int) date('m');
+        $academicYear = ($month >= 4)
+            ? $year.'-'.($year + 1)
+            : ($year - 1).'-'.$year;
+            
         $students = DB::table('students as s')
             ->join('custom_classes as cc', 'cc.id', '=', 's.custom_class_id')
             ->join('class as c', 'c.id', '=', 'cc.class_id')
             ->where('s.school_id', $schoolId)
+            ->where('s.academic_year', $academicYear)
             ->where(function ($query) use ($search) {
                 $query->where('s.student_name', 'LIKE', '%'.$search.'%')
                     ->orWhere('s.student_uid', 'LIKE', '%'.$search.'%')

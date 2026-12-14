@@ -87,12 +87,6 @@ Route::middleware(['web', 'auth'])->get('school-indicator-rankings', SchoolIndic
 
 
 
-
-
-
-
-
-
 Route::get('getclass', [App\Http\Controllers\Api\GetActivityController::class,'getclass']);	
 Route::get('getsubject', [App\Http\Controllers\Api\GetActivityController::class,'getsubject']);
 Route::get('getchapter', [App\Http\Controllers\Api\GetActivityController::class,'getchapter']);		

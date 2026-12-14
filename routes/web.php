@@ -94,17 +94,16 @@ Route::middleware(['auth', 'trainerschool'])->group(function (): void {
     Route::get('analytic-dashboard/{section}', [AnalyticsDashboardController::class, 'show'])
         ->where('section', 'health|fitness|trends|cwsn|rankings|geography')
         ->name('filldart.analytic-dashboard.section');
-
+    /* Fitenss data */        
     Route::get('analytic-dashboard/national-fitness', [AnalyticsDashboardController::class, 'nationalFitness'])
         ->name('filldart.analytic-dashboard.national-fitness');
-
+    /* CWSN Fitenss data */
     Route::get('analytic-dashboard/national-cwsn-fitness', [AnalyticsDashboardController::class, 'nationalCwsnFitness'])
         ->name('filldart.analytic-dashboard.national-cwsn-fitness');
-
+    /* National Ranking data */
     Route::get('analytic-dashboard/national-comparison', [AnalyticsDashboardController::class, 'nationalComparison'])
         ->name('filldart.analytic-dashboard.national-comparison');
 });
-
 
 
 Route::prefix('school')->group(function(){  
@@ -505,3 +504,4 @@ Route::get('/auth/google/confirm', [LoginController::class, 'confirmGoogleRegist
 Route::post('/auth/google/register', [LoginController::class, 'registerGoogleParent'])->name('google.register');
 
 Route::get('/guest-home',[GuestController::class, 'home'])->name('guest.home');
+Route::post('/guest/student-mapping', [GuestController::class, 'guestStudentMapping'])->name('guest.student.mapping');

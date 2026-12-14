@@ -13,7 +13,7 @@ class NationalHealthDistributionApi
     /**
      * Path of the API on the CISCE host; the host comes from services.cisce.base_url (CISCE_API_BASE_URL).
      */
-    private const ENDPOINT_PATH = '/api/states-fitness-data';    //health bell curve
+    private const ENDPOINT_PATH = '/api/states-fitness-data';
 
     private const CACHE_KEY = 'analytics-dashboard.national-health-distribution';
 
@@ -76,7 +76,7 @@ class NationalHealthDistributionApi
         $response = Http::timeout(self::TIMEOUT_SECONDS)
             ->withOptions(['verify' => false])
             ->withHeaders(['Authorization' => 'Bearer '.config('services.cisce.token')])
-            ->get(self::ENDPOINT);
+            ->get(config('services.cisce.base_url').self::ENDPOINT_PATH);
 
         if (! $response->successful()) {
             throw new RuntimeException('The API returned HTTP '.$response->status().'.');

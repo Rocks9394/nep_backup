@@ -488,16 +488,14 @@ class AssessorAppController extends Controller
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
 
-			return view('assessor.input-form.long_jump1', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.long_jump', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 			
 		}elseif($skillReport->skill_name == 'High Jump')
 		{  
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
 			
-			die('---High Jump---');			
-			
-			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
+			return view('assessor.input-form.high_jump', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
 		elseif($skillReport->skill_name == 'Triathlon')
 		{  
@@ -874,6 +872,8 @@ class AssessorAppController extends Controller
 		
 		$alldata = $request->all();
 		$userId  = \Auth::id();
+		
+		
 			
 		if(Session::get('SelectSchoolId'))
 		{	
@@ -890,6 +890,16 @@ class AssessorAppController extends Controller
 			$SchoolId = $SchoolTrainers[0]->id;
 		  	
 		}
+		
+		if($alldata['skillReportId'] == 71)
+		{
+			$alldata['total_push_up'] = ($alldata['total_push_up']/100);
+			
+		}
+		
+		echo "<pre>";
+		print_r($alldata);
+		die('--check the value---');
 		
 		
 		$TermMasterId =  $this->getTermId($SchoolId);

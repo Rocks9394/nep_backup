@@ -13,7 +13,9 @@ class NationalFitnessDistributionApi
     /**
      * Path of the API on the CISCE host; the host comes from services.cisce.base_url (CISCE_API_BASE_URL).
      */
-    private const ENDPOINT_PATH = '/api/national-fitness-data';   //fitness bell curve
+    private const ENDPOINT_PATH = '/api/national-fitness-data';
+
+    private const CACHE_KEY_PREFIX = 'analytics-dashboard.national-fitness-distribution.';
 
     /**
      * The cached distribution is fresh for an hour, then served stale for up to a day
@@ -86,7 +88,7 @@ class NationalFitnessDistributionApi
         $response = Http::timeout(self::TIMEOUT_SECONDS)
             ->withOptions(['verify' => false])
             ->withHeaders(['Authorization' => 'Bearer '.config('services.cisce.token')])
-            ->get(self::ENDPOINT, $query);
+            ->get(config('services.cisce.base_url').self::ENDPOINT_PATH, $query);
 
         if (! $response->successful()) {
             throw new RuntimeException('The API returned HTTP '.$response->status().'.');
