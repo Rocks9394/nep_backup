@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Confirm Parent Registration</title>
+    <title>Confirm Registration - GoForFit</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -14,7 +15,8 @@
 
 <div class="container min-vh-100 d-flex align-items-center justify-content-center">
 
-    <div class="card shadow-sm border-0 p-4" style="max-width: 450px; width: 100%;">
+    <div class="card shadow-sm border-0 p-4"
+         style="max-width: 450px; width: 100%;">
 
         <div class="text-center mb-4">
 
@@ -34,10 +36,6 @@
                 {{ $googleUser['email'] }}
             </p>
 
-            <span class="badge bg-primary mt-2">
-                Parent Account
-            </span>
-
         </div>
 
         @if(session('status') === 'error')
@@ -46,16 +44,45 @@
             </div>
         @endif
 
-        <p class="text-center">
-            Would you like to create a Parent account using this Google account?
-        </p>
+        @if($errors->any())
+            <div class="alert alert-danger">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
         <form action="{{ route('google.register') }}" method="POST">
+
             @csrf
 
+            <div class="mb-4">
+
+                <label for="role_id" class="form-label fw-semibold">
+                    Select Account Type
+                </label>
+
+                <select name="role_id"
+                        id="role_id"
+                        class="form-select"
+                        required>
+
+                    <option value="">Choose Account Type</option>
+
+                    <option value="3" {{ old('role_id') == 3 ? 'selected' : '' }}>
+                        Trainer
+                    </option>
+
+                    <option value="10" {{ old('role_id') == 10 ? 'selected' : '' }}>
+                        Parent / Guest
+                    </option>
+
+                </select>
+
+            </div>
+
             <button type="submit" class="btn btn-primary w-100 mb-2">
-                Yes, Create My Account
+                Create My Account
             </button>
+
         </form>
 
         <a href="{{ route('login') }}"

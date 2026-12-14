@@ -254,10 +254,9 @@
                     <a href="<?php echo e(route ('trainer.cwsn.status')); ?>" class="box"><div>
                         <img class="img-fluid" alt="" src="<?php echo e(asset('uploads/icons/hc_test-status.svg')); ?>"></div><span>CWSN Summary <br> (Class-5 & Above)</span></a>
                 </div>
-            <?php endif; ?>
+            <?php elseif(Auth::user()->role_id == '4'): ?>
 
-            <!-- School Dashboard -->
-            <?php if(Auth::user()->role_id == '4'): ?>
+                <!-- School Dashboard -->
                 <!-- A. SETTING UP -->
                 <div>
                     <a href="<?php echo e(route('schoolDashboard')); ?>" class="box"><div><img class="img-fluid" alt="" src="<?php echo e(asset('uploads/icons/Dashboard.svg')); ?>"></div><span>Dashboard</span></a>
@@ -359,6 +358,27 @@
                 </div>
 
                 
+
+            <?php else: ?>
+                <div>
+                    <a href="<?php echo e(route('learn.sports')); ?>" class="box">
+                        <div><img class="img-fluid" alt="" src="<?php echo e(asset('uploads/icons/Learn-Sports.svg')); ?>"></div>
+                        <span>Learn Sports</span>
+                    </a>
+                </div>
+                <div>
+                    <a href="<?php echo e(route('getactive')); ?>" class="box">
+                        <div><img class="img-fluid" alt="" src="<?php echo e(asset('uploads/icons/Get-Active.svg')); ?>"></div>
+                        <span>Get Active</span>
+                    </a>
+                </div>
+                <div>
+                    <a href="<?php echo e(route('test.videos')); ?>" class="box">
+                        <div><img class="img-fluid" alt="" src="<?php echo e(asset('uploads/icons/test-demo.svg')); ?>"></div>
+                        <span>Battery of Tests</span>
+                    </a>
+                </div>
+
             <?php endif; ?>
 
             

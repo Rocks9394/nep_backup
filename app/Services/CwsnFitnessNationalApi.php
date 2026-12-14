@@ -17,7 +17,10 @@ class CwsnFitnessNationalApi
      */
     public const TEST_IDS = [29, 30, 32, 35, 36, 37, 43, 44, 45, 46, 47, 48, 49, 55, 56, 57, 58];
 
-    private const ENDPOINT = 'https://active.cisce.org/api/national-cwsn-fitness-data';
+    /**
+     * Path of the API on the CISCE host; the host comes from services.cisce.base_url (CISCE_API_BASE_URL).
+     */
+    private const ENDPOINT_PATH = '/api/national-cwsn-fitness-data';
 
     private const CACHE_KEY_PREFIX = 'analytics-dashboard.national-cwsn-fitness-summary.';
 

@@ -354,7 +354,6 @@ class LoginController extends Controller
 	}
 
 	public function handleGoogleCallback(){
-
 		try {
 			$googleUser = Socialite::driver('google')->user();
 
@@ -393,7 +392,6 @@ class LoginController extends Controller
 			// Check existing account
 			$user = User::where('email', $email)->first();
 
-			// Existing account
 			if ($user) {
 
 				if ($user->status != 1) {
@@ -403,7 +401,7 @@ class LoginController extends Controller
 					]);
 				}
 
-				// Allow only existing roles 3 and 10
+				// Allow only Trainer and Guest/Parent
 				if (!in_array((int) $user->role_id, [3, 10])) {
 					return redirect()->route('login')->with([
 						'status' => 'error',
@@ -412,8 +410,10 @@ class LoginController extends Controller
 				}
 
 				// Check Google account linking
-				if ($user->google_id &&
-					$user->google_id !== $googleUser->getId()) {
+				if (
+					$user->google_id &&
+					$user->google_id !== $googleUser->getId()
+				) {
 					return redirect()->route('login')->with([
 						'status' => 'error',
 						'msg' => 'This email is linked to another Google account.'
@@ -431,24 +431,18 @@ class LoginController extends Controller
 
 				Helper::auditLog('login', 'Google');
 
+				// Trainer
 				if ((int) $user->role_id === 3) {
 					return redirect()->route('filldart.dashboard');
 				}
 
+				// Guest / Parent
 				if ((int) $user->role_id === 10) {
-					return "Hello " . $name;
-					// return redirect()->route('guest.home');
+					return redirect()->route('guest.home');
 				}
-
-				return redirect()->route('login')
-					->with('status', 'success')
-					->with('msg', 'Welcome Parent!');
-
 			}
 
-			// New user: Do NOT create account yet.
-			// Store Google details temporarily in session.
-
+			// New user: Store details temporarily
 			session([
 				'pending_google_parent' => [
 					'google_id' => $googleUser->getId(),
@@ -488,14 +482,19 @@ class LoginController extends Controller
 			return redirect()->route('login');
 		}
 
+		// Validate selected role
+		$validated = $request->validate([
+			'role_id' => 'required|in:3,10'
+		]);
+
 		try {
-			$existingUser = User::where('email', $googleUser['email'])
-				->orWhere('google_id', $googleUser['google_id'])
-				->first();
+
+			// Recheck email to prevent duplicate registration
+			$existingUser = User::where('email', $googleUser['email'])->first();
 
 			if ($existingUser) {
 
-				if ((int) $existingUser->role_id !== 10) {
+				if (!in_array((int) $existingUser->role_id, [3, 10])) {
 					session()->forget('pending_google_parent');
 
 					return redirect()->route('login')->with([
@@ -511,44 +510,78 @@ class LoginController extends Controller
 					]);
 				}
 
-				// Login existing Parent
+				if (
+					$existingUser->google_id &&
+					$existingUser->google_id !== $googleUser['google_id']
+				) {
+					return redirect()->route('login')->with([
+						'status' => 'error',
+						'msg' => 'This email is linked to another Google account.'
+					]);
+				}
+
+				if (!$existingUser->google_id) {
+					$existingUser->google_id = $googleUser['google_id'];
+					$existingUser->email_verified_at = now();
+					$existingUser->save();
+				}
+
 				Auth::login($existingUser);
 
 				$request->session()->regenerate();
 
 				session()->forget('pending_google_parent');
 
-				// return redirect()->route('guest.home');
-				return "Hello " . $name;
+				// Redirect according to existing account role
+				if ((int) $existingUser->role_id === 3) {
+					return redirect()->route('filldart.dashboard');
+				}
 
+				return redirect()->route('guest.home');
 			}
 
-			// Create new Parent account
+			// Check whether Google ID is already linked to another account
+			$googleIdExists = User::where(
+				'google_id',
+				$googleUser['google_id']
+			)->exists();
+
+			if ($googleIdExists) {
+				return redirect()->route('login')->with([
+					'status' => 'error',
+					'msg' => 'This Google account is already registered.'
+				]);
+			}
+
+			// Create account according to selected role
 			$user = User::create([
 				'name' => $googleUser['name'],
 				'email' => $googleUser['email'],
 				'google_id' => $googleUser['google_id'],
 				'password' => Hash::make(Str::random(64)),
-				'role_id' => 10,
+				'role_id' => (int) $validated['role_id'],
 				'status' => 1,
 				'email_verified_at' => now(),
 			]);
 
-			// Login newly registered Parent
 			Auth::login($user);
 
 			$request->session()->regenerate();
 
 			session()->forget('pending_google_parent');
 
-			Helper::auditLog('register', 'Google-Parent');
+			Helper::auditLog('register', 'Google');
 
-			// return redirect()->route('guest.home');
-			return "Hello " . $name;
+			// Redirect according to selected role
+			if ((int) $user->role_id === 3) {
+				return redirect()->route('filldart.dashboard');
+			}
+
+			return redirect()->route('guest.home');
 
 		} catch (\Throwable $e) {
 
-			Log::error('Google Parent Registration Error: ' . $e->getMessage());
+			Log::error('Google Registration Error: ' . $e->getMessage());
 
 			return redirect()->route('google.confirm')->with([
 				'status' => 'error',

@@ -289,6 +289,7 @@ class Helper
 					break;
 
 				case 9:
+				case 10:
 					$SchoolDetails = null;
 					break;
 				default:

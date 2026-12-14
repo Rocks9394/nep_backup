@@ -110,13 +110,20 @@
         <div class="container d-flex justify-content-between w-100">
             <div class="ms-5 ml-sm-0">
             <!-- Left Logo -->
-            @php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  @endphp
+            @php  
+                $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();
+                $currentUser = auth()->guard('web')->user();
+            @endphp
 
             @if(!empty($SchoolDetails))
                 @if($SchoolDetails->logo)
                     @if(auth()->guard('sstudent')->check())
                     <a href="{{ route('student.dashboard') }}"></a>
                         <img src="{{ asset('assets/uploads/logos/' . $SchoolDetails->logo) }}" style="height:42px; padding:0;">
+                    </a>
+                    @elseif($currentUser && (int) $currentUser->role_id === 10)
+                    <a href="{{ route('guest.home') }}">
+                        <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" style="height:42px; padding:0;">
                     </a>
                     @else
                     <a href="{{ route('filldart.dashboard') }}">
@@ -133,6 +140,10 @@
             @if(auth()->guard('sstudent')->check())
                 <a class="navbar-brand logo d-md-block d-none" href="{{ route('student.dashboard') }}">
                     <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" class="d-inline-block align-top" alt="student">
+                </a>
+            @elseif($currentUser && (int) $currentUser->role_id === 10)
+                <a href="{{ route('guest.home') }}">
+                    <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" class="d-inline-block align-top" alt="guest">
                 </a>
             @else
                 <a class="navbar-brand logo d-md-block d-none" href="{{ route('filldart.dashboard') }}">

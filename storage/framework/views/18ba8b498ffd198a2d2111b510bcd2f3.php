@@ -110,13 +110,20 @@
         <div class="container d-flex justify-content-between w-100">
             <div class="ms-5 ml-sm-0">
             <!-- Left Logo -->
-            <?php  $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();  ?>
+            <?php  
+                $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();
+                $currentUser = auth()->guard('web')->user();
+            ?>
 
             <?php if(!empty($SchoolDetails)): ?>
                 <?php if($SchoolDetails->logo): ?>
                     <?php if(auth()->guard('sstudent')->check()): ?>
                     <a href="<?php echo e(route('student.dashboard')); ?>"></a>
                         <img src="<?php echo e(asset('assets/uploads/logos/' . $SchoolDetails->logo)); ?>" style="height:42px; padding:0;">
+                    </a>
+                    <?php elseif($currentUser && (int) $currentUser->role_id === 10): ?>
+                    <a href="<?php echo e(route('guest.home')); ?>">
+                        <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" style="height:42px; padding:0;">
                     </a>
                     <?php else: ?>
                     <a href="<?php echo e(route('filldart.dashboard')); ?>">
@@ -133,6 +140,10 @@
             <?php if(auth()->guard('sstudent')->check()): ?>
                 <a class="navbar-brand logo d-md-block d-none" href="<?php echo e(route('student.dashboard')); ?>">
                     <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" class="d-inline-block align-top" alt="student">
+                </a>
+            <?php elseif($currentUser && (int) $currentUser->role_id === 10): ?>
+                <a href="<?php echo e(route('guest.home')); ?>">
+                    <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" class="d-inline-block align-top" alt="guest">
                 </a>
             <?php else: ?>
                 <a class="navbar-brand logo d-md-block d-none" href="<?php echo e(route('filldart.dashboard')); ?>">

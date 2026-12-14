@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\PasswordRecoveryControlller;
 use App\Http\Controllers\AnalyticsDashboardController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\GuestController;
 
 
 use App\Services\EmailVerification\EmailVerificationService;
@@ -493,22 +494,14 @@ Route::get('/test-risk-analyzer', function (RiskAnalyzer $riskAnalyzer) {
 });
 
 
+/*
+* Google authentication: By Ashish
+* 14-Dec-2026
+*/
 
-Route::get('/auth/google/redirect', [
-    LoginController::class,
-    'redirectToGoogle'
-])->name('google.redirect');
+Route::get('/auth/google/redirect', [LoginController::class, 'redirectToGoogle'])->name('google.redirect');
+Route::get('/auth/google/callback', [LoginController::class, 'handleGoogleCallback'])->name('google.callback');
+Route::get('/auth/google/confirm', [LoginController::class, 'confirmGoogleRegistration'])->name('google.confirm');
+Route::post('/auth/google/register', [LoginController::class, 'registerGoogleParent'])->name('google.register');
 
-Route::get('/auth/google/callback', [
-    LoginController::class,
-    'handleGoogleCallback'
-])->name('google.callback');
-
-
-Route::get('/auth/google/confirm',
-    [LoginController::class, 'confirmGoogleRegistration']
-)->name('google.confirm');
-
-Route::post('/auth/google/register',
-    [LoginController::class, 'registerGoogleParent']
-)->name('google.register');
+Route::get('/guest-home',[GuestController::class, 'home'])->name('guest.home');

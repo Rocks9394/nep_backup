@@ -210,8 +210,7 @@ class AssessorAppController extends Controller
 
     public function FMSTypes($TestTypeId, $SeniorBMI = false) 
 	{
-		
-	
+			
 		$skillReport = DB::table('skill_reports')->select('id','skill_name','TestTypeMasterID')->where('TestTypeMasterID',$TestTypeId)->first();
 		
 		$skillTypes = DB::table('skill_types')->where('skill_report_id',$skillReport->id)->where('status', 1)->get();
@@ -469,8 +468,6 @@ class AssessorAppController extends Controller
 			
 			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}
-		
-		
 		elseif($skillReport->skill_name == 'Bow Hand Holding' || $skillReport->skill_name == 'Plank Test' ) 
 		{
 			$classes = $additionalClasses;
@@ -478,7 +475,6 @@ class AssessorAppController extends Controller
 			
 			return view('assessor.input-form.plate-tapping', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));	
 		}
-		
 		elseif($skillReport->skill_name == '60 m / 100 m / 200 m' || $skillReport->skill_name == '300 m / 400 m / 600 m' || $skillReport->skill_name == '800 m / 1500 m' || $skillReport->skill_name == 'Long Distances' || $skillReport->skill_name == '80 m Hurdles' || $skillReport->skill_name == 'Race Walk')
 		{  
 			$classes = $additionalClasses;
@@ -487,14 +483,13 @@ class AssessorAppController extends Controller
 			return view('assessor.input-form.athletic_60', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 			
 		}
-		elseif($skillReport->skill_name == 'Long Jump / Triple Jump')
+		elseif($skillReport->skill_name == 'Long Jump / Triple Jump' || $skillReport->skill_name == 'Shot Put' || $skillReport->skill_name == 'Javelin')
 		{  
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;
+
+			return view('assessor.input-form.long_jump1', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 			
-			die('---Long Jump / Triple Jump---');			
-			
-			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
 		}elseif($skillReport->skill_name == 'High Jump')
 		{  
 			$classes = $additionalClasses;
@@ -503,23 +498,8 @@ class AssessorAppController extends Controller
 			die('---High Jump---');			
 			
 			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}elseif($skillReport->skill_name == 'Shot Put')
-		{  
-			$classes = $additionalClasses;
-			$title = $skillReport->skill_name;
-			
-			die('---Shot Put---');			
-			
-			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}elseif($skillReport->skill_name == 'Javelin')
-		{  
-			$classes = $additionalClasses;
-			$title = $skillReport->skill_name;
-			
-			die('---Javelin---');			
-			
-			return view('assessor.input-form.strength', compact('title', 'skillTypes', 'skillReportId', 'TestTypeMasterID', 'classes', 'SchoolId'));
-		}elseif($skillReport->skill_name == 'Triathlon')
+		}
+		elseif($skillReport->skill_name == 'Triathlon')
 		{  
 			$classes = $additionalClasses;
 			$title = $skillReport->skill_name;

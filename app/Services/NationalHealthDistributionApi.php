@@ -10,7 +10,10 @@ use Throwable;
 
 class NationalHealthDistributionApi
 {
-    private const ENDPOINT = 'https://active.cisce.org/api/states-fitness-data';
+    /**
+     * Path of the API on the CISCE host; the host comes from services.cisce.base_url (CISCE_API_BASE_URL).
+     */
+    private const ENDPOINT_PATH = '/api/states-fitness-data';    //health bell curve
 
     private const CACHE_KEY = 'analytics-dashboard.national-health-distribution';
 

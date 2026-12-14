@@ -26,7 +26,7 @@ class Fitness365Controller extends Controller
         try {
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer '.env('CISCE_Bearer_TOKEN'),
-            ])->get('https://active.cisce.org/api/states-data');
+            ])->get(config('services.cisce.base_url').'/api/states-data');
 
             return $response->json();
         } catch (\Exception $e) {
@@ -43,7 +43,7 @@ class Fitness365Controller extends Controller
                 'verify' => false,
             ])->withHeaders([
                 'Authorization' => 'Bearer '.env('CISCE_Bearer_TOKEN'),
-            ])->get('https://active.cisce.org/api/states-fitness-data');
+            ])->get(config('services.cisce.base_url').'/api/states-fitness-data');
 
             return $response->json();
         } catch (\Exception $e) {
@@ -70,7 +70,7 @@ class Fitness365Controller extends Controller
                 'verify' => false,
             ])->withHeaders([
                 'Authorization' => 'Bearer '.env('CISCE_Bearer_TOKEN'),
-            ])->get('https://active.cisce.org/api/national-fitness-data', $query);
+            ])->get(config('services.cisce.base_url').'/api/national-fitness-data', $query);
 
             return $response->json();
         } catch (\Exception $e) {

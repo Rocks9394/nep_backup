@@ -10,9 +10,10 @@ use Throwable;
 
 class NationalFitnessDistributionApi
 {
-    private const ENDPOINT = 'https://active.cisce.org/api/national-fitness-data';
-
-    private const CACHE_KEY_PREFIX = 'analytics-dashboard.national-fitness-distribution.';
+    /**
+     * Path of the API on the CISCE host; the host comes from services.cisce.base_url (CISCE_API_BASE_URL).
+     */
+    private const ENDPOINT_PATH = '/api/national-fitness-data';   //fitness bell curve
 
     /**
      * The cached distribution is fresh for an hour, then served stale for up to a day
