@@ -121,10 +121,6 @@
                     <a href="{{ route('student.dashboard') }}"></a>
                         <img src="{{ asset('assets/uploads/logos/' . $SchoolDetails->logo) }}" style="height:42px; padding:0;">
                     </a>
-                    @elseif($currentUser && (int) $currentUser->role_id === 10)
-                    <a href="{{ route('guest.home') }}">
-                        <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" style="height:42px; padding:0;">
-                    </a>
                     @else
                     <a href="{{ route('filldart.dashboard') }}">
                         <img src="{{ asset('assets/uploads/logos/' . $SchoolDetails->logo) }}" style="height:42px; padding:0;">
@@ -133,6 +129,10 @@
                 @else
                     <p>School: {{ $SchoolDetails->school_name }} @if($SchoolDetails->school_code)| {{ $SchoolDetails->school_code }}@endif</p>
                 @endif
+                @else
+                <a href="{{ route('guest.home') }}">
+                    <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" style="height:42px; padding:0;">
+                </a>
             @endif
             </div>
 
@@ -141,8 +141,8 @@
                 <a class="navbar-brand logo d-md-block d-none" href="{{ route('student.dashboard') }}">
                     <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" class="d-inline-block align-top" alt="student">
                 </a>
-            @elseif($currentUser && (int) $currentUser->role_id === 10)
-                <a href="{{ route('guest.home') }}">
+            @elseif($currentUser && $currentUser->role_id === 10)
+                <a class="navbar-brand logo d-md-block d-none" href="{{ route('guest.home') }}">
                     <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" class="d-inline-block align-top" alt="guest">
                 </a>
             @else
@@ -215,7 +215,7 @@
                                             @if(Auth::user()->role_id == '4' && Auth::user()->id == '974')
                                              <a class="dropdown-item" href="{{ route('password.change')}}"> {{ __('Change Password') }} </a>
                                             @endif
-                                        @else
+                                        @elseif(Auth::user()->role_id == '3')
                                         <a class="dropdown-item" href="{{ url('editprofile') }}">
                                             {{ __('Edit Profile') }}
                                         </a>
