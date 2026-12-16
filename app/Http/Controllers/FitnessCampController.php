@@ -273,7 +273,7 @@ class FitnessCampController extends Controller
         $academicYear = ($month >= 4)
             ? $year.'-'.($year + 1)
             : ($year - 1).'-'.$year;
-            
+
         $students = DB::table('students as s')
             ->join('custom_classes as cc', 'cc.id', '=', 's.custom_class_id')
             ->join('class as c', 'c.id', '=', 'cc.class_id')

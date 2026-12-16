@@ -874,7 +874,6 @@ class AssessorAppController extends Controller
 		$userId  = \Auth::id();
 		
 		
-			
 		if(Session::get('SelectSchoolId'))
 		{	
 			$SchoolId = Session::get('SelectSchoolId');
@@ -897,11 +896,7 @@ class AssessorAppController extends Controller
 			
 		}
 		
-		echo "<pre>";
-		print_r($alldata);
-		die('--check the value---');
-		
-		
+	
 		$TermMasterId =  $this->getTermId($SchoolId);
 		
 		if($alldata['total_push_up'] !='' && $alldata['student_id'] !='') {
