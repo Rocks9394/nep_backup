@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Sstudent;
@@ -349,13 +351,35 @@ class LoginController extends Controller
 
 
 	// Login with google 
-	public function redirectToGoogle(){
+	public function redirectToGoogle(Request $request): RedirectResponse
+	{
+		$selectedRoleId = $request->query('role_id');
+
+		if (!in_array($selectedRoleId, [3, 10, '3', '10'], true)) {
+			return redirect()->route('login')->with([
+				'status' => 'error',
+				'msg' => 'Please select Trainer or Guest before continuing with Google.'
+			]);
+		}
+
+		$request->session()->forget('pending_google_parent');
+		$request->session()->put('google_login_role_id', (int) $selectedRoleId);
+
 		return Socialite::driver('google')->redirect();
 	}
 
-	public function handleGoogleCallback(){
+	public function handleGoogleCallback(Request $request): RedirectResponse
+	{
 		try {
 			$googleUser = Socialite::driver('google')->user();
+			$selectedRoleId = (int) $request->session()->pull('google_login_role_id');
+
+			if (!in_array($selectedRoleId, [3, 10], true)) {
+				return redirect()->route('login')->with([
+					'status' => 'error',
+					'msg' => 'Please select Trainer or Guest before continuing with Google.'
+				]);
+			}
 
 			$email = strtolower(trim($googleUser->getEmail()));
 
@@ -393,19 +417,17 @@ class LoginController extends Controller
 			$user = User::where('email', $email)->first();
 
 			if ($user) {
+				if ((int) $user->role_id !== $selectedRoleId) {
+					return redirect()->route('login')->with([
+						'status' => 'error',
+						'msg' => 'This email is registered with a different account type. Please select the matching role.'
+					]);
+				}
 
 				if ($user->status != 1) {
 					return redirect()->route('login')->with([
 						'status' => 'error',
 						'msg' => 'Google account is inactive.'
-					]);
-				}
-
-				// Allow only Trainer and Guest/Parent
-				if (!in_array((int) $user->role_id, [3, 10])) {
-					return redirect()->route('login')->with([
-						'status' => 'error',
-						'msg' => 'Google login is not allowed for this account.'
 					]);
 				}
 
@@ -437,7 +459,7 @@ class LoginController extends Controller
 				}
 
 				// Guest / Parent
-				if ((int) $user->role_id === 10) {
+				if ($selectedRoleId === 10) {
 					return redirect()->route('guest.home');
 				}
 			}
@@ -448,6 +470,7 @@ class LoginController extends Controller
 					'google_id' => $googleUser->getId(),
 					'name' => $name,
 					'email' => $email,
+					'role_id' => $selectedRoleId,
 				]
 			]);
 
@@ -455,6 +478,7 @@ class LoginController extends Controller
 
 		} catch (\Throwable $e) {
 
+			$request->session()->forget('google_login_role_id');
 			Log::error('Google Login Error: ' . $e->getMessage());
 
 			return redirect()->route('login')->with([
@@ -464,28 +488,38 @@ class LoginController extends Controller
 		}
 	}
 
-	public function confirmGoogleRegistration(){
+	public function confirmGoogleRegistration(): View|RedirectResponse
+	{
 		$googleUser = session('pending_google_parent');
 
-		if (!$googleUser) {
+		if (!$googleUser || !in_array((int) ($googleUser['role_id'] ?? 0), [3, 10], true)) {
 			return redirect()->route('login');
 		}
 
-		return view('auth.google-confirm', compact('googleUser'));
+		$selectedRoleName = (int) $googleUser['role_id'] === 3 ? 'Trainer' : 'Guest';
+
+		return view('auth.google-confirm', compact('googleUser', 'selectedRoleName'));
 	}
 
 
-	public function registerGoogleParent(Request $request){
+	public function registerGoogleParent(Request $request): RedirectResponse
+	{
 		$googleUser = session('pending_google_parent');
 
 		if (!$googleUser) {
 			return redirect()->route('login');
 		}
 
-		// Validate selected role
-		$validated = $request->validate([
-			'role_id' => 'required|in:3,10'
-		]);
+		$selectedRoleId = (int) ($googleUser['role_id'] ?? 0);
+
+		if (!in_array($selectedRoleId, [3, 10], true)) {
+			$request->session()->forget('pending_google_parent');
+
+			return redirect()->route('login')->with([
+				'status' => 'error',
+				'msg' => 'Please select Trainer or Guest before continuing with Google.'
+			]);
+		}
 
 		try {
 
@@ -493,13 +527,12 @@ class LoginController extends Controller
 			$existingUser = User::where('email', $googleUser['email'])->first();
 
 			if ($existingUser) {
-
-				if (!in_array((int) $existingUser->role_id, [3, 10])) {
+				if ((int) $existingUser->role_id !== $selectedRoleId) {
 					session()->forget('pending_google_parent');
 
 					return redirect()->route('login')->with([
 						'status' => 'error',
-						'msg' => 'This email is already registered with another account.'
+						'msg' => 'This email is registered with a different account type. Please select the matching role.'
 					]);
 				}
 
@@ -553,18 +586,18 @@ class LoginController extends Controller
 				]);
 			}
 			
-			// Create account according to selected role
+			// Create account using the role selected before Google sign-in.
 			$user = User::create([
 				'name' => $googleUser['name'],
 				'email' => $googleUser['email'],
 				'google_id' => $googleUser['google_id'],
 				'password' => Hash::make(Str::random(64)),
-				'role_id' => (int) $validated['role_id'],
+				'role_id' => $selectedRoleId,
 				'status' => 1,
 				'email_verified_at' => now(),
 			]);
 
-			if ((int) $validated['role_id'] === 3) {
+			if ($selectedRoleId === 3) {
 				$serial = str_pad($user->id, 7, '0', STR_PAD_LEFT);
 				$self_registrationId = 'GFFT' . $serial;
 				$user->update([
@@ -583,7 +616,7 @@ class LoginController extends Controller
 			Helper::auditLog('register', 'Google');
 
 			// Redirect according to selected role
-			if ((int) $user->role_id === 3) {
+			if ($selectedRoleId === 3) {
 				return redirect()->route('filldart.dashboard');
 			}
 

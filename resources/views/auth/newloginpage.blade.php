@@ -860,6 +860,7 @@
                             <option value="School">School</option>
                             <option value="Trainer">Trainer</option>
                             <option value="Parent">Parent</option>
+                            {{--<option value="Guest">Guest</option> --}}
                         </select>
                     </div>
                 </div>
@@ -1001,7 +1002,9 @@
 
                 <div class="auth-divider" aria-hidden="true">OR</div>
 
-                <a href="{{ route('google.redirect') }}" class="btn-google">
+                <p id="google_role_error" class="error_message" role="alert" style="display: none;"></p>
+
+                <a href="{{ route('google.redirect') }}" id="googleLoginButton" class="btn-google">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path fill="#4285F4" d="M21.35 12.23c0-.74-.07-1.46-.19-2.14H12v4.05h5.24a4.48 4.48 0 0 1-1.94 2.94v2.75h3.14c1.84-1.69 2.91-4.19 2.91-7.6z"/>
                         <path fill="#34A853" d="M12 21.75c2.62 0 4.82-.87 6.43-2.35l-3.14-2.75c-.87.59-1.99.94-3.29.94-2.53 0-4.68-1.71-5.45-4.01H3.32v2.84A9.75 9.75 0 0 0 12 21.75z"/>
@@ -1069,6 +1072,8 @@
             }
 
             $(document).ready(function () {
+                const googleRedirectUrl = @json(route('google.redirect'));
+
                 // Restore previously selected option (default: School)
                 var savedOption = localStorage.getItem('selectedOption') || 'School';
 
@@ -1085,6 +1090,30 @@
                     $('.option_type').val(selected);
                     localStorage.setItem('selectedOption', selected);
                     toggleLoginFields(selected);
+                    $('#google_role_error').hide().text('');
+                });
+
+                $('#googleLoginButton').on('click', function (event) {
+                    var selectedLoginType = $('#login_type').val();
+                    var selectedRole = selectedLoginType === 'Trainer'
+                        ? '3'
+                        : selectedLoginType === 'Guest'
+                            ? '10'
+                            : '';
+                    var errorMessage = $('#google_role_error');
+
+                    if (!selectedRole) {
+                        event.preventDefault();
+                        errorMessage.text('Google authentication is available only for Trainer and Guest accounts.').show();
+                        return;
+                    }
+
+                    errorMessage.hide().text('');
+
+                    var googleUrl = new URL(googleRedirectUrl, window.location.origin);
+                    googleUrl.searchParams.set('role_id', selectedRole);
+                    window.location.href = googleUrl.toString();
+                    event.preventDefault();
                 });
             });
         })();

@@ -54,29 +54,8 @@
 
             @csrf
 
-            <div class="mb-4">
-
-                <label for="role_id" class="form-label fw-semibold">
-                    Select Account Type
-                </label>
-
-                <select name="role_id"
-                        id="role_id"
-                        class="form-select"
-                        required>
-
-                    <option value="">Choose Account Type</option>
-
-                    <option value="3" {{ old('role_id') == 3 ? 'selected' : '' }}>
-                        Trainer
-                    </option>
-
-                    <option value="10" {{ old('role_id') == 10 ? 'selected' : '' }}>
-                        Parent / Guest
-                    </option>
-
-                </select>
-
+            <div class="alert alert-info text-center mb-4">
+                Account type: <strong>{{ $selectedRoleName }}</strong>
             </div>
 
             <button type="submit" class="btn btn-primary w-100 mb-2">
