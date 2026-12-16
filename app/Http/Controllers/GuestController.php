@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Auth;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -38,10 +39,10 @@ class GuestController extends Controller
             )
             ->orderBy('s.student_name')
             ->get();
-        
-            // echo"<pre>";print_r($guestStudents);exit();
 
-        return view('guest.home', compact('title', 'guestStudents'));
+        // echo"<pre>";print_r($guestStudents);exit();
+
+        return view('fill-darts.guest-home', compact('title', 'guestStudents'));
     }
 
     public function guestStudentMapping(Request $request): JsonResponse
@@ -77,5 +78,125 @@ class GuestController extends Controller
             'success' => true,
             'message' => $alreadyMapped ? 'Student is already added.' : 'Student added successfully.',
         ]);
+    }
+
+    public function checkTrainerData(): JsonResponse
+    {
+        $user = Auth::guard('web')->user();
+        abort_unless($user instanceof User && (int) $user->role_id === 3, 403);
+
+        $missingFields = $this->missingTrainerProfileFields($user);
+
+        if ($missingFields !== []) {
+            return response()->json([
+                'message' => 'Please complete your Profile to request school mapping.',
+                'profile_url' => route('editprofile'),
+            ], 422);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function requestTrainerSchoolMapping(Request $request): JsonResponse
+    {
+        $user = Auth::guard('web')->user();
+        abort_unless($user instanceof User && (int) $user->role_id === 3, 403);
+
+        $missingFields = $this->missingTrainerProfileFields($user);
+
+        if ($missingFields !== []) {
+            return response()->json([
+                'message' => 'Please complete your Profile to request school mapping.',
+                'profile_url' => route('editprofile'),
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'school_id' => ['bail', 'required', 'integer', 'exists:schools,id'],
+        ]);
+
+        $existingMapping = DB::table('school_trainers')
+            ->where('trainer_id', $user->id)
+            ->where('school_id', $validated['school_id'])
+            ->first();
+
+        if ($existingMapping) {
+            $message = (int) $existingMapping->status === 1
+                ? 'You are already mapped to this school.'
+                : 'Your request to this school has already been submitted.';
+
+            return response()->json(['message' => $message], 409);
+        }
+
+        DB::table('school_trainers')->insert([
+            'trainer_id' => $user->id,
+            'school_id' => $validated['school_id'],
+            'status' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'mapped_on' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Your school mapping request has been submitted successfully.',
+        ]);
+    }
+
+    public function trainerSchoolMappingRequests(): JsonResponse
+    {
+        $user = Auth::guard('web')->user();
+        abort_unless($user instanceof User && (int) $user->role_id === 3, 403);
+
+        $requests = DB::table('school_trainers as st')
+            ->join('schools as s', 's.id', '=', 'st.school_id')
+            ->where('st.trainer_id', $user->id)
+            ->orderByDesc('st.created_at')
+            ->get([
+                's.school_name',
+                'st.status',
+                'st.created_at as requested_at',
+            ])
+            ->map(static fn (object $request): array => [
+                'school_name' => $request->school_name,
+                'status' => (int) $request->status === 1 ? 'Mapped' : 'Pending',
+                'requested_at' => $request->requested_at,
+            ]);
+
+        return response()->json(['requests' => $requests]);
+    }
+
+    private function missingTrainerProfileFields(User $user): array
+    {
+        $userMeta = DB::table('usermetas')
+            ->where('user_id', $user->id)
+            ->first();
+
+        $requiredFields = [
+            'Trainer name' => $user->name,
+            'Email' => $user->email,
+            'Phone' => $user->phone,
+            'Gender' => $userMeta?->gender,
+            'Date of birth' => $userMeta?->dob,
+            'Qualification' => $userMeta?->qualification,
+            'Region' => $userMeta?->region_id,
+            'State' => $userMeta?->state_id,
+            'District' => $userMeta?->district,
+            'City' => $userMeta?->city,
+        ];
+
+        $missingFields = [];
+
+        foreach ($requiredFields as $label => $value) {
+            if (blank($value)) {
+                $missingFields[] = $label;
+            }
+        }
+
+        if (! preg_match('/^\d{6}$/', (string) ($userMeta?->pincode ?? ''))) {
+            $missingFields[] = 'PIN code';
+        }
+
+        return $missingFields;
     }
 }

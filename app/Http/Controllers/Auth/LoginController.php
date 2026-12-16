@@ -552,7 +552,7 @@ class LoginController extends Controller
 					'msg' => 'This Google account is already registered.'
 				]);
 			}
-
+			
 			// Create account according to selected role
 			$user = User::create([
 				'name' => $googleUser['name'],
@@ -563,6 +563,16 @@ class LoginController extends Controller
 				'status' => 1,
 				'email_verified_at' => now(),
 			]);
+
+			if ((int) $validated['role_id'] === 3) {
+				$serial = str_pad($user->id, 7, '0', STR_PAD_LEFT);
+				$self_registrationId = 'GFFT' . $serial;
+				$user->update([
+					'self_registrationId' => $self_registrationId
+				]);
+			}
+
+
 
 			Auth::login($user);
 

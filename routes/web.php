@@ -505,3 +505,6 @@ Route::post('/auth/google/register', [LoginController::class, 'registerGooglePar
 
 Route::get('/guest-home',[GuestController::class, 'home'])->name('guest.home');
 Route::post('/guest/student-mapping', [GuestController::class, 'guestStudentMapping'])->name('guest.student.mapping');
+Route::post('/guest/trainer/check-data', [GuestController::class, 'checkTrainerData'])->name('guest.trainer.check-data');
+Route::post('/guest/trainer-school-mapping', [GuestController::class, 'requestTrainerSchoolMapping'])->name('guest.trainer.school-mapping');
+Route::get('/guest/trainer-school-mapping/requests', [GuestController::class, 'trainerSchoolMappingRequests'])->name('guest.trainer.school-mapping.requests');

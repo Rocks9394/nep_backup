@@ -831,10 +831,20 @@
             </div>
 
         </div>
-        @else
+        @elseif(!$hasSchools && Auth::user()->role_id == 3)
 
-        <div class="col pt-3 pb-4 mb-5 main-content">
-            <!-- <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" alt="Dashboard" class="w-100 h-100" style="object-fit: contain;"> -->
+        <div class="col pt-3 pb-4 mb-5 main-content position-relative">
+             @include('fill-darts.layouts.trainer-school-mapping')
+             
+            <div class="alert alert-warning text-center mt-4 position-absolute bottom-0 start-0 end-0">
+                <h4>No School Assigned</h4>
+                <p>Please contact your school administrator to activate your account.</p>
+            </div>
+            {{-- @elseif(!$getActiveTerm && Auth::user()->role_id == 3)
+                <div class="alert alert-warning text-center mt-4 fixed-bottom" >
+                <h4>No Active Terms</h4>
+                <p>Please contact your school administrator to update terms in profile section.</p>
+            </div> --}}
         </div>
 
         @endif
@@ -866,19 +876,6 @@
 </div>
 @endif
 
-
-@if(!$hasSchools && Auth::user()->role_id == 3)
-  <div class="alert alert-warning text-center mt-4 fixed-bottom" >
-    <h4>No School Assigned</h4>
-    <p>Please contact your school administrator to activate your account.</p>
-  </div>
-  	
-{{-- @elseif(!$getActiveTerm && Auth::user()->role_id == 3)
-	<div class="alert alert-warning text-center mt-4 fixed-bottom" >
-    <h4>No Active Terms</h4>
-    <p>Please contact your school administrator to update terms in profile section.</p>
-  </div> --}}
-@endif
 
 
 <!-- School Selection Modal -->

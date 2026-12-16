@@ -178,7 +178,7 @@
 
 <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
 
-<div class="col-auto sidebar pt-4 pb-4">
+<div class="col-auto sidebar pt-4 pb-4 h-100">
     <div class="mobile-sidebar-header">
         <span>Menu</span>
         <button type="button" class="mobile-sidebar-close" id="mobileSidebarClose" aria-label="Close menu">
