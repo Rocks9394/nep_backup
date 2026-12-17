@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ActivityDashboardDataService;
 use App\Services\AnalyticsDashboardDataService;
 use App\Services\CwsnFitnessNationalApi;
 use App\Services\NationalFitnessDistributionApi;
@@ -19,7 +20,10 @@ use RuntimeException;
 
 class AnalyticsDashboardController extends Controller
 {
-    public function __construct(private AnalyticsDashboardDataService $dashboardDataService) {}
+    public function __construct(
+        private AnalyticsDashboardDataService $dashboardDataService,
+        private ActivityDashboardDataService $activityDataService = new ActivityDashboardDataService,
+    ) {}
 
     /**
      * @var array<string, array{label: string, description: string, icon: string}>
@@ -57,8 +61,37 @@ class AnalyticsDashboardController extends Controller
         ],
         'geography' => [
             'label' => 'Geographic view',
-            'description' => 'Health indicator distribution by state and national benchmark.',
+            'description' => 'Health and fitness results by state and district.',
             'icon' => 'analytics-icon-map',
+        ],
+    ];
+
+    /**
+     * Pages of the Activity Analytics menu, a dashboard of its own beside Analytics. "overview" is its Dashboard,
+     * which shows every activity panel; the other pages show one panel each.
+     *
+     * @var array<string, array{label: string, description: string, icon: string}>
+     */
+    private const ACTIVITY_PAGES = [
+        'overview' => [
+            'label' => 'Dashboard',
+            'description' => 'P.E. sessions, attendance, trainers and recent activities for the selected academic year.',
+            'icon' => 'analytics-icon-grid',
+        ],
+        'classes' => [
+            'label' => 'Class sessions',
+            'description' => 'Students, sessions and attendance by class and section.',
+            'icon' => 'analytics-icon-users',
+        ],
+        'trainers' => [
+            'label' => 'Trainers',
+            'description' => 'Trainers with reported sessions and the days they were active.',
+            'icon' => 'analytics-icon-award',
+        ],
+        'recent' => [
+            'label' => 'Recent activities',
+            'description' => 'The latest activity reports by class.',
+            'icon' => 'analytics-icon-clock',
         ],
     ];
 
@@ -135,6 +168,24 @@ class AnalyticsDashboardController extends Controller
     }
 
     /**
+     * The Dashboard of the Activity Analytics menu.
+     */
+    public function activityIndex(): View|RedirectResponse
+    {
+        return $this->renderPage('overview', 'activity');
+    }
+
+    /**
+     * One page of the Activity Analytics menu: classes, trainers or recent.
+     */
+    public function activityShow(string $section): View|RedirectResponse
+    {
+        abort_unless(isset(self::ACTIVITY_PAGES[$section]) && $section !== 'overview', 404);
+
+        return $this->renderPage($section, 'activity');
+    }
+
+    /**
      * National L1–L7 fitness distribution from CISCE, for the fitness level chart.
      */
     public function nationalFitness(Request $request, NationalFitnessDistributionApi $nationalFitnessApi): JsonResponse
@@ -187,6 +238,20 @@ class AnalyticsDashboardController extends Controller
      * Once the rankings have been built, the national rates and ranks come from the combined GoForFit and CISCE totals;
      * until then the national rates come from the CISCE APIs, and there are no ranks.
      * It is loaded after the page so the dashboard never waits for the national APIs.
+     *
+     * This is the request to look for in the browser's Network tab on the analytic dashboard:
+     *   GET /analytic-dashboard/national-comparison?academic_year=2026-2027
+     *
+     * Steps:
+     * 1. Find the logged-in user's school (403 when there is none).
+     * 2. Has the year ever been ranked (a succeeded run in ranking_sync_runs)?
+     *    - No  → national_source "cisce": national rates from the CISCE APIs, rankings null, ranked_at null.
+     *    - Yes → national_source "combined": national rates from school_indicator_totals (SchoolRankingReader),
+     *            the school's saved ranks (looked up by its school code), and ranked_at = time of the last build.
+     * 3. Always include minimum_results, so the page can explain why a school has no rank.
+     *
+     * Example response (school 132905): national.health 31.7%, rankings.health 30.3% with ranks 483/723, 56/78, 3/7,
+     * ranked_at "2026-12-14T10:57:41+00:00", minimum_results {health: 100, fitness: 100, cwsn_fitness: 20}.
      */
     public function nationalComparison(
         Request $request,
@@ -226,6 +291,13 @@ class AnalyticsDashboardController extends Controller
     /**
      * The national share of results with normal BMI, at L5–L7 and (for CWSN) in HFZ, or null for an indicator whose API has no data.
      *
+     * Only used before the year's rankings have ever been built (see nationalComparison). It asks the CISCE APIs:
+     * - health:       the share of the 2nd BMI category (normal);
+     * - fitness:      the shares of L5 + L6 + L7 added up (positions 4–6 of the L1–L7 percentages);
+     * - cwsn_fitness: the HFZ share of all CWSN tests; when that API fails, it is logged and left null.
+     *
+     * Example: ['health' => ['percentage' => 31.2, 'sample_size' => 450000], 'fitness' => [...], 'cwsn_fitness' => null]
+     *
      * @return array{health: array{percentage: float, sample_size: int}|null, fitness: array{percentage: float, sample_size: int}|null, cwsn_fitness: array{percentage: float, sample_size: int}|null}
      */
     private function nationalRates(
@@ -257,9 +329,14 @@ class AnalyticsDashboardController extends Controller
         ];
     }
 
-    private function renderPage(string $section): View|RedirectResponse
+    /**
+     * Renders a page of the Analytics menu ($dashboard "analytics") or of the Activity Analytics menu ("activity").
+     * Both share the sidebar, the academic year picker and the page layout; each loads only its own data.
+     */
+    private function renderPage(string $section, string $dashboard = 'analytics'): View|RedirectResponse
     {
-        $activePage = self::PAGES[$section];
+        $isActivityDashboard = $dashboard === 'activity';
+        $activePage = $isActivityDashboard ? self::ACTIVITY_PAGES[$section] : self::PAGES[$section];
         $schoolDetails = $this->schoolDetailsForCurrentUser();
         $academicTerms = collect();
         $academicYears = collect();
@@ -299,15 +376,28 @@ class AnalyticsDashboardController extends Controller
             ->sortBy('term_start_date')
             ->values();
         $selectedTermIds = $selectedTerms->pluck('id')->all();
-        $dashboardData = $schoolDetails && $selectedAcademicYear
-            ? $this->dashboardDataService->forSchoolYear((int) $schoolDetails->id, $selectedAcademicYear, $selectedTerms)
-            : null;
         $termQuery = $selectedAcademicYear ? ['academic_year' => $selectedAcademicYear] : [];
-        $studentGroups = $this->studentGroupsToShow($dashboardData);
-        $chartsWithData = $this->chartsWithData($dashboardData, $studentGroups);
 
-        if (! $this->sectionIsShown($section, $studentGroups, $chartsWithData)) {
-            return redirect()->route('filldart.analytic-dashboard.preview', $termQuery);
+        if ($isActivityDashboard) {
+            $dashboardData = $schoolDetails && $selectedAcademicYear
+                ? ['activity' => $this->activityDataService->forSchoolYear(
+                    (int) $schoolDetails->id,
+                    $selectedAcademicYear,
+                    array_map('intval', $selectedTermIds)
+                )]
+                : null;
+            $studentGroups = $this->studentGroupsToShow(null);
+            $chartsWithData = $this->chartsWithData(null, $studentGroups);
+        } else {
+            $dashboardData = $schoolDetails && $selectedAcademicYear
+                ? $this->dashboardDataService->forSchoolYear((int) $schoolDetails->id, $selectedAcademicYear, $selectedTerms)
+                : null;
+            $studentGroups = $this->studentGroupsToShow($dashboardData);
+            $chartsWithData = $this->chartsWithData($dashboardData, $studentGroups);
+
+            if (! $this->sectionIsShown($section, $studentGroups, $chartsWithData)) {
+                return redirect()->route('filldart.analytic-dashboard.preview', $termQuery);
+            }
         }
 
         $analyticsMenu = [];
@@ -324,7 +414,22 @@ class AnalyticsDashboardController extends Controller
                 'url' => $key === 'overview'
                     ? route('filldart.analytic-dashboard.preview', $termQuery)
                     : route('filldart.analytic-dashboard.section', ['section' => $key] + $termQuery),
-                'active' => $key === $section,
+                'active' => ! $isActivityDashboard && $key === $section,
+                'badge' => null,
+                'target' => null,
+            ];
+        }
+
+        $activityMenu = [];
+
+        foreach (self::ACTIVITY_PAGES as $key => $page) {
+            $activityMenu[] = [
+                'label' => $page['label'],
+                'icon' => $page['icon'],
+                'url' => $key === 'overview'
+                    ? route('filldart.activity-dashboard', $termQuery)
+                    : route('filldart.activity-dashboard.section', ['section' => $key] + $termQuery),
+                'active' => $isActivityDashboard && $key === $section,
                 'badge' => null,
                 'target' => null,
             ];
@@ -332,10 +437,16 @@ class AnalyticsDashboardController extends Controller
 
         $menuGroups = [
             [
-                'label' => 'Analytics',
+                'label' => 'Fitness Analytics',
                 'aria_label' => 'Analytics sections',
                 'items' => $analyticsMenu,
-                'open' => true,
+                'open' => ! $isActivityDashboard,
+            ],
+            [
+                'label' => 'Activity Analytics',
+                'aria_label' => 'Activity analytics sections',
+                'items' => $activityMenu,
+                'open' => $isActivityDashboard,
             ],
         ];
         $canSeeAdminItems = in_array((int) auth()->id(), [974, 995], true);
@@ -370,7 +481,8 @@ class AnalyticsDashboardController extends Controller
 
         return view('fill-darts.analytic-dashboard', [
             'activePage' => $activePage,
-            'activeSection' => $section,
+            'activeSection' => $isActivityDashboard ? 'activity-'.$section : $section,
+            'isActivityDashboard' => $isActivityDashboard,
             'menuGroups' => $menuGroups,
             'schoolDetails' => $schoolDetails,
             'academicTerms' => $academicTerms,
@@ -378,7 +490,7 @@ class AnalyticsDashboardController extends Controller
             'selectedAcademicYear' => $selectedAcademicYear,
             'selectedTermIds' => $selectedTermIds,
             'dashboardData' => $dashboardData,
-            'showAllDashboardSections' => $section === 'overview',
+            'showAllDashboardSections' => ! $isActivityDashboard && $section === 'overview',
             'showNormalSections' => $studentGroups['normal'],
             'showCwsnSections' => $studentGroups['cwsn'],
             'chartsWithData' => $chartsWithData,
@@ -430,7 +542,7 @@ class AnalyticsDashboardController extends Controller
             'fitness_levels' => ($dashboardData['fitness_levels']['skills'] ?? []) !== [],
             'cwsn_fitness' => (int) ($dashboardData['cwsn']['test_results'] ?? 0) > 0 || ($dashboardData['cwsn']['categories'] ?? []) !== [],
             'class_performance' => ($dashboardData['class_performance'] ?? []) !== [],
-            'leaderboard' => ($dashboardData['leaderboard'] ?? []) !== [],
+            'leaderboard' => ($dashboardData['leaderboard']['groups'] ?? []) !== [],
             'ranking_health' => $schoolResults('health'),
             'ranking_fitness' => $studentGroups['normal'] && $schoolResults('fitness'),
             'ranking_cwsn_fitness' => $studentGroups['cwsn'] && $schoolResults('cwsn_fitness'),

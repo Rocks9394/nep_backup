@@ -6,11 +6,26 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Saves a site's per-school totals for an academic year in school_indicator_totals, replacing that site's previous ones.
+ * STAGE 3 of the school rankings: saves a site's per-school totals for an academic year in school_indicator_totals,
+ * replacing that site's previous ones.
+ *
+ * The table holds one row per school per academic year, with a "source" column (goforfit or cisce) and
+ * positive/total columns per indicator, e.g.:
+ *   2026-2027 | goforfit | 132905 | Navy Children School | North India | NI-I | health 160/528 | fitness 420/1666 | cwsn 0/0
  */
 class SchoolIndicatorTotalsStore
 {
     /**
+     * Deletes the year's rows of one source and inserts the new ones, in one transaction, and returns how many were saved.
+     *
+     * Because it all happens in one transaction, the table never shows half of the old and half of the new totals,
+     * and saving GoForFit's totals never touches CISCE's rows (or the other way round).
+     *
+     * Example: replace('2026-2027', 'goforfit', $totals, now()) → deletes the 2026-2027 goforfit rows,
+     *          inserts one row per school (500 per insert), returns e.g. 1100.
+     *
+     * @param  string  $source  goforfit or cisce
+     * @param  CarbonInterface  $generatedAt  when the totals were counted (saved in generated_at)
      * @param  iterable<array{school_code: string, school_name?: ?string, state?: ?string, district?: ?string, region?: ?string, zone?: ?string, health: array{positive: int, total: int}, fitness: array{positive: int, total: int}, cwsn_fitness: array{positive: int, total: int}}>  $schools
      */
     public function replace(string $academicYear, string $source, iterable $schools, CarbonInterface $generatedAt): int

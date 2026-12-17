@@ -15,6 +15,19 @@ use Illuminate\Support\Facades\DB;
  */
 class SchoolIndicatorTotalsController extends Controller
 {
+    /**
+     * Serves this site's saved totals (school_indicator_totals of this site's source), 1,000 schools per page at most.
+     * On CISCE this is what GoForFit's CisceSchoolIndicatorTotalsApi reads during rankings:build.
+     *
+     * Checks: 404 when RANKINGS_API_TOKEN is empty; 401 when the bearer token is wrong;
+     * 404 when no totals were saved for the year (run rankings:snapshot first). Limited to 60 calls a minute.
+     *
+     * Example: GET /api/school-indicator-totals?academic_year=2026-2027&page=1&per_page=1000
+     *   → {"academic_year": "2026-2027", "source": "cisce", "generated_at": "...",
+     *      "data": [{"school_code": "400123", "region": "...", "zone": "...",
+     *                "health": {"positive": 70, "total": 200}, "fitness": {...}, "cwsn_fitness": {...}}, ...],
+     *      "meta": {"page": 1, "per_page": 1000, "last_page": 2, "total_schools": 1850}}
+     */
     public function __invoke(Request $request): JsonResponse
     {
         $apiToken = (string) config('services.rankings.api_token');

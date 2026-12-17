@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Services\Rankings\SchoolIndicatorTotals;
+use App\Services\Rankings\StateIndicatorMap;
 use App\Traits\ReportHelperTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -40,6 +41,38 @@ class AnalyticsDashboardDataService
      * @var array<int, string>
      */
     private const CWSN_FITNESS_OUTCOME_ORDER = ['NI', 'AFZ', 'HFZ'];
+
+    /**
+     * The fewest fitness results a student needs to appear in the student toppers, so one lucky result can't top the list.
+     */
+    private const STUDENT_TOPPER_MINIMUM_RESULTS = 3;
+
+    /**
+     * How many students the school-level toppers list shows per student group.
+     */
+    private const STUDENT_TOPPER_SCHOOL_SIZE = 5;
+
+    /**
+     * How many tied top students a class shows at most.
+     */
+    private const STUDENT_TOPPER_CLASS_SIZE = 3;
+
+    /**
+     * How many top students the class detail view lists for one class.
+     */
+    private const CLASS_DETAIL_TOPPER_SIZE = 8;
+
+    /**
+     * BMI categories of the class detail view and the health result levels that make them up.
+     *
+     * @var array<string, array<int, string>>
+     */
+    private const BMI_CATEGORY_LEVELS = [
+        'Underweight' => ['UW', 'Very Lean'],
+        'Healthy' => ['N', 'Healthy Fitness Zone'],
+        'Overweight' => ['OW', 'Needs Improvement'],
+        'Obese' => ['OB', 'Health Risk'],
+    ];
 
     /**
      * CWSN-specific fitness test ids and their score columns in CwsnTestResultSummary.
@@ -81,6 +114,7 @@ class AnalyticsDashboardDataService
     public function __construct(
         private NationalHealthDistributionApi $nationalHealthDistributionApi,
         private SchoolIndicatorTotals $schoolIndicatorTotals = new SchoolIndicatorTotals,
+        private StateIndicatorMap $stateIndicatorMap = new StateIndicatorMap,
     ) {}
 
     /**
@@ -94,11 +128,9 @@ class AnalyticsDashboardDataService
      *     cwsn: array{assessed_students: int, enrolled_students: int, test_results: int, outcomes: array<string, float>, categories: array<int, array{key: string, name: string, outcomes: array<string, float>, outcome_counts: array<string, int>, sample_size: int, not_benchmarked: int}>, tests: array<string, array<int, array{name: string, percentage: float, outcomes: array<string, float>, outcome_counts: array<string, int>, sample_size: int, not_benchmarked: int, terms: array<int, array{label: string, percentage: float, sample_size: int}>}>>, fitness_test_options: array<int, array{id: int, name: string}>, profile: array{gender: array{boys: int, girls: int, other: int}, disability: array{categories: array<int, array{name: string, count: int, types: array<int, array{name: string, count: int}>}>, unmapped: int}}},
      *     class_performance: array<int, array{name: string, groups: array<string, array{health: ?float, fitness: ?float, health_level: string, fitness_level: string, health_counts: array<string, int>, fitness_counts: array<string, int>, health_students: int, fitness_students: int, healthy_students: int, fit_students: int, fitness_tests: array<int, array{counts: array<string, int>, students: int, complete_students: int, fit_students: int, change: ?float, students_change: ?float}>, enrolled_students: int, tested_students: int, complete_students: int, required_fitness_tests: ?int, healthy_students_change: ?float, fit_students_change: ?float, health_change: ?float, fitness_change: ?float}>}>,
      *     class_performance_summary: array{averages: array<string, array{health: ?float, fitness: ?float}>, fitness_tests: array<int, array{id: int, name: string}>, previous_term: ?string, current_term: ?string},
-     *     class_healthy_fit: array<int, array{name: string, groups: array<string, array{assessed: int, healthy_and_fit: int, healthy_only: int, fit_only: int}>}>,
-     *     leaderboard: array<int, array{id: int, name: string, class_name: string, group: string, health: ?float, fitness: ?float, health_level: string, fitness_level: string}>,
-     *     activity: array{sessions: int, trainers: int, unique_activities: int, present: int, absent: int, trainers_list: array<int, array{name: string, sessions: int, days_active: int}>, latest: array<int, array{date: string, activity: string, trainer: string, class_name: string, section: string, period: string}>, classes: array<int, array{name: string, section: string, students: int, boys: int, girls: int, sessions: int, present: int}>},
+     *     leaderboard: array{minimum_results: int, groups: array<string, array{eligible: int, school: array<int, array<string, mixed>>, classes: array<int, array<string, mixed>>}>},
      *     school_comparison: array{health: array{percentage: ?float, positive: int, sample_size: int}, fitness: array{percentage: ?float, positive: int, sample_size: int}, cwsn_fitness: array{percentage: ?float, positive: int, sample_size: int}},
-     *     geography: array{healthy_percentage: float, needs_improvement_percentage: float, health_risk_percentage: float, sample_size: int, states: array<int, array{name: string, healthy_percentage: float, sample_size: int}>}
+     *     geography: array{available: bool, updated_at: ?string, sources: array<string, int>, school_state: ?string, school_name: ?string, state_names: array<string, string>, minimum_schools: int, minimum_results: int, bands: array<int, int>, indicators: array<string, array<string, mixed>>}
      */
     public function forSchoolYear(int $schoolId, string $academicYear, Collection $terms): array
     {
@@ -517,6 +549,7 @@ class AnalyticsDashboardDataService
                 ->selectRaw('
                     s.id as student_id,
                     s.student_name,
+                    s.gender,
                     s.is_pwd,
                     s.class_id,
                     COALESCE(c.name, CONCAT("Class ", s.class_id)) as class_name,
@@ -525,31 +558,16 @@ class AnalyticsDashboardDataService
                     r.level,
                     COUNT(*) as result_count
                 ')
-                ->groupBy('s.id', 's.student_name', 's.is_pwd', 's.class_id', 'c.name', 'r.TermId', 'r.TestTypeID', 'r.level')
+                ->groupBy('s.id', 's.student_name', 's.gender', 's.is_pwd', 's.class_id', 'c.name', 'r.TermId', 'r.TestTypeID', 'r.level')
                 ->orderBy('s.class_id')
                 ->get();
         $classLevels = [];
         $classTestLevels = [];
-        $studentLevels = [];
         $classStudentLevels = [];
         $studentTakenTests = [];
         $studentHealthLevelsByTerm = [];
         $studentFitnessTestLevels = [];
-
-        foreach ($performanceRows as $row) {
-            $group = (string) $row->is_pwd === '1' ? 'cwsn' : 'normal';
-            $indicator = in_array((int) $row->test_id, [18, 33], true) ? 'health' : 'fitness';
-            $studentId = (int) $row->student_id;
-            $studentLevels[$studentId] ??= [
-                'id' => $studentId,
-                'name' => (string) $row->student_name,
-                'class_name' => (string) $row->class_name,
-                'group' => $group,
-                'levels' => [],
-            ];
-            $studentLevels[$studentId]['levels'][$indicator][$row->level] =
-                ($studentLevels[$studentId]['levels'][$indicator][$row->level] ?? 0) + (int) $row->result_count;
-        }
+        $studentGenders = [];
 
         $classRows = $this->classChartRows($performanceRows, $this->cwsnClassResultRows($schoolId, $termIds));
 
@@ -567,6 +585,7 @@ class AnalyticsDashboardDataService
                 'levels' => [],
             ];
             $studentTakenTests[$studentId][(int) $row->test_id] = true;
+            $studentGenders[$studentId] ??= $this->genderKey($row->gender ?? null);
 
             if ($row->level === null) {
                 continue;
@@ -613,13 +632,6 @@ class AnalyticsDashboardDataService
             $studentFitnessTestLevels,
             array_flip($termIds),
             $studentTakenTests
-        );
-        $classHealthyFitStudents = $this->buildClassHealthyFitStudents(
-            $classStudentLevels,
-            $studentHealthLevelsByTerm,
-            array_flip($termIds),
-            $studentTakenTests,
-            $classEnrolment
         );
 
         ['previous' => $previousClassTerm, 'current' => $currentClassTerm] = $this->selectComparisonTerms(
@@ -694,183 +706,20 @@ class AnalyticsDashboardDataService
             'current_term' => $hasClassTermComparison ? $this->comparisonTermLabel($currentClassTerm) : null,
         ];
 
-        $leaderboardCandidates = [];
+        $leaderboard = $this->buildStudentToppers(
+            $classStudentLevels,
+            $studentHealthLevelsByTerm,
+            array_flip($termIds),
+            array_column($classPerformance, 'name')
+        );
+        $classDetails = $this->buildClassDetails(
+            $classStudentLevels,
+            $studentHealthLevelsByTerm,
+            $studentGenders,
+            array_flip($termIds)
+        );
 
-        foreach ($studentLevels as $student) {
-            $scores = $this->summarizeLevels($student['levels']);
-            $leaderboardCandidates[] = [
-                'id' => $student['id'],
-                'name' => $student['name'],
-                'class_name' => $student['class_name'],
-                'group' => $student['group'],
-                'health' => $scores['health'],
-                'fitness' => $scores['fitness'],
-                'health_level' => $scores['health_level'],
-                'fitness_level' => $scores['fitness_level'],
-            ];
-        }
-
-        $leaderboardById = [];
-
-        foreach (['normal', 'cwsn'] as $group) {
-            foreach (['health', 'fitness'] as $indicator) {
-                $eligibleStudents = array_values(array_filter(
-                    $leaderboardCandidates,
-                    fn (array $student): bool => $student['group'] === $group && $student[$indicator] !== null
-                ));
-                usort($eligibleStudents, fn (array $first, array $second): int => (
-                    $second[$indicator] <=> $first[$indicator]
-                ) ?: strcasecmp($first['name'], $second['name']));
-
-                foreach (array_slice($eligibleStudents, 0, 5) as $student) {
-                    $leaderboardById[$student['id']] = $student;
-                }
-            }
-        }
-
-        $activitySummary = $termIds === []
-            ? (object) ['sessions' => 0, 'trainers' => 0, 'unique_activities' => 0, 'present' => 0, 'absent' => 0]
-            : DB::table('view_dart')
-                ->where('school_id', $schoolId)
-                ->whereIn('term_master_id', $termIds)
-                ->selectRaw('
-                    COUNT(*) as sessions,
-                    COUNT(DISTINCT trainer_id) as trainers,
-                    COUNT(DISTINCT activity_id) as unique_activities,
-                    COALESCE(SUM(present), 0) as present,
-                    COALESCE(SUM(absent), 0) as absent
-                ')
-                ->first();
-        $trainerRows = $termIds === []
-            ? collect()
-            : DB::table('view_dart as activity_record')
-                ->join('users as trainer', 'trainer.id', '=', 'activity_record.trainer_id')
-                ->where('activity_record.school_id', $schoolId)
-                ->whereIn('activity_record.term_master_id', $termIds)
-                ->selectRaw('trainer.name, COUNT(*) as sessions, COUNT(DISTINCT activity_record.date) as days_active')
-                ->groupBy('trainer.id', 'trainer.name')
-                ->orderByDesc('sessions')
-                ->limit(10)
-                ->get();
-        $latestActivities = $termIds === []
-            ? collect()
-            : DB::table('view_dart as activity_record')
-                ->leftJoin('users as trainer', 'trainer.id', '=', 'activity_record.trainer_id')
-                ->leftJoin('activity as activity_item', 'activity_item.id', '=', 'activity_record.activity_id')
-                ->leftJoin('custom_classes as custom_class', 'custom_class.id', '=', 'activity_record.custm_cls_id')
-                ->leftJoin('class as school_class', 'school_class.id', '=', 'custom_class.class_id')
-                ->where('activity_record.school_id', $schoolId)
-                ->whereIn('activity_record.term_master_id', $termIds)
-                ->orderByDesc('activity_record.date')
-                ->limit(5)
-                ->get([
-                    'activity_record.date',
-                    'activity_item.title as activity',
-                    'trainer.name as trainer',
-                    'school_class.name as class_name',
-                    'custom_class.section',
-                    'activity_record.period',
-                ]);
-        $classSummaryRows = DB::table('students as s')
-            ->leftJoin('custom_classes as custom_class', 'custom_class.id', '=', 's.custom_class_id')
-            ->leftJoin('class as school_class', 'school_class.id', '=', 's.class_id')
-            ->where('s.school_id', $schoolId)
-            ->where('s.academic_year', $academicYear)
-            ->whereIn('s.status', ['active', 'promoted'])
-            ->selectRaw("
-                s.class_id,
-                s.custom_class_id,
-                COALESCE(school_class.name, CONCAT('Class ', s.class_id)) as class_name,
-                COALESCE(custom_class.section, 'All sections') as section,
-                COUNT(*) as students,
-                SUM(CASE WHEN LOWER(s.gender) IN ('male', 'boy', 'boys') THEN 1 ELSE 0 END) as boys,
-                SUM(CASE WHEN LOWER(s.gender) IN ('female', 'girl', 'girls') THEN 1 ELSE 0 END) as girls
-            ")
-            ->groupBy('s.class_id', 's.custom_class_id', 'school_class.name', 'custom_class.section')
-            ->orderBy('s.class_id')
-            ->get();
-        $classSessionCounts = $termIds === []
-            ? collect()
-            : DB::table('view_dart')
-                ->where('school_id', $schoolId)
-                ->whereIn('term_master_id', $termIds)
-                ->selectRaw('custm_cls_id, COUNT(*) as sessions, COALESCE(SUM(present), 0) as present')
-                ->groupBy('custm_cls_id')
-                ->get()
-                ->keyBy('custm_cls_id');
-        $activityClasses = $classSummaryRows->map(function (object $class) use ($classSessionCounts): array {
-            $sessions = $classSessionCounts->get($class->custom_class_id);
-
-            return [
-                'name' => (string) $class->class_name,
-                'section' => (string) $class->section,
-                'students' => (int) $class->students,
-                'boys' => (int) $class->boys,
-                'girls' => (int) $class->girls,
-                'sessions' => (int) ($sessions->sessions ?? 0),
-                'present' => (int) ($sessions->present ?? 0),
-            ];
-        })->all();
-
-        $yearTermIds = DB::table('term_masters')
-            ->where('academic_year', $academicYear)
-            ->pluck('id')
-            ->map(fn ($id): int => (int) $id)
-            ->all();
-        $comparisonRows = $yearTermIds === []
-            ? collect()
-            : DB::table('SeniorTestResults as r')
-                ->join('students as s', 's.id', '=', 'r.StudentID')
-                ->join('schools as school', 'school.id', '=', 'r.SchoolID')
-                ->where('school.status', 1)
-                ->whereIn('r.TermId', $yearTermIds)
-                ->whereIn('r.TestTypeID', [16, 17, 18, 19, 20, 21, 22, 23, 33])
-                ->where('s.is_pwd', '0')
-                ->whereIn('r.level', ['UW', 'N', 'OW', 'OB', 'Very Lean', 'Healthy Fitness Zone', 'Needs Improvement', 'Health Risk', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'])
-                ->selectRaw('
-                    r.SchoolID as school_id,
-                    school.region,
-                    school.zonename,
-                    school.state,
-                    r.TestTypeID as test_id,
-                    r.level,
-                    COUNT(*) as result_count
-                ')
-                ->groupBy('r.SchoolID', 'school.region', 'school.zonename', 'school.state', 'r.TestTypeID', 'r.level')
-                ->get();
         $nationalHealthDistribution = $this->nationalHealthDistributionApi->fetchDistribution();
-        $stateHealthLevels = [];
-        $nationalHealthCounts = [
-            'healthy' => 0,
-            'needs_improvement' => 0,
-            'risk' => 0,
-            'total' => 0,
-        ];
-
-        foreach ($comparisonRows as $row) {
-            $testId = (int) $row->test_id;
-            $level = (string) $row->level;
-            $count = (int) $row->result_count;
-            $indicator = in_array($testId, [18, 33], true) ? 'health' : 'fitness';
-            $positive = $indicator === 'health'
-                ? in_array($level, ['N', 'Healthy Fitness Zone'], true)
-                : in_array($level, ['L5', 'L6', 'L7'], true);
-
-            if ($indicator === 'health') {
-                $riskCount = in_array($level, ['OB', 'Health Risk'], true) ? $count : 0;
-                $needsImprovementCount = in_array($level, ['UW', 'OW', 'Very Lean', 'Needs Improvement'], true) ? $count : 0;
-                $nationalHealthCounts['total'] += $count;
-                $nationalHealthCounts['healthy'] += $positive ? $count : 0;
-                $nationalHealthCounts['needs_improvement'] += $needsImprovementCount;
-                $nationalHealthCounts['risk'] += $riskCount;
-                if (filled($row->state)) {
-                    $stateHealthLevels[$row->state]['total'] = ($stateHealthLevels[$row->state]['total'] ?? 0) + $count;
-                    $stateHealthLevels[$row->state]['healthy'] =
-                        ($stateHealthLevels[$row->state]['healthy'] ?? 0) + ($positive ? $count : 0);
-                }
-            }
-        }
-
         $schoolTotals = $this->schoolIndicatorTotals->forAcademicYear($academicYear, $schoolId)[$schoolId] ?? null;
         $schoolComparison = [];
 
@@ -881,17 +730,12 @@ class AnalyticsDashboardDataService
             );
         }
 
-        $stateDistributions = [];
-
-        foreach ($stateHealthLevels as $state => $stateCounts) {
-            $stateDistributions[] = [
-                'name' => (string) $state,
-                'healthy_percentage' => $this->percentage((int) $stateCounts['healthy'], (int) $stateCounts['total']),
-                'sample_size' => (int) $stateCounts['total'],
-            ];
-        }
-        usort($stateDistributions, fn (array $first, array $second): int => $second['healthy_percentage'] <=> $first['healthy_percentage']);
-        $nationalHealthTotal = $nationalHealthCounts['total'];
+        $schoolLocation = DB::table('schools')->where('id', $schoolId)->first(['state', 'school_code']);
+        $stateMap = $this->stateIndicatorMap->forAcademicYear(
+            $academicYear,
+            $schoolLocation?->state,
+            $schoolLocation?->school_code
+        );
 
         return [
             'students' => [
@@ -953,37 +797,10 @@ class AnalyticsDashboardDataService
             ],
             'class_performance' => $classPerformance,
             'class_performance_summary' => $classPerformanceSummary,
-            'class_healthy_fit' => $classHealthyFitStudents,
-            'leaderboard' => array_values($leaderboardById),
-            'activity' => [
-                'sessions' => (int) $activitySummary->sessions,
-                'trainers' => (int) $activitySummary->trainers,
-                'unique_activities' => (int) $activitySummary->unique_activities,
-                'present' => (int) $activitySummary->present,
-                'absent' => (int) $activitySummary->absent,
-                'trainers_list' => $trainerRows->map(fn (object $trainer): array => [
-                    'name' => (string) $trainer->name,
-                    'sessions' => (int) $trainer->sessions,
-                    'days_active' => (int) $trainer->days_active,
-                ])->all(),
-                'latest' => $latestActivities->map(fn (object $activity): array => [
-                    'date' => (string) $activity->date,
-                    'activity' => (string) ($activity->activity ?? 'Activity'),
-                    'trainer' => (string) ($activity->trainer ?? '—'),
-                    'class_name' => (string) ($activity->class_name ?? '—'),
-                    'section' => (string) ($activity->section ?? '—'),
-                    'period' => (string) ($activity->period ?? '—'),
-                ])->all(),
-                'classes' => $activityClasses,
-            ],
+            'leaderboard' => $leaderboard,
+            'class_details' => $classDetails,
             'school_comparison' => $schoolComparison,
-            'geography' => [
-                'healthy_percentage' => $this->percentage($nationalHealthCounts['healthy'], $nationalHealthTotal),
-                'needs_improvement_percentage' => $this->percentage($nationalHealthCounts['needs_improvement'], $nationalHealthTotal),
-                'health_risk_percentage' => $this->percentage($nationalHealthCounts['risk'], $nationalHealthTotal),
-                'sample_size' => $nationalHealthTotal,
-                'states' => $stateDistributions,
-            ],
+            'geography' => $stateMap,
         ];
     }
 
@@ -1127,7 +944,7 @@ class AnalyticsDashboardDataService
             'Underweight' => ['UW', 'Very Lean'],
             'Healthy' => ['N', 'Healthy Fitness Zone'],
             'Overweight' => ['OW', 'Needs Improvement'],
-            'Health risk' => ['OB', 'Health Risk'],
+            'Obese' => ['OB', 'Health Risk'],
         ];
         $healthLevelsByGroup = ['all' => [], 'normal' => [], 'cwsn' => []];
         $healthTotalsByGroup = ['all' => [], 'normal' => [], 'cwsn' => []];
@@ -1262,7 +1079,29 @@ class AnalyticsDashboardDataService
             ];
         }
 
+        usort($classPerformance, fn (array $first, array $second): int => $this->classSortKey($first['name']) <=> $this->classSortKey($second['name']));
+
         return $classPerformance;
+    }
+
+    /**
+     * Where a class comes in school order: pre-primary classes first (Pre Nursery, Nursery, LKG, KG,
+     * UKG), then Class 1 to 12 by number, then any other class by name.
+     *
+     * @return array{0: int, 1: int, 2: string}
+     */
+    private function classSortKey(string $className): array
+    {
+        $normalisedName = strtolower((string) preg_replace('/[^a-z0-9]+/i', '', $className));
+        $preprimaryOrder = ['prenursery' => 0, 'nursery' => 1, 'lkg' => 2, 'kg' => 3, 'ukg' => 4];
+
+        if (isset($preprimaryOrder[$normalisedName])) {
+            return [0, $preprimaryOrder[$normalisedName], ''];
+        }
+
+        $grade = $this->classGrade($className);
+
+        return $grade === null ? [2, 0, strtolower($className)] : [1, $grade, ''];
     }
 
     /**
@@ -1469,6 +1308,7 @@ class AnalyticsDashboardDataService
                 $rows[] = (object) [
                     'student_id' => (int) $summary->student_id,
                     'student_name' => (string) $summary->student_name,
+                    'gender' => $summary->gender,
                     'is_pwd' => '1',
                     'class_id' => $summary->class_id,
                     'class_name' => (string) $summary->class_name,
@@ -1500,6 +1340,335 @@ class AnalyticsDashboardDataService
         $healthyResults = ($latestHealthLevels['N'] ?? 0) + ($latestHealthLevels['Healthy Fitness Zone'] ?? 0);
 
         return array_sum($latestHealthLevels) > 0 && $healthyResults * 2 >= array_sum($latestHealthLevels);
+    }
+
+    /**
+     * The school's top fit students, for the whole school and for each class, per student group.
+     *
+     * A student is scored by the share of their fitness results at L5–L7 (HFZ for CWSN). Only levels
+     * L1–L7 and the CWSN outcomes count, as in the class charts. Students with fewer than
+     * STUDENT_TOPPER_MINIMUM_RESULTS results are left out. Ties are broken by the number of results at
+     * L5–L7, then by the number at L7; students equal on all three share a rank. Health is shown as a
+     * badge: true when the latest term's BMI results are at least half healthy, null with no BMI result.
+     *
+     * @param  array<int, array{id: int, name: string, class_name: string, group: string, levels: array<string, array<string, int>>}>  $studentLevels
+     * @param  array<int, array<int, array<string, int>>>  $studentHealthLevelsByTerm
+     * @param  array<int, int>  $termOrder  Term id => position, earliest term first.
+     * @param  array<int, string>  $classOrder  Class names in the order the class chart lists them.
+     * @return array{minimum_results: int, groups: array<string, array{eligible: int, school: array<int, array<string, mixed>>, classes: array<int, array{class_name: string, eligible: int, leader_count: int, students: array<int, array<string, mixed>>}>}>}
+     */
+    private function buildStudentToppers(array $studentLevels, array $studentHealthLevelsByTerm, array $termOrder, array $classOrder): array
+    {
+        $countedLevels = array_flip([...self::FITNESS_LEVEL_ORDER, ...self::CWSN_FITNESS_OUTCOME_ORDER]);
+        $candidates = [];
+
+        foreach ($studentLevels as $studentId => $student) {
+            $fitnessLevels = array_intersect_key($student['levels']['fitness'] ?? [], $countedLevels);
+            $results = array_sum($fitnessLevels);
+
+            if ($results < self::STUDENT_TOPPER_MINIMUM_RESULTS) {
+                continue;
+            }
+
+            $goodResults = ($fitnessLevels['L5'] ?? 0) + ($fitnessLevels['L6'] ?? 0) + ($fitnessLevels['L7'] ?? 0) + ($fitnessLevels['HFZ'] ?? 0);
+            $healthByTerm = $studentHealthLevelsByTerm[$studentId] ?? [];
+
+            $candidates[$student['group']][] = [
+                'id' => $student['id'],
+                'name' => $student['name'],
+                'class_name' => $student['class_name'],
+                'fitness' => $this->percentage($goodResults, $results),
+                'good_results' => $goodResults,
+                'top_results' => $fitnessLevels['L7'] ?? 0,
+                'results' => $results,
+                'healthy' => $healthByTerm === [] ? null : $this->isHealthyInLatestTerm($healthByTerm, $termOrder),
+                'rank' => 0,
+            ];
+        }
+
+        $groups = [];
+
+        foreach (['normal', 'cwsn'] as $group) {
+            if (($candidates[$group] ?? []) === []) {
+                continue;
+            }
+
+            $schoolRanked = $this->rankStudentToppers($candidates[$group]);
+            $byClass = [];
+
+            foreach ($schoolRanked as $student) {
+                $byClass[$student['class_name']][] = $student;
+            }
+
+            $classNames = array_values(array_unique([
+                ...array_values(array_filter($classOrder, fn (string $className): bool => isset($byClass[$className]))),
+                ...array_keys($byClass),
+            ]));
+            $classes = [];
+
+            foreach ($classNames as $className) {
+                $classRanked = $this->rankStudentToppers($byClass[$className]);
+                $leaders = array_values(array_filter($classRanked, fn (array $student): bool => $student['rank'] === 1));
+
+                $classes[] = [
+                    'class_name' => (string) $className,
+                    'eligible' => count($classRanked),
+                    'leader_count' => count($leaders),
+                    'students' => array_slice($leaders, 0, self::STUDENT_TOPPER_CLASS_SIZE),
+                ];
+            }
+
+            $groups[$group] = [
+                'eligible' => count($schoolRanked),
+                'school' => array_slice($schoolRanked, 0, self::STUDENT_TOPPER_SCHOOL_SIZE),
+                'classes' => $classes,
+            ];
+        }
+
+        return [
+            'minimum_results' => self::STUDENT_TOPPER_MINIMUM_RESULTS,
+            'groups' => $groups,
+        ];
+    }
+
+    /**
+     * Sorts students best first by fitness share, results at L5–L7 and results at L7, and gives each a
+     * competition rank (1, 1, 3). Names only order students who share a rank.
+     *
+     * @param  array<int, array<string, mixed>>  $students
+     * @return array<int, array<string, mixed>>
+     */
+    private function rankStudentToppers(array $students): array
+    {
+        $score = fn (array $student): array => [$student['fitness'], $student['good_results'], $student['top_results']];
+
+        usort($students, fn (array $first, array $second): int => ($score($second) <=> $score($first))
+            ?: strcasecmp($first['name'], $second['name']));
+
+        $previousScore = null;
+
+        foreach ($students as $position => &$student) {
+            if ($score($student) !== $previousScore) {
+                $student['rank'] = $position + 1;
+                $previousScore = $score($student);
+            } else {
+                $student['rank'] = $students[$position - 1]['rank'];
+            }
+        }
+
+        unset($student);
+
+        return $students;
+    }
+
+    /**
+     * One class at a time, for the class detail view: per student group, class and gender (all, boys,
+     * girls), the students tested, each student's fitness level, the students' BMI categories in their
+     * latest term, the share of fit and healthy students and the class's top students.
+     *
+     * A student's fitness level is the upper median of their fitness results (L1–L7, or NI/AFZ/HFZ for
+     * CWSN students judged on the CWSN tests), so a student is at L5–L7 exactly when at least half of
+     * their results are, which is how a fit student is counted elsewhere. A student's BMI category is the
+     * most common category of their latest term's health results. The school row gives the share of fit
+     * students in the whole school per gender, for comparing a class with it. Classes are in school order.
+     *
+     * @param  array<int, array{id: int, name: string, class_name: string, group: string, levels: array<string, array<string, int>>}>  $studentLevels
+     * @param  array<int, array<int, array<string, int>>>  $studentHealthLevelsByTerm
+     * @param  array<int, ?string>  $studentGenders  Student id => 'boys', 'girls' or null.
+     * @param  array<int, int>  $termOrder  Term id => position, earliest term first.
+     * @return array{minimum_results: int, groups: array<string, array{school: array<string, ?float>, classes: array<int, array{class_name: string, genders: array<string, array<string, mixed>>}>}>}
+     */
+    private function buildClassDetails(array $studentLevels, array $studentHealthLevelsByTerm, array $studentGenders, array $termOrder): array
+    {
+        $countedLevels = array_flip([...self::FITNESS_LEVEL_ORDER, ...self::CWSN_FITNESS_OUTCOME_ORDER]);
+        $students = [];
+
+        foreach ($studentLevels as $studentId => $student) {
+            $fitnessLevels = array_intersect_key($student['levels']['fitness'] ?? [], $countedLevels);
+            $results = array_sum($fitnessLevels);
+            $goodResults = ($fitnessLevels['L5'] ?? 0) + ($fitnessLevels['L6'] ?? 0) + ($fitnessLevels['L7'] ?? 0) + ($fitnessLevels['HFZ'] ?? 0);
+            $bmiCategory = $this->latestBmiCategory($studentHealthLevelsByTerm[$studentId] ?? [], $termOrder);
+            $fitnessLevel = $this->medianFitnessLevel($fitnessLevels);
+
+            $students[$student['group']][$student['class_name']][] = [
+                'gender' => $studentGenders[$studentId] ?? null,
+                'level' => $fitnessLevel,
+                'fit' => $results > 0 && $this->isFitFromLevels($fitnessLevels),
+                'bmi' => $bmiCategory,
+                'topper' => $results < self::STUDENT_TOPPER_MINIMUM_RESULTS ? null : [
+                    'id' => $student['id'],
+                    'name' => $student['name'],
+                    'class_name' => $student['class_name'],
+                    'fitness' => $this->percentage($goodResults, $results),
+                    'good_results' => $goodResults,
+                    'top_results' => $fitnessLevels['L7'] ?? 0,
+                    'results' => $results,
+                    'healthy' => $bmiCategory === null ? null : $bmiCategory === 'Healthy',
+                    'level' => $fitnessLevel,
+                    'rank' => 0,
+                ],
+            ];
+        }
+
+        $genderFilters = [
+            'all' => fn (array $student): bool => true,
+            'boys' => fn (array $student): bool => $student['gender'] === 'boys',
+            'girls' => fn (array $student): bool => $student['gender'] === 'girls',
+        ];
+        $groups = [];
+
+        foreach (['normal', 'cwsn'] as $group) {
+            if (($students[$group] ?? []) === []) {
+                continue;
+            }
+
+            $classNames = array_map('strval', array_keys($students[$group]));
+            usort($classNames, fn (string $first, string $second): int => $this->classSortKey($first) <=> $this->classSortKey($second));
+            $school = [];
+            $classes = [];
+
+            foreach ($genderFilters as $gender => $filter) {
+                $schoolStudents = array_filter(array_merge(...array_values($students[$group])), $filter);
+                $schoolAssessed = array_filter($schoolStudents, fn (array $student): bool => $student['level'] !== null);
+                $school[$gender] = $schoolAssessed === []
+                    ? null
+                    : $this->percentage(count(array_filter($schoolAssessed, fn (array $student): bool => $student['fit'])), count($schoolAssessed));
+            }
+
+            foreach ($classNames as $className) {
+                $genders = [];
+
+                foreach ($genderFilters as $gender => $filter) {
+                    $genders[$gender] = $this->classDetailStats(array_values(array_filter($students[$group][$className], $filter)));
+                }
+
+                $classes[] = ['class_name' => $className, 'genders' => $genders];
+            }
+
+            $groups[$group] = ['school' => $school, 'classes' => $classes];
+        }
+
+        return [
+            'minimum_results' => self::STUDENT_TOPPER_MINIMUM_RESULTS,
+            'groups' => $groups,
+        ];
+    }
+
+    /**
+     * The class detail figures for one set of students of a class.
+     *
+     * @param  array<int, array{gender: ?string, level: ?string, fit: bool, bmi: ?string, topper: ?array<string, mixed>}>  $students
+     * @return array{students: int, scale: string, levels: array<string, int>, fitness_students: int, fit_students: int, fit: ?float, bmi: array<string, int>, bmi_students: int, healthy_students: int, healthy: ?float, toppers: array<int, array<string, mixed>>, eligible: int}
+     */
+    private function classDetailStats(array $students): array
+    {
+        $levelsGiven = array_values(array_filter(array_column($students, 'level')));
+        $isCwsnScale = array_intersect($levelsGiven, self::CWSN_FITNESS_OUTCOME_ORDER) !== [];
+        $scale = $isCwsnScale ? self::CWSN_FITNESS_OUTCOME_ORDER : self::FITNESS_LEVEL_ORDER;
+        $levels = array_fill_keys($scale, 0);
+
+        foreach ($levelsGiven as $level) {
+            if (isset($levels[$level])) {
+                $levels[$level]++;
+            }
+        }
+
+        $bmi = array_fill_keys(array_keys(self::BMI_CATEGORY_LEVELS), 0);
+
+        foreach (array_filter(array_column($students, 'bmi')) as $category) {
+            $bmi[$category]++;
+        }
+
+        $fitnessStudents = array_sum($levels);
+        $fitStudents = count(array_filter($students, fn (array $student): bool => $student['fit'] && isset($levels[$student['level']])));
+        $bmiStudents = array_sum($bmi);
+        $toppers = $this->rankStudentToppers(array_values(array_filter(array_column($students, 'topper'))));
+
+        return [
+            'students' => count($students),
+            'scale' => $isCwsnScale ? 'cwsn' : 'levels',
+            'levels' => $levels,
+            'fitness_students' => $fitnessStudents,
+            'fit_students' => $fitStudents,
+            'fit' => $fitnessStudents === 0 ? null : $this->percentage($fitStudents, $fitnessStudents),
+            'bmi' => $bmi,
+            'bmi_students' => $bmiStudents,
+            'healthy_students' => $bmi['Healthy'],
+            'healthy' => $bmiStudents === 0 ? null : $this->percentage($bmi['Healthy'], $bmiStudents),
+            'toppers' => array_slice($toppers, 0, self::CLASS_DETAIL_TOPPER_SIZE),
+            'eligible' => count($toppers),
+        ];
+    }
+
+    /**
+     * The upper median of a student's fitness results, or null without results. Levels are ordered
+     * L1–L7 and NI, AFZ, HFZ.
+     *
+     * @param  array<string, int>  $fitnessLevels
+     */
+    private function medianFitnessLevel(array $fitnessLevels): ?string
+    {
+        $order = array_flip([...self::FITNESS_LEVEL_ORDER, ...self::CWSN_FITNESS_OUTCOME_ORDER]);
+        $fitnessLevels = array_filter($fitnessLevels, fn (int $count): bool => $count > 0);
+
+        if ($fitnessLevels === []) {
+            return null;
+        }
+
+        uksort($fitnessLevels, fn (string $first, string $second): int => $order[$first] <=> $order[$second]);
+        $position = intdiv(array_sum($fitnessLevels), 2);
+
+        foreach ($fitnessLevels as $level => $count) {
+            if ($position < $count) {
+                return (string) $level;
+            }
+
+            $position -= $count;
+        }
+
+        return (string) array_key_last($fitnessLevels);
+    }
+
+    /**
+     * The most common BMI category of a student's latest term of health results, or null without any.
+     * A tie goes to the category listed first.
+     *
+     * @param  array<int, array<string, int>>  $healthByTerm  Term id => level counts.
+     * @param  array<int, int>  $termOrder  Term id => position, earliest term first.
+     */
+    private function latestBmiCategory(array $healthByTerm, array $termOrder): ?string
+    {
+        if ($healthByTerm === []) {
+            return null;
+        }
+
+        uksort($healthByTerm, fn (int $first, int $second): int => ($termOrder[$first] ?? -1) <=> ($termOrder[$second] ?? -1));
+        $latestHealthLevels = end($healthByTerm);
+        $bestCategory = null;
+        $bestCount = 0;
+
+        foreach (self::BMI_CATEGORY_LEVELS as $category => $levels) {
+            $count = array_sum(array_intersect_key($latestHealthLevels, array_flip($levels)));
+
+            if ($count > $bestCount) {
+                $bestCategory = $category;
+                $bestCount = $count;
+            }
+        }
+
+        return $bestCategory;
+    }
+
+    /**
+     * 'boys', 'girls' or null for a student's recorded gender.
+     */
+    private function genderKey(?string $gender): ?string
+    {
+        return match (strtolower(trim((string) $gender))) {
+            'male', 'boy', 'boys' => 'boys',
+            'female', 'girl', 'girls' => 'girls',
+            default => null,
+        };
     }
 
     /**
@@ -1713,77 +1882,6 @@ class AnalyticsDashboardDataService
 
             return ['health' => $summary['health'], 'fitness' => $summary['fitness']];
         }, $groupLevels);
-    }
-
-    /**
-     * Count, per class and student group, the students with both a health and a fitness result, and how
-     * many of them are healthy and fit. A student is healthy when their latest term's health results are
-     * at least half N or Healthy Fitness Zone, and fit when at least half of their fitness results are L5–L7.
-     *
-     * @param  array<int, array{class_name: string, group: string, levels: array<string, array<string, int>>}>  $studentLevels
-     * @param  array<int, array<int, array<string, int>>>  $studentHealthLevelsByTerm
-     * @param  array<int, int>  $termOrder  Term id => position, earliest term first.
-     * @param  array<int, array<int, bool>>|null  $studentTakenTests  Student id => test ids taken; null skips the test requirement.
-     * @param  array<string, array<string, int>>  $classEnrolment  Enrolled students per class and group.
-     * @return array<int, array{name: string, groups: array<string, array{assessed: int, healthy_and_fit: int, healthy_only: int, fit_only: int, tested: int, enrolled: int, required_fitness_tests: ?int}>}>
-     */
-    private function buildClassHealthyFitStudents(array $studentLevels, array $studentHealthLevelsByTerm, array $termOrder, ?array $studentTakenTests = null, array $classEnrolment = []): array
-    {
-        $emptyCounts = ['assessed' => 0, 'healthy_and_fit' => 0, 'healthy_only' => 0, 'fit_only' => 0, 'tested' => 0, 'enrolled' => 0, 'required_fitness_tests' => null];
-        $classes = [];
-
-        foreach ($studentLevels as $studentId => $student) {
-            $fitnessLevels = $student['levels']['fitness'] ?? [];
-            $healthByTerm = $studentHealthLevelsByTerm[$studentId] ?? [];
-            $fitnessTotal = array_sum($fitnessLevels);
-            $className = $student['class_name'];
-            $group = $student['group'];
-
-            if (! isset($classes[$className])) {
-                $classes[$className] = [];
-
-                foreach (['normal', 'cwsn'] as $classGroup) {
-                    $classes[$className][$classGroup] = [
-                        'enrolled' => $classEnrolment[$className][$classGroup] ?? 0,
-                        'required_fitness_tests' => $this->requiredFitnessTests($className, $classGroup)['count'] ?? null,
-                    ] + $emptyCounts;
-                }
-            }
-
-            $classes[$className][$group]['tested']++;
-
-            if ($fitnessTotal === 0 || $healthByTerm === []) {
-                continue;
-            }
-
-            if ($studentTakenTests !== null
-                && ! $this->meetsTestRequirement($className, $group, true, array_keys($studentTakenTests[$studentId] ?? []))) {
-                continue;
-            }
-
-            $isHealthy = $this->isHealthyInLatestTerm($healthByTerm, $termOrder);
-            $isFit = $this->isFitFromLevels($fitnessLevels);
-            $classes[$className][$group]['assessed']++;
-
-            $outcome = match (true) {
-                $isHealthy && $isFit => 'healthy_and_fit',
-                $isHealthy => 'healthy_only',
-                $isFit => 'fit_only',
-                default => null,
-            };
-
-            if ($outcome !== null) {
-                $classes[$className][$group][$outcome]++;
-            }
-        }
-
-        $rows = [];
-
-        foreach ($classes as $className => $groups) {
-            $rows[] = ['name' => (string) $className, 'groups' => $groups];
-        }
-
-        return $rows;
     }
 
     /**

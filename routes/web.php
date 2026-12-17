@@ -94,6 +94,14 @@ Route::middleware(['auth', 'trainerschool'])->group(function (): void {
     Route::get('analytic-dashboard/{section}', [AnalyticsDashboardController::class, 'show'])
         ->where('section', 'health|fitness|trends|cwsn|rankings|geography')
         ->name('filldart.analytic-dashboard.section');
+
+    Route::get('activity-dashboard', [AnalyticsDashboardController::class, 'activityIndex'])
+        ->name('filldart.activity-dashboard');
+    
+    Route::get('activity-dashboard/{section}', [AnalyticsDashboardController::class, 'activityShow'])
+        ->where('section', 'classes|trainers|recent')
+        ->name('filldart.activity-dashboard.section');
+
     /* Fitenss data */        
     Route::get('analytic-dashboard/national-fitness', [AnalyticsDashboardController::class, 'nationalFitness'])
         ->name('filldart.analytic-dashboard.national-fitness');

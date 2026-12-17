@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#292775">
+    <meta name="theme-color" content="#0a87cd">
     <title>Analytics Dashboard</title>
     <link rel="stylesheet" href="{{ asset('assets/css/analytic-dashboard.css') }}?v={{ filemtime(public_path('assets/css/analytic-dashboard.css')) }}">
     <script>
@@ -18,10 +18,13 @@
             },
             nationalHealthPercentages: @json($dashboardData['health']['national_percentages'] ?? []),
             nationalHealthSampleSize: @json($dashboardData['health']['national_sample_size'] ?? 0),
+            geography: @json($dashboardData['geography'] ?? null),
+            indiaMapUrl: @json(asset('assets/uploads/map.svg')),
             
            
 
             fitnessLevels: @json($dashboardData['fitness_levels'] ?? null),
+            classDetails: @json($dashboardData['class_details'] ?? null),
 
             nationalFitnessUrl: @json(\Illuminate\Support\Facades\Route::has('filldart.analytic-dashboard.national-fitness') ? route('filldart.analytic-dashboard.national-fitness') : null),
             academicYear: @json($selectedAcademicYear),
@@ -133,19 +136,15 @@
     <div class="analytics-shell">
         @php
             $schoolName = $schoolDetails?->school_name ?? 'School';
+            $schoolCode = trim((string) ($schoolDetails?->school_code ?? ''));
             $schoolLogo = $schoolDetails?->logo
                 ? asset('assets/uploads/logos/' . $schoolDetails->logo)
                 : asset('assets/uploads/logos/default_school-logo.png');
         @endphp
         <aside class="analytics-sidebar" id="analyticsSidebar" aria-label="Dashboard sidebar">
             <div class="sidebar-brand">
-                <a class="brand-link" href="#overview" aria-label="{{ $schoolName }} dashboard home">
-                    <div class="school-logo-frame school-logo-frame--sidebar" role="img" aria-label="{{ $schoolName }} logo">
-                        <img src="{{ $schoolLogo }}" alt="">
-                    </div>
-                    <span class="brand-copy">
-                        <strong>{{ $schoolName }}</strong>
-                    </span>
+                <a class="brand-link sidebar-company-brand" href="#overview" aria-label="GoForFit dashboard home">
+                    <img src="{{ asset('resources/images/goforfit-logo-white-600.png') }}" alt="GoForFit">
                 </a>
                 <button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">
                     <svg><use href="#analytics-icon-close"></use></svg>
@@ -154,7 +153,7 @@
 
             <div class="sidebar-navigation">
                 @foreach ($menuGroups as $group)
-                <details class="nav-group" @if ($group['open']) open @endif>
+                <details class="nav-group" name="sidebar-menu-group" @if ($group['open']) open @endif>
                     <summary class="nav-group-heading">
                         <span>{{ $group['label'] }}</span>
                         <svg><use href="#analytics-icon-chevron"></use></svg>
@@ -174,6 +173,46 @@
                 @endforeach
             </div>
 
+            <div class="sidebar-account">
+                <button class="nav-link sidebar-theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
+                    <svg class="theme-icon theme-icon--sun" aria-hidden="true"><use href="#analytics-icon-sun"></use></svg>
+                    <svg class="theme-icon theme-icon--moon" aria-hidden="true"><use href="#analytics-icon-moon"></use></svg>
+                    <span>Dark theme</span>
+                    <span class="sidebar-theme-switch" aria-hidden="true"></span>
+                </button>
+                <div class="profile-menu-wrapper sidebar-profile">
+                    <span class="profile-avatar" aria-hidden="true">SA</span>
+                    <span class="sidebar-profile-copy">
+                        <strong>School administrator</strong>
+                        <small>{{ $schoolName }}</small>
+                    </span>
+                    <button class="profile-toggle sidebar-profile-toggle" id="profileMenuToggle" type="button" aria-label="Open administrator profile menu" aria-expanded="false" aria-controls="profileMenu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg>
+                    </button>
+                    <div class="profile-menu" id="profileMenu" role="group" aria-label="Administrator profile options" hidden>
+                            <div class="profile-menu-heading">
+                                <span class="profile-avatar" aria-hidden="true">SA</span>
+                                <span><strong>School administrator</strong><small>Account settings</small></span>
+                            </div>
+                            <a class="profile-menu-item" href="{{ route('update.profile') }}">
+                                <svg aria-hidden="true"><use href="#analytics-icon-settings"></use></svg>
+                                <span>Profile settings</span>
+                            </a>
+                            <a class="profile-menu-item" href="{{ route('password.change') }}">
+                                <svg aria-hidden="true"><use href="#analytics-icon-lock"></use></svg>
+                                <span>Change password</span>
+                            </a>
+                            <form class="profile-menu-logout" method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button class="profile-menu-item profile-menu-item--logout" type="submit">
+                                    <svg aria-hidden="true"><use href="#analytics-icon-logout"></use></svg>
+                                    <span>Log out</span>
+                                </button>
+                            </form>
+                        </div>
+                </div>
+            </div>
+
         </aside>
 
         <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation"></button>
@@ -187,11 +226,18 @@
                     <button class="icon-button mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="analyticsSidebar">
                         <svg><use href="#analytics-icon-menu"></use></svg>
                     </button>
+                    <a class="topbar-goforfit" href="#overview" aria-label="GoForFit dashboard home">
+                        <img class="topbar-goforfit-logo topbar-goforfit-logo--light" src="{{ asset('resources/images/gofor-fit-logo.png') }}" alt="">
+                        <img class="topbar-goforfit-logo topbar-goforfit-logo--dark" src="{{ asset('resources/images/goforfit-logo-white-600.png') }}" alt="">
+                    </a>
                 </div>
 
-                <a class="topbar-company-brand" href="#overview" aria-label="GoForFit">
-                    <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" alt="GoForFit">
-                </a>
+                <span class="topbar-company-brand topbar-school-brand" role="img" aria-label="{{ $schoolName }} logo{{ $schoolCode !== '' ? ', school code '.$schoolCode : '' }}">
+                    <img src="{{ $schoolLogo }}" alt="">
+                    @if ($schoolCode !== '')
+                    <span class="topbar-school-code" aria-hidden="true"><small>School code</small><strong>{{ $schoolCode }}</strong></span>
+                    @endif
+                </span>
 
                 <div class="topbar-actions">
                     <form class="period-control" id="academicTermForm" method="GET" action="{{ url()->current() }}">
@@ -217,41 +263,10 @@
                             <svg aria-hidden="true"><use href="#analytics-icon-chevron"></use></svg>
                         </button>
                     </form>
-                    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
-                        <svg class="theme-icon theme-icon--sun" aria-hidden="true"><use href="#analytics-icon-sun"></use></svg>
-                        <svg class="theme-icon theme-icon--moon" aria-hidden="true"><use href="#analytics-icon-moon"></use></svg>
-                    </button>
                     <button class="icon-button fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Enter full screen" aria-pressed="false" title="Enter full screen">
                         <svg class="fullscreen-icon fullscreen-icon--enter" aria-hidden="true"><use href="#analytics-icon-expand"></use></svg>
                         <svg class="fullscreen-icon fullscreen-icon--exit" aria-hidden="true"><use href="#analytics-icon-compress"></use></svg>
                     </button>
-                    <div class="profile-menu-wrapper">
-                        <button class="profile-toggle" id="profileMenuToggle" type="button" aria-label="Open administrator profile menu" aria-expanded="false" aria-controls="profileMenu">
-                            <span class="profile-avatar" aria-hidden="true">SA</span>
-                            <svg aria-hidden="true"><use href="#analytics-icon-chevron"></use></svg>
-                        </button>
-                        <div class="profile-menu" id="profileMenu" role="group" aria-label="Administrator profile options" hidden>
-                            <div class="profile-menu-heading">
-                                <span class="profile-avatar" aria-hidden="true">SA</span>
-                                <span><strong>School administrator</strong><small>Account settings</small></span>
-                            </div>
-                            <a class="profile-menu-item" href="{{ route('update.profile') }}">
-                                <svg aria-hidden="true"><use href="#analytics-icon-settings"></use></svg>
-                                <span>Profile settings</span>
-                            </a>
-                            <a class="profile-menu-item" href="{{ route('password.change') }}">
-                                <svg aria-hidden="true"><use href="#analytics-icon-lock"></use></svg>
-                                <span>Change password</span>
-                            </a>
-                            <form class="profile-menu-logout" method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button class="profile-menu-item profile-menu-item--logout" type="submit">
-                                    <svg aria-hidden="true"><use href="#analytics-icon-logout"></use></svg>
-                                    <span>Log out</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
                 </div>
             </header>
 
@@ -262,8 +277,7 @@
                     $healthCategories = $dashboardData['health']['categories'] ?? [];
                     $fitnessCategories = $dashboardData['fitness']['categories'] ?? [];
                     $cwsnCategories = $dashboardData['cwsn']['categories'] ?? [];
-                    $leaderboardStudents = $dashboardData['leaderboard'] ?? [];
-                    $stateDistributions = $dashboardData['geography']['states'] ?? [];
+                    $stateMap = $dashboardData['geography'] ?? [];
                     $activityClasses = $dashboardData['activity']['classes'] ?? [];
                     $activityTrainers = $dashboardData['activity']['trainers_list'] ?? [];
                     $latestActivities = $dashboardData['activity']['latest'] ?? [];
@@ -285,14 +299,24 @@
                     ));
                 @endphp
 
+                @php
+                    $isActivityDashboard ??= false;
+                    $activityPage = $isActivityDashboard ? \Illuminate\Support\Str::after($activeSection, 'activity-') : null;
+                    $yearQuery = $selectedAcademicYear ? ['academic_year' => $selectedAcademicYear] : [];
+                @endphp
+
                 @unless ($showAllDashboardSections)
                 <section class="analytics-section-heading" aria-labelledby="analyticsPageTitle">
                     <div>
-                        <span class="panel-kicker">SCHOOL ANALYTICS</span>
+                        <span class="panel-kicker">{{ $isActivityDashboard ? 'ACTIVITY ANALYTICS' : 'SCHOOL ANALYTICS' }}</span>
                         <h1 id="analyticsPageTitle">{{ $activePage['label'] }}</h1>
                         <p>{{ $activePage['description'] }}</p>
                     </div>
-                    <a href="{{ route('filldart.analytic-dashboard.preview') }}">Dashboard overview</a>
+                    @if (! $isActivityDashboard)
+                    <a href="{{ route('filldart.analytic-dashboard.preview', $yearQuery) }}">Dashboard overview</a>
+                    @elseif ($activityPage !== 'overview')
+                    <a href="{{ route('filldart.activity-dashboard', $yearQuery) }}">Activity dashboard</a>
+                    @endif
                 </section>
                 @endunless
 
@@ -441,7 +465,7 @@
                             --}}
                         </div>
 
-                        <div class="health-chart" role="group" aria-label="Grouped bar chart for underweight, healthy, overweight and health risk BMI test results">
+                        <div class="health-chart" role="group" aria-label="Grouped bar chart for underweight, healthy, overweight and obese BMI test results">
                             <div class="chart-axis" aria-hidden="true">
                                 <span>100%</span><span>90%</span><span>80%</span><span>70%</span><span>60%</span><span>50%</span><span>40%</span><span>30%</span><span>20%</span><span>10%</span><span>0%</span>
                             </div>
@@ -449,7 +473,7 @@
                                 <div class="health-chart-grid" aria-hidden="true"></div>
                                 <svg class="health-national-curve" id="healthNationalCurve" role="group" aria-label="National health distribution. Focus points to hear each category percentage." @if (($dashboardData['health']['national_sample_size'] ?? 0) === 0) hidden @endif></svg>
                                 @forelse ($healthCategories as $category)
-                                <div class="health-category">
+                                <div class="health-category health-category--{{ \Illuminate\Support\Str::slug($category['label']) }}">
                                     <div class="health-bars">
                                         @if ($dashboardData['health']['previous_term'] ?? null)
                                         <span class="health-bar health-bar--previous" role="img" tabindex="0" aria-label="{{ $dashboardData['health']['previous_term'] }}: {{ number_format($category['previous'], 1) }}%, {{ $category['label'] }}" aria-describedby="healthChartTooltip" data-health-period="previous" style="--bar-height: {{ $category['previous'] }}%"><span class="health-bar-value">{{ number_format($category['previous'], 1) }}%</span></span>
@@ -480,13 +504,31 @@
                             </div>
                             <span class="panel-menu" aria-hidden="true">•••</span>
                         </div>
-                        <div class="completion-ring-wrap">
+                        <div class="completion-ring-wrap" data-completion-donut>
                             @php
                                 $completionPercentage = $dashboardData['assessment']['completion_percentage'] ?? 0;
+                                $completionSlices = array_values(array_filter([
+                                    ['name' => 'Completed', 'count' => (int) ($dashboardData['assessment']['completed'] ?? 0), 'share' => (float) $completionPercentage, 'colour_class' => 'completion-donut-slice--complete'],
+                                    ['name' => 'In progress', 'count' => (int) ($dashboardData['assessment']['ongoing'] ?? 0), 'share' => (float) ($dashboardData['assessment']['ongoing_percentage'] ?? 0), 'colour_class' => 'completion-donut-slice--progress'],
+                                    ['name' => 'Not started', 'count' => (int) ($dashboardData['assessment']['yet_to_start'] ?? 0), 'share' => (float) ($dashboardData['assessment']['yet_to_start_percentage'] ?? 0), 'colour_class' => 'completion-donut-slice--pending'],
+                                ], fn (array $slice): bool => $slice['share'] > 0));
                             @endphp
-                            <div class="completion-ring" style="background: conic-gradient(var(--analytics-ring-fill) 0 {{ $completionPercentage }}%, var(--analytics-ring-track) {{ $completionPercentage }}% 100%)" role="img" aria-label="{{ $completionPercentage }} percent of reported assessments completed">
-                                <div class="completion-ring-center"><strong>{{ number_format($completionPercentage, 1) }}%</strong><span>Completed</span></div>
-                            </div>
+                            <svg class="completion-donut" viewBox="0 0 42 42" role="img" aria-label="{{ number_format($completionPercentage, 1) }} percent of reported assessments completed">
+                                <circle class="completion-donut-track" cx="21" cy="21" r="15.915"></circle>
+                                @php $completionOffset = 0.0; @endphp
+                                @foreach ($completionSlices as $slice)
+                                @php
+                                    $sliceLength = max(0.0, $slice['share'] - (count($completionSlices) > 1 ? 0.8 : 0.0));
+                                @endphp
+                                <circle class="completion-donut-slice {{ $slice['colour_class'] }}" cx="21" cy="21" r="15.915" tabindex="0"
+                                    stroke-dasharray="{{ $sliceLength }} {{ 100 - $sliceLength }}"
+                                    stroke-dashoffset="{{ 25 - $completionOffset }}"
+                                    data-disability-category="{{ $slice['name'] }}" data-disability-count="{{ $slice['count'] }}" data-disability-share="{{ number_format($slice['share'], 1) }}" data-disability-types='[]'></circle>
+                                @php $completionOffset += $slice['share']; @endphp
+                                @endforeach
+                                <text class="completion-donut-total" x="21" y="21">{{ number_format($completionPercentage, 1) }}%</text>
+                                <text class="completion-donut-caption" x="21" y="26">completed</text>
+                            </svg>
                         </div>
                         <div class="completion-breakdown">
                             <div><span class="breakdown-dot breakdown-dot--complete"></span><span>Completed</span><strong>{{ number_format($dashboardData['assessment']['completed'] ?? 0) }} <small class="completion-percentage">{{ number_format($dashboardData['assessment']['completion_percentage'] ?? 0, 1) }}%</small></strong></div>
@@ -543,6 +585,14 @@
                         <p class="completion-note">{{ number_format($dashboardData['assessment']['uncategorised']) }} registered students are not in any status, for example CWSN students outside classes 5–12.</p>
                         @endif
 
+                        <div class="panel-insight graph-interpretation">
+                            <span class="insight-check" aria-hidden="true">i</span>
+                            @if (($dashboardData['assessment']['registered'] ?? 0) > 0)
+                            <span><strong>{{ number_format($completionPercentage, 1) }}%</strong> of reported registrations have completed their assessment. <strong>{{ number_format($dashboardData['assessment']['ongoing'] ?? 0) }}</strong> {{ ($dashboardData['assessment']['ongoing'] ?? 0) === 1 ? 'student is' : 'students are' }} still in progress and <strong>{{ number_format($dashboardData['assessment']['yet_to_start'] ?? 0) }}</strong> {{ ($dashboardData['assessment']['yet_to_start'] ?? 0) === 1 ? 'has' : 'have' }} not started yet.</span>
+                            @else
+                            <span>No students are registered for assessment in this academic year yet.</span>
+                            @endif
+                        </div>
                     </article>
                     @endif
                 </section>
@@ -687,7 +737,7 @@
                                 <div class="health-chart-grid" aria-hidden="true"></div>
                                 <svg class="health-national-curve" id="fitnessNationalCurve" role="group" aria-label="National fitness level distribution. Focus points to hear each level percentage." hidden></svg>
                                 @foreach (['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'] as $fitnessLevel)
-                                <div class="fitness-level-column" @if ($fitnessLevelSkills === []) hidden @endif>
+                                <div class="fitness-level-column fitness-level-column--{{ strtolower($fitnessLevel) }}" @if ($fitnessLevelSkills === []) hidden @endif>
                                     <div class="health-bars">
                                         @if ($fitnessPreviousTerm)
                                         <span class="health-bar health-bar--previous" role="img" tabindex="0" aria-label="{{ $fitnessPreviousTerm }}, {{ $fitnessLevel }}" aria-describedby="fitnessLevelTooltip" data-fitness-period="previous" style="--bar-height: 0%"></span>
@@ -1174,8 +1224,8 @@
                 </section>
                 @endif
 
-                @if ($showAllDashboardSections && ($hasChart('class_performance') || $hasChart('leaderboard')))
-                <section class="class-performance-grid{{ $hasChart('class_performance') && $hasChart('leaderboard') ? '' : ' class-performance-grid--single' }}" aria-label="Class and student health and fitness performance">
+                @if ($showAllDashboardSections && $hasChart('class_performance'))
+                <section class="class-performance-grid class-performance-grid--single" aria-label="Class health and fitness performance">
                     @if ($hasChart('class_performance'))
                     <article class="panel class-performance-panel">
                         @php
@@ -1189,7 +1239,7 @@
                             <div>
                                 <span class="panel-kicker">CLASS PERFORMANCE</span>
                                 <h2>Class health &amp; fitness results</h2>
-                                <p>How well each class scores in its tests, and which classes have the most healthy and fit students</p>
+                                <p>How each class performs in health and fitness</p>
                             </div>
                             <div class="performance-filters">
                                 <label class="performance-filter" for="classMetricSelect">
@@ -1233,14 +1283,14 @@
                             </div>
                         </div>
                         <div class="class-view-toggle" role="group" aria-label="Class performance view">
-                            <button type="button" data-class-view-button="bars" aria-pressed="true">Test results</button>
+                            <button type="button" data-class-view-button="bars" aria-pressed="true">By class</button>
                             <button type="button" data-class-view-button="top" aria-pressed="false">Top classes</button>
                         </div>
                         <div class="class-performance-split" id="classPerformanceSplit" data-class-view="bars">
                         <div class="class-performance-view class-performance-view--bars">
                         <div class="top-classes-heading class-bars-heading">
-                            <h3 id="classPerformanceTitle">Fitness tests scored at a good level</h3>
-                            <p id="classPerformanceSubtitle">Share of all fitness test results in each class that reached L5–L7 (HFZ for CWSN tests in Classes 5–12)</p>
+                            <h3 id="classPerformanceTitle">Fitness results at L5–L7</h3>
+                            <p id="classPerformanceSubtitle">% of each class's fitness results at L5–L7 (HFZ for CWSN)</p>
                         </div>
                         <div class="class-performance-legend" aria-label="Student group legend">
                             @if ($showNormalSections)
@@ -1258,7 +1308,7 @@
                             @if ($classPerformanceComparison['previous_term'] && $classPerformanceComparison['current_term'])
                             <span class="performance-legend-change"><b class="is-up">▲</b><b class="is-down">▼</b>{{ $classPerformanceComparison['current_term'] }} vs {{ $classPerformanceComparison['previous_term'] }}</span>
                             @elseif (! empty($dashboardData['class_performance']))
-                            <span class="performance-legend-change performance-legend-change--unavailable">Term change: no earlier term with results to compare yet</span>
+                            <span class="performance-legend-change performance-legend-change--unavailable">No earlier term to compare</span>
                             @endif
                         </div>
 
@@ -1293,7 +1343,7 @@
                                             $initialValue = $groupData['fitness'] ?? null;
                                         @endphp
                                         <div class="class-performance-series class-bars-track" data-group="{{ $group }}" data-class-name="{{ $class['name'] }}">
-                                            <i class="class-performance-bar class-bars-bar class-bars-bar--{{ $group }}" style="width: {{ $initialValue ?? 0 }}%" role="img" tabindex="0" aria-describedby="classPerformanceTooltip" aria-label="{{ $class['name'] }}, {{ $classGroupLabels[$group] }}, Fitness target-zone rate {{ $initialValue === null ? 'no results' : number_format($initialValue, 1).'%' }}" data-health="{{ $groupData['health'] ?? '' }}" data-fitness="{{ $groupData['fitness'] ?? '' }}" data-health-level="{{ $groupData['health_level'] ?? '—' }}" data-fitness-level="{{ $groupData['fitness_level'] ?? '—' }}" data-health-counts="{{ json_encode((object) ($groupData['health_counts'] ?? [])) }}" data-fitness-counts="{{ json_encode((object) ($groupData['fitness_counts'] ?? [])) }}" data-health-students="{{ $groupData['health_students'] ?? 0 }}" data-fitness-students="{{ $groupData['fitness_students'] ?? 0 }}" data-healthy-students="{{ $groupData['healthy_students'] ?? 0 }}" data-fit-students="{{ $groupData['fit_students'] ?? 0 }}" data-fitness-tests="{{ json_encode((object) ($groupData['fitness_tests'] ?? [])) }}" data-healthy-students-change="{{ $groupData['healthy_students_change'] ?? '' }}" data-fit-students-change="{{ $groupData['fit_students_change'] ?? '' }}" data-enrolled-students="{{ $groupData['enrolled_students'] ?? 0 }}" data-tested-students="{{ $groupData['tested_students'] ?? 0 }}" data-complete-students="{{ $groupData['complete_students'] ?? 0 }}" data-required-tests="{{ $groupData['required_fitness_tests'] ?? '' }}" data-health-change="{{ $groupData['health_change'] ?? '' }}" data-fitness-change="{{ $groupData['fitness_change'] ?? '' }}"></i>
+                                            <i class="class-performance-bar class-bars-bar class-bars-bar--{{ $group }}" style="width: {{ $initialValue ?? 0 }}%" role="img" tabindex="0" aria-describedby="classPerformanceTooltip" aria-label="{{ $class['name'] }}, {{ $classGroupLabels[$group] }}, Fitness results at L5–L7 {{ $initialValue === null ? 'no results' : number_format($initialValue, 1).'%' }}" data-health="{{ $groupData['health'] ?? '' }}" data-fitness="{{ $groupData['fitness'] ?? '' }}" data-health-level="{{ $groupData['health_level'] ?? '—' }}" data-fitness-level="{{ $groupData['fitness_level'] ?? '—' }}" data-health-counts="{{ json_encode((object) ($groupData['health_counts'] ?? [])) }}" data-fitness-counts="{{ json_encode((object) ($groupData['fitness_counts'] ?? [])) }}" data-health-students="{{ $groupData['health_students'] ?? 0 }}" data-fitness-students="{{ $groupData['fitness_students'] ?? 0 }}" data-healthy-students="{{ $groupData['healthy_students'] ?? 0 }}" data-fit-students="{{ $groupData['fit_students'] ?? 0 }}" data-fitness-tests="{{ json_encode((object) ($groupData['fitness_tests'] ?? [])) }}" data-healthy-students-change="{{ $groupData['healthy_students_change'] ?? '' }}" data-fit-students-change="{{ $groupData['fit_students_change'] ?? '' }}" data-enrolled-students="{{ $groupData['enrolled_students'] ?? 0 }}" data-tested-students="{{ $groupData['tested_students'] ?? 0 }}" data-complete-students="{{ $groupData['complete_students'] ?? 0 }}" data-required-tests="{{ $groupData['required_fitness_tests'] ?? '' }}" data-health-change="{{ $groupData['health_change'] ?? '' }}" data-fitness-change="{{ $groupData['fitness_change'] ?? '' }}"></i>
                                         </div>
                                         @endforeach
                                     </div>
@@ -1327,139 +1377,189 @@
 
                         <div class="panel-insight">
                             <span class="insight-check" aria-hidden="true">i</span>
-                            <span>Bars show the share of normal and CWSN results in the healthy BMI category or fitness levels L5–L7. Dashed lines mark each group's school average. Choose Sort → Best first to rank classes, and hover a bar for its level breakdown. Faded bars have fewer than 10 students tested (3 for CWSN) and are not ranked. Pick a Test to compare classes on one skill. Count by Students to see the share of students who are fit (at least half their fitness results at L5–L7) or healthy (latest BMI normal). Students mode only counts students who completed their class's required tests: BMI plus 2 fitness tests in Classes 1–3, 5 in Classes 4–12, and 3 CWSN tests for CWSN students in Classes 5–12 (judged by Healthy Fitness Zone). Hover a bar to see coverage.</span>
+                            <span>Dashed lines show the school average. Faded bars have too few students (under 10, or 3 for CWSN) and aren't ranked. In <b>Students</b> mode, only students who completed their required tests are counted. Hover a bar for details.</span>
                         </div>
                         </div>
                         <section class="class-performance-view class-performance-view--top top-classes" aria-labelledby="topClassesTitle">
                             <div class="top-classes-heading">
-                                <h3 id="topClassesTitle">Top classes: healthy &amp; fit students</h3>
-                                <p>Ranked by the share of students who are both healthy and fit</p>
+                                <h3 id="topClassesTitle">Top classes in the school</h3>
+                                <p>Ranked by healthy BMI results and by fitness results at L5–L7</p>
                             </div>
-                            <div class="top-classes-legend" aria-label="Top classes legend">
-                                <span><i class="top-classes-swatch top-classes-swatch--both"></i>Healthy &amp; fit</span>
-                                <span><i class="top-classes-swatch top-classes-swatch--healthy"></i>Healthy only</span>
-                                <span><i class="top-classes-swatch top-classes-swatch--fit"></i>Fit only</span>
-                                <span><i class="top-classes-swatch top-classes-swatch--neither"></i>Neither</span>
+                            <div class="top-classes-indicator" data-top-indicator="health">
+                                <h4>Health</h4>
+                                <ol class="top-classes-podium" id="topClassesHealthPodium" aria-label="Top three classes in health"></ol>
+                                <p class="top-classes-empty" data-top-empty hidden>No class has enough health results to rank yet.</p>
                             </div>
-                            <ol class="top-classes-podium" id="topClassesPodium" aria-label="Top three classes"></ol>
-                            <ol class="top-classes-list" id="topClassesList" data-classes="{{ json_encode($dashboardData['class_healthy_fit'] ?? []) }}" data-groups="{{ implode(',', $classPerformanceGroups) }}"></ol>
-                            <p class="top-classes-empty" id="topClassesEmpty" hidden>No students have both a health and a fitness result yet.</p>
+                            <div class="top-classes-indicator" data-top-indicator="fitness">
+                                <h4>Fitness</h4>
+                                <ol class="top-classes-podium" id="topClassesFitnessPodium" aria-label="Top three classes in fitness"></ol>
+                                <p class="top-classes-empty" data-top-empty hidden>No class has enough fitness results to rank yet.</p>
+                            </div>
+                            <button class="top-classes-more" id="topClassesMore" type="button" hidden aria-expanded="false" aria-controls="topClassesTable">View all classes</button>
+                            <div class="top-classes-table-wrap" id="topClassesTable" hidden>
+                                <table class="top-classes-table">
+                                    <caption class="visually-hidden">Health and fitness rank of every class</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Class</th>
+                                            <th scope="col">Health</th>
+                                            <th scope="col">Rank</th>
+                                            <th scope="col">Fitness</th>
+                                            <th scope="col">Rank</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="topClassesTableBody"></tbody>
+                                </table>
+                            </div>
                             <p class="top-classes-note" id="topClassesNote" hidden></p>
-                            <button class="top-classes-more" id="topClassesMore" type="button" hidden aria-expanded="false"></button>
-                            {{--
-                            <div class="panel-insight">
-                                <span class="insight-check" aria-hidden="true">i</span>
-                                <span>Counts students who completed their class's required tests: BMI plus 2 fitness tests in Classes 1–3, 5 in Classes 4–12, and 3 CWSN tests for CWSN students in Classes 5–12. Healthy: latest BMI is normal or in the Healthy Fitness Zone. Fit: at least half of their fitness results are L5–L7 (HFZ for CWSN tests). Classes need at least 10 such students to be ranked (3 for CWSN). Hover a class to see coverage.</span>
-                            </div> --}}
                         </section>
                         </div>
                     </article>
 
                     @endif
+                </section>
+                @endif
 
-                    @if ($hasChart('leaderboard'))
-                    <article class="panel student-leaderboard-panel">
+                @php
+                    $classDetailGroups = array_values(array_filter(
+                        array_keys($dashboardData['class_details']['groups'] ?? []),
+                        fn (string $group): bool => ($group === 'normal' && $showNormalSections) || ($group === 'cwsn' && $showCwsnSections)
+                    ));
+                @endphp
+                @if ($showAllDashboardSections && $hasChart('class_performance') && $classDetailGroups !== [])
+                <section class="dashboard-grid dashboard-grid--single class-detail-section" aria-label="Class detail">
+                    <article class="panel class-detail-panel" id="classDetail" data-class-detail data-groups="{{ implode(',', $classDetailGroups) }}">
                         <div class="panel-heading class-performance-heading">
                             <div>
-                                <span class="panel-kicker">STUDENT TOPPERS</span>
-                                <h2>Top student result rates</h2>
-                                <p>Ranked by healthy BMI rate or fitness target-zone rate</p>
+                                <span class="panel-kicker">CLASS PERFORMANCE</span>
+                                <h2>Class detail</h2>
+                                <p>Fitness levels, BMI categories and toppers of one class</p>
                             </div>
-                            <div class="performance-filters">
-                                <label class="performance-filter" for="leaderboardMetricSelect"><span>Indicator</span><select id="leaderboardMetricSelect"><option value="fitness">Fitness</option><option value="health">Health</option></select></label>
-                                <label class="performance-filter" for="leaderboardGroupSelect" @unless ($hasBothStudentGroups) hidden @endunless><span>Student group</span><select id="leaderboardGroupSelect"><option value="all">All students</option><option value="normal">Normal</option><option value="cwsn">CWSN</option></select></label>
+                            <div class="class-detail-filters">
+                                <div class="class-detail-filter">
+                                    <span id="classDetailGenderLabel">Gender</span>
+                                    <div class="class-detail-segmented" role="group" aria-labelledby="classDetailGenderLabel">
+                                        <button type="button" data-class-detail-gender="all" aria-pressed="true">All</button>
+                                        <button type="button" data-class-detail-gender="boys" aria-pressed="false">Boys</button>
+                                        <button type="button" data-class-detail-gender="girls" aria-pressed="false">Girls</button>
+                                    </div>
+                                </div>
+                                @if (count($classDetailGroups) > 1)
+                                <div class="class-detail-filter">
+                                    <span id="classDetailGroupLabel">Student group</span>
+                                    <div class="class-detail-segmented" role="group" aria-labelledby="classDetailGroupLabel">
+                                        @foreach ($classDetailGroups as $group)
+                                        <button type="button" data-class-detail-group="{{ $group }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $group === 'cwsn' ? 'CWSN' : 'Normal' }}</button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                @endif
                             </div>
                         </div>
-                        <p class="leaderboard-summary" id="leaderboardSummary" aria-live="polite">Showing top students with recorded results</p>
-                        <div class="leaderboard-list-heading"><span>Top students</span><strong id="leaderboardScoreHeading">Fitness target-zone rate</strong></div>
-                        <div class="student-leaderboard-list" id="studentLeaderboardBody" role="list">
-                            @forelse ($leaderboardStudents as $student)
-                            @php
-                                $initialStudentScore = $student['fitness'] ?? $student['health'] ?? 0;
-                                $initialStudentLevel = $student['fitness'] !== null ? $student['fitness_level'] : $student['health_level'];
-                            @endphp
-                            <article class="student-leaderboard-item" data-group="{{ $student['group'] }}" data-health="{{ $student['health'] ?? '' }}" data-fitness="{{ $student['fitness'] ?? '' }}" data-health-level="{{ $student['health_level'] }}" data-fitness-level="{{ $student['fitness_level'] }}" role="listitem">
-                                <div class="leaderboard-item-heading">
-                                    <div class="leaderboard-student-main">
-                                        <strong class="leaderboard-rank">{{ $loop->iteration }}</strong>
-                                        <span class="leaderboard-student-name">{{ $student['name'] }}</span>
-                                        <span class="leaderboard-group-pill">{{ $student['group'] === 'cwsn' ? 'CWSN' : 'Normal' }}</span>
-                                        <span class="leaderboard-class">{{ $student['class_name'] }}</span>
-                                    </div>
-                                    <strong class="leaderboard-score">{{ number_format($initialStudentScore, 1) }}%</strong>
-                                </div>
-                                <div class="leaderboard-performance-row">
-                                    <div class="leaderboard-performance-bar" role="progressbar" aria-label="{{ $student['name'] }} result rate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $initialStudentScore }}"><span style="width:{{ $initialStudentScore }}%">{{ number_format($initialStudentScore, 1) }}%</span></div>
-                                    <span class="leaderboard-performance-level">{{ $initialStudentLevel }}</span>
-                                </div>
-                            </article>
-                            @empty
-                            <div class="panel-insight">
-                                <span class="insight-check" aria-hidden="true">i</span>
-                                <span>No health or fitness test results are available for this academic year.</span>
+                        <div class="class-detail-tabs" role="tablist" aria-label="Classes" data-class-detail-tabs></div>
+                        <div class="class-detail-body" id="classDetailBody" role="tabpanel" aria-live="polite">
+                            <div class="class-detail-stats">
+                                <div class="class-detail-stat"><span>Students tested</span><strong data-class-detail-stat="students">–</strong><small data-class-detail-note="students"></small></div>
+                                <div class="class-detail-stat"><span data-class-detail-label="fit">Fit (L5–L7)</span><strong data-class-detail-stat="fit">–</strong><small data-class-detail-note="fit"></small></div>
+                                <div class="class-detail-stat"><span>Healthy BMI</span><strong data-class-detail-stat="healthy">–</strong><small data-class-detail-note="healthy"></small></div>
+                                <div class="class-detail-stat"><span>Compared with school</span><strong data-class-detail-stat="gap">–</strong><small data-class-detail-note="gap"></small></div>
                             </div>
-                            @endforelse
+                            <div class="class-detail-grid">
+                                <section class="class-detail-card" aria-labelledby="classDetailLevelsTitle">
+                                    <div class="class-detail-card-title"><h3 id="classDetailLevelsTitle">Fitness levels</h3><p>Each student is placed at the middle level of their fitness results</p></div>
+                                    <div class="class-detail-donut-wrap">
+                                        <svg class="class-detail-donut" viewBox="0 0 42 42" role="img" data-class-detail-donut>
+                                            <circle class="class-detail-donut-track" cx="21" cy="21" r="15.915"></circle>
+                                            <g data-class-detail-slices></g>
+                                            <text class="class-detail-donut-total" x="21" y="21" data-class-detail-donut-total>–</text>
+                                            <text class="class-detail-donut-caption" x="21" y="26" data-class-detail-donut-caption>at L5–L7</text>
+                                        </svg>
+                                        <ul class="class-detail-legend" data-class-detail-legend></ul>
+                                    </div>
+                                </section>
+                                <section class="class-detail-card" aria-labelledby="classDetailBmiTitle">
+                                    <div class="class-detail-card-title"><h3 id="classDetailBmiTitle">BMI categories</h3><p>Share of students in each category</p></div>
+                                    <div class="class-detail-bmi-chart">
+                                        <div class="class-detail-bmi-axis" data-class-detail-bmi-axis aria-hidden="true"></div>
+                                        <div class="class-detail-bmi-plot">
+                                            <div class="class-detail-bmi-gridlines" data-class-detail-bmi-gridlines aria-hidden="true"></div>
+                                            <div class="class-detail-bmi-bars" data-class-detail-bmi></div>
+                                        </div>
+                                        <span class="class-detail-bmi-axis-title" aria-hidden="true">Students</span>
+                                        <div class="class-detail-bmi-labels" data-class-detail-bmi-labels aria-hidden="true"></div>
+                                    </div>
+                                </section>
+                                <section class="class-detail-card" aria-labelledby="classDetailToppersTitle">
+                                    <div class="class-detail-card-title"><h3 id="classDetailToppersTitle">Toppers</h3><p data-class-detail-toppers-note>Top students by fitness level in this class</p></div>
+                                    <ol class="class-detail-toppers" data-class-detail-toppers></ol>
+                                    <p class="class-detail-empty" data-class-detail-toppers-empty hidden></p>
+                                </section>
+                            </div>
+                        </div>
+                        <div class="panel-insight">
+                            <span class="insight-check" aria-hidden="true">i</span>
+                            <span>CWSN students in Classes 5 and above are placed in fitness zones (HFZ, AFZ or NI) instead of levels. Toppers need at least {{ $dashboardData['class_details']['minimum_results'] ?? 3 }} fitness results.</span>
                         </div>
                     </article>
-                    @endif
                 </section>
                 @endif
 
                 @if ($showAllDashboardSections || $activeSection === 'geography')
-                <section class="dashboard-grid dashboard-grid--map" id="geography" aria-label="Geographic health overview">
-                    <article class="panel map-panel">
+                <section class="dashboard-grid dashboard-grid--single geo-map-section" id="geography" aria-label="State health and fitness map">
+                    <article class="panel geo-map-panel" id="geoMap" @if ($stateMap['available'] ?? false) data-geo-indicator="health" @endif>
                         <div class="panel-heading">
                             <div>
                                 <span class="panel-kicker">GEOGRAPHIC VIEW</span>
-                                <h2>State health distribution</h2>
-                                <p>Healthy BMI rate across states for the selected academic year</p>
+                                <h2>State health &amp; fitness map</h2>
+                                <p id="geoMapSubtitle">Healthy BMI results by state, across CISCE and GoForFit schools</p>
                             </div>
-                            <span class="map-period">{{ $selectedAcademicYear ?? '' }}</span>
-                        </div>
-                        <div class="table-scroll">
-                            <table class="school-data-table">
-                                <thead><tr><th scope="col">State</th><th scope="col">Healthy BMI rate</th><th scope="col">Results</th></tr></thead>
-                                <tbody>
-                                    @forelse ($stateDistributions as $state)
-                                    <tr><td>{{ $state['name'] }}</td><td>{{ number_format($state['healthy_percentage'], 1) }}%</td><td>{{ number_format($state['sample_size']) }}</td></tr>
-                                    @empty
-                                    <tr><td colspan="3">No state-level health results are available for this academic year.</td></tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </article>
-                    <article class="panel regional-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <span class="panel-kicker">NATIONAL BENCHMARK</span>
-                                <h2>Health distribution</h2>
-                                <p>Normal-student BMI results across schools</p>
+                            <div class="geo-map-controls">
+                                @if ($stateMap['available'] ?? false)
+                                <div class="geo-map-toggle" role="group" aria-label="Indicator shown on the map">
+                                    <button type="button" data-geo-indicator="health" aria-pressed="true">Health</button>
+                                    <button type="button" data-geo-indicator="fitness" aria-pressed="false">Fitness</button>
+                                </div>
+                                @endif
+                                <span class="map-period">{{ $selectedAcademicYear ?? '' }}</span>
                             </div>
-                            <span class="panel-menu" aria-hidden="true">•••</span>
                         </div>
-                        @if (($dashboardData['geography']['sample_size'] ?? 0) > 0)
-                        <div class="regional-score"><strong>{{ number_format($dashboardData['geography']['healthy_percentage'], 1) }}%</strong><span>Healthy BMI rate</span></div>
-                        <div class="regional-meter"><i style="width:{{ $dashboardData['geography']['healthy_percentage'] }}%"></i></div>
-                        <div class="regional-stats">
-                            <div><span class="regional-dot regional-dot--green"></span><span>Healthy</span><strong>{{ number_format($dashboardData['geography']['healthy_percentage'], 1) }}%</strong></div>
-                            <div><span class="regional-dot regional-dot--yellow"></span><span>Needs improvement</span><strong>{{ number_format($dashboardData['geography']['needs_improvement_percentage'], 1) }}%</strong></div>
-                            <div><span class="regional-dot regional-dot--red"></span><span>Health risk</span><strong>{{ number_format($dashboardData['geography']['health_risk_percentage'], 1) }}%</strong></div>
+                        @if ($stateMap['available'] ?? false)
+                        <div class="geo-map-layout">
+                            <figure class="geo-map-figure">
+                                <div class="geo-map-canvas" id="geoMapCanvas" aria-hidden="true"></div>
+                                <div class="geo-map-tooltip" id="geoMapTooltip" hidden></div>
+                                <figcaption>
+                                    <ul class="geo-map-legend" id="geoMapLegend" aria-label="Map colour key"></ul>
+                                </figcaption>
+                            </figure>
+                            <div class="geo-map-side">
+                                <div class="geo-map-summary" id="geoMapSummary" aria-live="polite"></div>
+                                <div class="geo-map-list-wrap">
+                                    <ol class="geo-map-list" id="geoMapList"></ol>
+                                </div>
+                                <p class="geo-map-note" id="geoMapNote"></p>
+                                <div class="geo-map-tooltip geo-map-school-tooltip" id="geoMapSchoolTooltip" aria-hidden="true" hidden></div>
+                            </div>
                         </div>
-                        <div class="panel-insight">
-                            <span>Percentages aggregate {{ number_format($dashboardData['geography']['sample_size']) }} normal-student health results across active schools and selected-year terms.</span>
-                        </div>
+                        
+                        <p class="geo-map-updated">
+                            Built nightly from {{ number_format($stateMap['sources']['cisce'] ?? 0) }} CISCE and {{ number_format($stateMap['sources']['goforfit'] ?? 0) }} GoForFit schools.
+                            A state needs {{ $stateMap['minimum_schools'] }} schools and {{ $stateMap['minimum_results'] }} results to be coloured on the map; districts are rated whatever their size.
+                            @if ($stateMap['updated_at'])
+                            Updated {{ $stateMap['updated_at'] }}.
+                            @endif
+                        </p>
                         @else
                         <div class="panel-insight">
                             <span class="insight-check" aria-hidden="true">i</span>
-                            <span>No comparable national health results are available for this academic year.</span>
+                            <span>State data is built nightly; it is not available yet for {{ $selectedAcademicYear ?? 'this academic year' }}.</span>
                         </div>
                         @endif
                     </article>
                 </section>
                 @endif
 
-                @if ($showAllDashboardSections)
+                @if ($activityPage === 'overview')
                 <section class="school-activity-overview" aria-label="School activity overview">
                     <div class="panel-heading operations-section-heading">
                         <div>
@@ -1505,8 +1605,13 @@
                 </section>
                 @endif
 
-                @if ($showAllDashboardSections)
-                <section class="school-details-section" aria-label="School dashboard details">
+                @if (in_array($activityPage, ['overview', 'classes', 'trainers', 'recent'], true))
+                @php
+                    $shownTrainers = $activityPage === 'overview' ? array_slice($activityTrainers, 0, 10) : $activityTrainers;
+                    $shownActivities = $activityPage === 'overview' ? array_slice($latestActivities, 0, 5) : $latestActivities;
+                @endphp
+                <section class="school-details-section" aria-label="School activity details">
+                    @if (in_array($activityPage, ['overview', 'classes'], true))
                     <article class="panel class-summary-panel">
                         <div class="panel-heading">
                             <div>
@@ -1538,8 +1643,11 @@
                             </table>
                         </div>
                     </article>
+                    @endif
 
-                    <div class="school-details-grid">
+                    @if (in_array($activityPage, ['overview', 'trainers', 'recent'], true))
+                    <div class="school-details-grid{{ $activityPage === 'overview' ? '' : ' school-details-grid--single' }}">
+                        @if (in_array($activityPage, ['overview', 'trainers'], true))
                         <article class="panel school-detail-panel">
                             <div class="panel-heading">
                                 <div>
@@ -1554,7 +1662,7 @@
                                         <tr><th scope="col">Name</th><th scope="col">Sessions</th><th scope="col">Days active</th></tr>
                                     </thead>
                                     <tbody>
-                                        @forelse ($activityTrainers as $trainer)
+                                        @forelse ($shownTrainers as $trainer)
                                         <tr><td>{{ $trainer['name'] }}</td><td>{{ number_format($trainer['sessions']) }}</td><td>{{ number_format($trainer['days_active']) }}</td></tr>
                                         @empty
                                         <tr><td colspan="3">No trainers have reported sessions for this academic year.</td></tr>
@@ -1563,7 +1671,9 @@
                                 </table>
                             </div>
                         </article>
+                        @endif
 
+                        @if (in_array($activityPage, ['overview', 'recent'], true))
                         <article class="panel school-detail-panel">
                             <div class="panel-heading">
                                 <div>
@@ -1585,7 +1695,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse ($latestActivities as $activity)
+                                        @forelse ($shownActivities as $activity)
                                         <tr><td>{{ filled($activity['date']) ? \Carbon\Carbon::parse($activity['date'])->format('d M Y') : '—' }}</td><td>{{ $activity['activity'] }}</td><td>{{ $activity['trainer'] }}</td><td>{{ $activity['class_name'] }}</td><td>{{ $activity['section'] }}</td><td>{{ $activity['period'] }}</td></tr>
                                         @empty
                                         <tr><td colspan="6">No activity reports are available for this academic year.</td></tr>
@@ -1594,10 +1704,18 @@
                                 </table>
                             </div>
                         </article>
+                        @endif
                     </div>
+                    @endif
                 </section>
                 @endif
 
+                <footer class="analytics-footer">
+                    <div class="powered-by-badge" role="img" aria-label="Powered by Sequoia Fitness and Sports Technology">
+                        <span class="powered-by-label" aria-hidden="true">Powered by</span>
+                        <img src="{{ asset('resources/images/sequoia-logo-transparent.png') }}" alt="">
+                    </div>
+                </footer>
             </main>
         </div>
     </div>
