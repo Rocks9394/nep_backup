@@ -387,6 +387,12 @@
             @else
                 <div>
                     <a href="{{ route('learn.sports') }}" class="box">
+                        <div><img class="img-fluid" alt="" src="{{asset('uploads/icons/top-performers.svg') }}"></div>
+                        <span>Members Details</span>
+                    </a>
+                </div>
+                <div>
+                    <a href="{{ route('learn.sports') }}" class="box">
                         <div><img class="img-fluid" alt="" src="{{asset('uploads/icons/Learn-Sports.svg') }}"></div>
                         <span>Learn Sports</span>
                     </a>

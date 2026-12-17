@@ -1,5 +1,4 @@
 <style>
-    .guest-health-dashboard { margin-top: 30px; }
     .guest-health-header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px; }
     .guest-health-header h4 { font-size: 22px; font-weight: 800; color: #292775; margin: 0 0 5px; }
     .guest-health-header p { color: #8993a4; font-size: 13px; margin: 0; }
