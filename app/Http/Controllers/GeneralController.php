@@ -123,6 +123,9 @@ class GeneralController extends Controller
 			 {
 				return redirect()->route('schoolDashboard');
 			 }
+			 if ($user_type == "Guest") {
+				return redirect()->route('guest.home');
+			}
 		}
 		
 		if(!empty($request->cookie('redirectionRole')) && $request->cookie('redirectionRole')!='')	{

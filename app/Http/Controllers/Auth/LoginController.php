@@ -335,10 +335,20 @@ class LoginController extends Controller
 
 	private function setRememberMeCookies($remember, Request $request, $rawPassword, $rememberToken, $loginType) {
 
-	    if (!$remember) {
-	        Cookie::queue('redirectionRole', $loginType === 'School' ? 'filldart.dashboard' : 'filldart.dashboard', 60 * 24 * 30);
-	        return;
-	    }
+	    // if (!$remember) {
+	    //     Cookie::queue('redirectionRole', $loginType === 'School' ? 'filldart.dashboard' : 'filldart.dashboard', 60 * 24 * 30);
+	    //     return;
+	    // }
+
+		if (!$remember) {
+			Cookie::queue(Cookie::forget('user_type'));
+			Cookie::queue(
+				'redirectionRole',
+				$loginType === 'Guest' ? 'guest.home' : 'filldart.dashboard',
+				60 * 24 * 30
+			);
+			return;
+		}
 
 	    if (!$rememberToken) {
 	        $user = Auth::user();
