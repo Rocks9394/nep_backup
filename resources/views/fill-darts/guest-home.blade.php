@@ -116,6 +116,14 @@
         margin: 0 0 8px;
         line-height: 1.4;
         overflow-wrap: anywhere;
+        padding-right: 75px;
+    }
+
+    .guest-student-remove-btn {
+        position: absolute;
+        top: 13px;
+        right: 13px;
+        z-index: 1;
     }
 
     .guest-student-school {
@@ -257,11 +265,6 @@
         margin-bottom: 0;
     }
 
-    .guest-search-results {
-        max-height: 250px;
-        overflow-y: auto;
-    }
-
     @media (max-width: 767px) {
         .guest-dashboard-header {
             align-items: center;
@@ -320,12 +323,12 @@
         <div class="col pt-3 pb-4 mb-5 main-content ">
             <div class="guest-dashboard-header">
                 <div>
-                    <h3>My Children</h3>
-                    <small>Manage your children's information</small>
+                    <h3>Member Details</h3>
+                    <small>Manage your members' information.</small>
                 </div>
                 <button type="button" class="btn btn-primary guest-add-student-btn" data-bs-toggle="modal" data-bs-target="#guestAddStudentModal">
                     <i class="fa-solid fa-plus me-1"></i>
-                    Add Student
+                    Add Member
                 </button>
             </div>
 
@@ -339,6 +342,9 @@
                         @foreach($guestStudents as $student)
                             <div class="guest-student-slide">
                                 <article class="guest-student-card" onclick="showStudent({{ $student->id }});" data-student-id="{{ $student->id }}">
+                                    <button type="button" class="btn guest-student-remove-btn" data-student-id="{{ $student->id }}" aria-label="Remove {{ $student->student_name }}">
+                                        <i class="fa-solid fa-xmark text-danger" aria-hidden="true"></i>
+                                    </button>
                                     <h5><i class="fa-solid fa-user-graduate me-2" style="color:#292775;"></i>{{ $student->student_name }}</h5>
                                     <div class="guest-student-school"><i class="fa-solid fa-school me-1"></i>{{ $student->school_name }} ({{ $student->school_code }})</div>
                                     <div class="guest-student-details">
@@ -369,6 +375,9 @@
                     @forelse($guestStudents as $student)
                         <div class="col-12 col-md-6 col-xl-4">
                             <article class="guest-student-card" onclick="showStudent({{ $student->id }});" data-student-id="{{ $student->id }}">
+                                <button type="button" class="btn guest-student-remove-btn" data-student-id="{{ $student->id }}" aria-label="Remove {{ $student->student_name }}">
+                                    <i class="fa-solid fa-xmark text-danger" aria-hidden="true"></i>
+                                </button>
                                 <h5><i class="fa-solid fa-user-graduate me-2" style="color:#292775;"></i>{{ $student->student_name }}</h5>
                                 <div class="guest-student-school"><i class="fa-solid fa-school me-1"></i>{{ $student->school_name }} ({{ $student->school_code }})</div>
                                 <div class="guest-student-details">
@@ -391,8 +400,8 @@
                         <div class="col-12">
                             <div class="guest-empty-state">
                                 <i class="fa-solid fa-user-graduate d-block"></i>
-                                <h5>No Students Added Yet</h5>
-                                <p>Click on Add Student to add your child.</p>
+                                <h5>No Members Added Yet</h5>
+                                <p>Click on Add Member to add your member.</p>
                             </div>
                         </div>
                     @endforelse
@@ -409,44 +418,49 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="guestAddStudentModalLabel">Add Student</h5>
+                <h5 class="modal-title" id="guestAddStudentModalLabel">Add Member</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
             <div class="modal-body">
                 <div id="guestAddStudentError" class="alert alert-danger" role="alert" style="display:none;"></div>
 
-                <div id="guestSchoolSearchWrap">
-                    <label for="guestSchoolSearch" class="form-label">Search School</label>
-                    <input type="search" class="form-control" id="guestSchoolSearch" placeholder="Search by school name or school code" autocomplete="off">
-                    <small class="form-text text-muted">Enter at least 2 characters.</small>
-                    <div id="guestSchoolSearchResults" class="list-group guest-search-results mt-2" style="display:none;"></div>
-                </div>
-
-                <div id="guestSelectedSchool" class="alert alert-success" style="display:none;">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <strong>Selected School:</strong>
-                            <span id="guestSelectedSchoolName"></span>
-                            <div class="small mt-1">Code: <span id="guestSelectedSchoolCode"></span></div>
+                <form id="guestStudentLookupForm">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-5">
+                            <label for="guestStudentUserId" class="form-label">User ID</label>
+                            <input type="text" class="form-control" id="guestStudentUserId"
+                                name="user_id" maxlength="100" placeholder="Enter User Id" autocomplete="off" required>
                         </div>
-                        <button type="button" class="btn btn-sm btn-info" id="guestChangeSchool">Change</button>
+
+                        <div class="col-md-5">
+                            <label for="guestStudentDob" class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="guestStudentDob"
+                                name="dob" required>
+                        </div>
+
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-primary w-100"
+                                    id="guestSearchStudent">
+                                Search
+                            </button>
+                        </div>
                     </div>
-                </div>
+                </form>
 
-                <div id="guestStudentSearchWrap" class="mt-4" style="display:none;">
-                    <label for="guestStudentSearch" class="form-label">Search Student</label>
-                    <input type="search" class="form-control" id="guestStudentSearch" placeholder="Search by student name" autocomplete="off">
-                    <small class="form-text text-muted">Enter at least 2 characters.</small>
-                    <div id="guestStudentSearchResults" class="list-group guest-search-results mt-2" style="display:none;"></div>
+                <div id="guestStudentDetails" class="alert alert-info mt-3 mb-0" role="status" style="display:none;">
+                    <p class="mb-2">Please verify these details before adding this member:</p>
+                    <h6 class="mb-2" id="guestStudentName"></h6>
+                    <div><strong>School:</strong> <span id="guestStudentSchool"></span></div>
+                    <div><strong>Class:</strong> <span id="guestStudentClass"></span></div>
+                    <div><strong>Section:</strong> <span id="guestStudentSection"></span></div>
+                    <div><strong>Roll No.:</strong> <span id="guestStudentRollNo"></span></div>
                 </div>
-
-                <div id="guestSelectedStudent" class="alert alert-info mt-3 mb-0" style="display:none;"></div>
             </div>
 
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-success" id="guestConfirmAddStudent" disabled>Add Student</button>
+                <button type="button" class="btn btn-success" id="guestConfirmAddStudent" disabled>Confirm and Add Member</button>
             </div>
         </div>
     </div>
@@ -496,14 +510,11 @@
             updateStudentSliderButtons();
         }
 
-        const schoolSearchUrl = @json(route('fitness.camp.search-schools'));
-        const studentSearchUrl = @json(route('fitness.camp.search-students'));
+        const studentSearchUrl = @json(route('guest.student.search'));
         const mappingUrl = @json(route('guest.student.mapping'));
+        const unmappingUrl = @json(route('guest.student.mapping.remove', ['studentId' => '__STUDENT_ID__']));
 
-        let selectedSchool = null;
         let selectedStudent = null;
-        let schoolSearchTimer;
-        let studentSearchTimer;
 
         function showSearchError(message) {
             $('#guestAddStudentError').text(message).show();
@@ -511,135 +522,55 @@
 
         function resetStudentSelection() {
             selectedStudent = null;
-            $('#guestStudentSearch').val('');
-            $('#guestStudentSearchResults').empty().hide();
-            $('#guestSelectedStudent').empty().hide();
+            $('#guestStudentDetails').hide();
             $('#guestConfirmAddStudent').prop('disabled', true);
         }
 
-        function renderSchoolResults(schools) {
-            const results = $('#guestSchoolSearchResults').empty();
-
-            if (schools.length === 0) {
-                results.append($('<div class="list-group-item text-muted"></div>').text('No schools found.'));
-                results.show();
-                return;
-            }
-
-            schools.forEach(function (school) {
-                const button = $('<button type="button" class="list-group-item list-group-item-action"></button>');
-
-                button.text(school.school_name + (school.school_code ? ' (' + school.school_code + ')' : ''));
-
-                button.on('click', function () {
-                    selectedSchool = school;
-                    $('#guestSelectedSchoolName').text(school.school_name);
-                    $('#guestSelectedSchoolCode').text(school.school_code || 'N/A');
-                    $('#guestSchoolSearchWrap').hide();
-                    $('#guestSchoolSearchResults').empty().hide();
-                    $('#guestSelectedSchool').show();
-                    $('#guestStudentSearchWrap').show();
-                    resetStudentSelection();
-                    $('#guestStudentSearch').trigger('focus');
-                });
-
-                results.append(button);
-            });
-
-            results.show();
-        }
-
-        function renderStudentResults(students) {
-            const results = $('#guestStudentSearchResults').empty();
-
-            if (students.length === 0) {
-                results.append($('<div class="list-group-item text-muted"></div>').text('No students found.'));
-                results.show();
-                return;
-            }
-
-            students.forEach(function (student) {
-                const button = $('<button type="button" class="list-group-item list-group-item-action"></button>');
-
-                button.text(
-                    student.student_name + ' | ' + (student.class_name || 'N/A') +
-                    ' | Section ' + (student.section || 'N/A') +
-                    ' | Roll No. ' + (student.rollno || 'N/A')
-                );
-
-                button.on('click', function () {
-                    selectedStudent = student;
-                    $('#guestSelectedStudent').text('Selected: ' + student.student_name).show();
-                    $('#guestStudentSearchResults').empty().hide();
-                    $('#guestConfirmAddStudent').prop('disabled', false);
-                });
-
-                results.append(button);
-            });
-
-            results.show();
-        }
-
-        $('#guestSchoolSearch').on('input', function () {
-            clearTimeout(schoolSearchTimer);
-
-            const search = $(this).val().trim();
-            const results = $('#guestSchoolSearchResults').empty().hide();
-
-            if (search.length < 2) {
-                return;
-            }
-
-            schoolSearchTimer = setTimeout(function () {
-                $.getJSON(schoolSearchUrl, { search: search })
-                    .done(function (response) {
-                        renderSchoolResults(response.schools || []);
-                    })
-                    .fail(function () {
-                        showSearchError('Unable to search schools. Please try again.');
-                    });
-            }, 300);
-        });
-
-        $('#guestStudentSearch').on('input', function () {
-            clearTimeout(studentSearchTimer);
-
-            const search = $(this).val().trim();
-            const results = $('#guestStudentSearchResults').empty().hide();
-
-            selectedStudent = null;
-            $('#guestSelectedStudent').empty().hide();
-            $('#guestConfirmAddStudent').prop('disabled', true);
-
-            if (!selectedSchool || search.length < 2) {
-                return;
-            }
-
-            studentSearchTimer = setTimeout(function () {
-                $.getJSON(studentSearchUrl, {
-                    school_id: selectedSchool.id,
-                    search: search
-                })
-                    .done(function (response) {
-                        renderStudentResults(response.students || []);
-                    })
-                    .fail(function () {
-                        showSearchError('Unable to search students. Please try again.');
-                    });
-            }, 300);
-        });
-
-        $('#guestChangeSchool').on('click', function () {
-            selectedSchool = null;
+        $('#guestStudentLookupForm').on('submit', function (event) {
+            event.preventDefault();
             resetStudentSelection();
-            $('#guestSelectedSchool').hide();
-            $('#guestStudentSearchWrap').hide();
-            $('#guestSchoolSearch').val('').trigger('focus');
-            $('#guestSchoolSearchWrap').show();
+            $('#guestAddStudentError').hide().empty();
+
+            const button = $('#guestSearchStudent').prop('disabled', true);
+
+            $.ajax({
+                url: studentSearchUrl,
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    user_id: $('#guestStudentUserId').val().trim(),
+                    dob: $('#guestStudentDob').val()
+                }
+            })
+                .done(function (response) {
+                    selectedStudent = response.student;
+                    $('#guestStudentName').text(selectedStudent.student_name);
+                    $('#guestStudentSchool').text(
+                        selectedStudent.school_name + (selectedStudent.school_code ? ' (' + selectedStudent.school_code + ')' : '')
+                    );
+                    $('#guestStudentClass').text(selectedStudent.class_name || 'N/A');
+                    $('#guestStudentSection').text(selectedStudent.section || 'N/A');
+                    $('#guestStudentRollNo').text(selectedStudent.rollno || 'N/A');
+                    $('#guestStudentDetails').show();
+                    $('#guestConfirmAddStudent').prop('disabled', false);
+                })
+                .fail(function (xhr) {
+                    const message = xhr.responseJSON?.message || 'Unable to search for this student. Please try again.';
+                    showSearchError(message);
+                })
+                .always(function () {
+                    button.prop('disabled', false);
+                });
+        });
+
+        $('#guestStudentUserId, #guestStudentDob').on('input change', function () {
+            resetStudentSelection();
+            $('#guestAddStudentError').hide().empty();
         });
 
         $('#guestConfirmAddStudent').on('click', function () {
-            if (!selectedSchool || !selectedStudent) {
+            if (!selectedStudent) {
                 return;
             }
 
@@ -652,8 +583,9 @@
                 dataType: 'json',
                 data: {
                     _token: $('meta[name="csrf-token"]').attr('content'),
-                    school_id: selectedSchool.id,
-                    student_id: selectedStudent.id
+                    student_id: selectedStudent.id,
+                    user_id: $('#guestStudentUserId').val().trim(),
+                    dob: $('#guestStudentDob').val()
                 }
             })
                 .done(function () {
@@ -666,15 +598,68 @@
                 });
         });
 
+        $('.guest-student-remove-btn').on('click', function (event) {
+            event.stopPropagation();
+            const button = $(this);
+            const studentId = button.data('student-id');
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'Are you sure you want to remove this member?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                allowOutsideClick: false,
+                confirmButtonText: 'Yes, remove it!',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                button.prop('disabled', true);
+
+                $.ajax({
+                    url: unmappingUrl.replace('__STUDENT_ID__', studentId),
+                    type: 'DELETE',
+                    dataType: 'json',
+                    data: {
+                        _token: $('meta[name="csrf-token"]').attr('content')
+                    }
+                })
+                .done(function () {
+                    Swal.fire({
+                        title: 'Removed!',
+                        text: 'Member has been removed successfully.',
+                        icon: 'success',
+                        allowOutsideClick: false,
+                        showConfirmButton: true
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                })
+                .fail(function (xhr) {
+                    const message = xhr.responseJSON?.message ||
+                        'Unable to remove this member. Please try again.';
+
+                    Swal.fire({
+                        title: 'Error!',
+                        text: message,
+                        icon: 'error',
+                        confirmButtonColor: '#d33'
+                    });
+
+                    button.prop('disabled', false);
+                });
+            });
+        });
+
         $('#guestAddStudentModal').on('hidden.bs.modal', function () {
-            selectedSchool = null;
             resetStudentSelection();
             $('#guestAddStudentError').hide().empty();
-            $('#guestSchoolSearch').val('');
-            $('#guestSchoolSearchResults').empty().hide();
-            $('#guestSelectedSchool').hide();
-            $('#guestSchoolSearchWrap').show();
-            $('#guestStudentSearchWrap').hide();
+            $('#guestStudentLookupForm')[0].reset();
         });
     });
 

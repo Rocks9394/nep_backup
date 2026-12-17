@@ -860,7 +860,7 @@
                             <option value="School">School</option>
                             <option value="Trainer">Trainer</option>
                             <option value="Parent">Parent</option>
-                            {{--<option value="Guest">Guest</option> --}}
+                            <option value="Guest">Guest</option>
                         </select>
                     </div>
                 </div>

@@ -51,16 +51,18 @@ class GuestController extends Controller
         abort_unless((int) $user->role_id === 10, 403);
 
         $validated = $request->validate([
-            'school_id' => ['bail', 'required', 'integer', 'exists:schools,id'],
             'student_id' => ['bail', 'required', 'integer', 'exists:students,id'],
+            'user_id' => ['bail', 'required', 'string', 'max:100'],
+            'dob' => ['bail', 'required', 'date_format:Y-m-d'],
         ]);
 
-        $studentBelongsToSchool = DB::table('students')
+        $studentMatchesCredentials = DB::table('students')
             ->where('id', $validated['student_id'])
-            ->where('school_id', $validated['school_id'])
+            ->where('user_id', $validated['user_id'])
+            ->where('dob', $validated['dob'])
             ->exists();
 
-        abort_unless($studentBelongsToSchool, 404, 'Student not found in the selected school.');
+        abort_unless($studentMatchesCredentials, 404, 'Student not found with these details.');
 
         $alreadyMapped = DB::table('guest_student_mapping')
             ->where('guest_id', $user->id)
@@ -78,6 +80,59 @@ class GuestController extends Controller
             'success' => true,
             'message' => $alreadyMapped ? 'Student is already added.' : 'Student added successfully.',
         ]);
+    }
+
+    public function removeGuestStudentMapping(int $studentId): JsonResponse
+    {
+        $user = Auth::guard('web')->user();
+        abort_unless((int) $user->role_id === 10, 403);
+
+        $removed = DB::table('guest_student_mapping')
+            ->where('guest_id', $user->id)
+            ->where('student_id', $studentId)
+            ->delete();
+
+        abort_unless($removed > 0, 404, 'Child mapping not found.');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Child removed successfully.',
+        ]);
+    }
+
+    public function searchStudent(Request $request): JsonResponse
+    {
+        $user = Auth::guard('web')->user();
+        abort_unless((int) $user->role_id === 10, 403);
+
+        $validated = $request->validate([
+            'user_id' => ['bail', 'required', 'string', 'max:100'],
+            'dob' => ['bail', 'required', 'date_format:Y-m-d'],
+        ]);
+
+        $student = DB::table('students as s')
+            ->join('schools', 'schools.id', '=', 's.school_id')
+            ->leftJoin('custom_classes as cc', 'cc.id', '=', 's.custom_class_id')
+            ->leftJoin('class as c', 'c.id', '=', 'cc.class_id')
+            ->where('s.user_id', $validated['user_id'])
+            ->where('s.dob', $validated['dob'])
+            ->select(
+                's.id',
+                's.student_name',
+                'schools.school_name',
+                'schools.school_code',
+                's.rollno',
+                'cc.section',
+                DB::raw("CASE WHEN cc.nomenclature IS NOT NULL AND cc.nomenclature <> '' THEN cc.nomenclature ELSE c.name END AS class_name")
+            )
+            ->orderByDesc('s.id')
+            ->first();
+
+        if (! $student) {
+            return response()->json(['message' => 'No student found with these details.'], 404);
+        }
+
+        return response()->json(['student' => $student]);
     }
 
     public function checkTrainerData(): JsonResponse

@@ -55,7 +55,10 @@ class LoginController extends Controller
 	        switch ($user->role_id) {
 	            case 3:
 	            case 4:
+	            case 8:
 	                return redirect()->route('filldart.dashboard');
+	            case 10:
+	                return redirect()->route('guest.home');
 	            case 9:
 	            case 2:
 	                return redirect()->route('cicse.dashboard');
@@ -97,6 +100,9 @@ class LoginController extends Controller
 	    		break;
 	    	case 'School':
 	    		return $this->handleSchoolLogin($request, $remember, $loginType);
+	    		break;
+	    	case 'Guest':
+	    		return $this->handleGuestLogin($request, $remember, $loginType);
 	    		break;
 	    	default:
 	    		return redirect()->route('login')->with(['status' => 'error', 'msg' => 'Invalid login option selected.']);
@@ -349,6 +355,33 @@ class LoginController extends Controller
 	    Cookie::queue('student_remember_token', $rememberToken, 60 * 24 * 30);
 	}
 
+	// Guest User Login 
+
+	private function handleGuestLogin(Request $request, $remember, $role) {
+	    $credentials = [
+	        'email' => $request->email,
+	        'password' => $request->password,
+	        'status' => 1,
+	    ];
+
+	    if (Auth::attempt($credentials, $remember) && Auth::user()->role_id == 10) {
+
+	        $user = Auth::user();
+	        if ($user->status == 0) {
+	            Auth::logout();
+	            return redirect()->route('login')->with(['status' => 'error', 'msg' => 'Account inactive.']);
+	        }
+	        $request->session()->regenerate();
+	        $this->setRememberMeCookies($remember, $request, $request->password, $user->remember_token, 'Guest');
+	        $cookie = cookie('my_cookie_dot', $this->generateRandomString(), 60,'/', config('app.cookie_domain'), true,  true, false, 'None');
+			Helper::auditLog('login', $role);
+			
+	        return redirect()->route('guest.home')->cookie($cookie);
+	    }
+
+	    Auth::logout();
+	    return redirect()->route('login')->with(['status' => 'error', 'msg' => 'Invalid Guest credentials.']);
+	}
 
 	// Login with google 
 	public function redirectToGoogle(Request $request): RedirectResponse
