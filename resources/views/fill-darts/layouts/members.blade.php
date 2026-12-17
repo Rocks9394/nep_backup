@@ -650,7 +650,37 @@
     });
 
     function viewMemberPanel(studentId) {
-        alert(studentId);
+        // alert(studentId);
+        $.ajax({
+            url: "{{ route('school.loginAsStudent')}}",
+            method: 'POST',
+            data: {
+                student_id: studentId,
+                _token: $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                if (response.success) {
+                    window.location.href = response.redirect_url;
+                } else {
+                    Swal.fire({
+                        title: 'Login failed',
+                        icon: 'warning',
+                        text: response.message,
+                        allowOutsideClick: false,
+                        confirmButtonText: 'OK'
+                    });
+                }
+            },
+            error: function() {
+                Swal.fire({
+                    title: '',
+                    icon: 'warning',
+                    text: response.error,
+                    allowOutsideClick: false,
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
     }
 </script>
 

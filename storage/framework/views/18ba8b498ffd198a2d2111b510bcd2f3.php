@@ -129,10 +129,6 @@
                 <?php else: ?>
                     <p>School: <?php echo e($SchoolDetails->school_name); ?> <?php if($SchoolDetails->school_code): ?>| <?php echo e($SchoolDetails->school_code); ?><?php endif; ?></p>
                 <?php endif; ?>
-                <?php else: ?>
-                <a href="<?php echo e(route('guest.home')); ?>">
-                    <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" style="height:42px; padding:0;">
-                </a>
             <?php endif; ?>
             </div>
 
@@ -254,7 +250,7 @@
                 You are logged in as 
                 <strong><?php echo e(session('student_name')); ?></strong> 
                 (<?php echo e(session('clsss')); ?>-<?php echo e(session('section')); ?> | RollNo: <?php echo e(session('rollno')); ?>)                
-                <button id="leaveImpersonation" class="btn btn-sm btn-outline-custom" style="">Return to School</button>
+                <button id="leaveImpersonation" class="btn btn-sm btn-outline-custom" style="">Return to <?php echo e(session('Role_id')); ?></button>
             </div>
         <?php endif; ?>
 

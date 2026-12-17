@@ -4664,6 +4664,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
 		session([
             'Auth_id' => Auth::guard('web')->id(),
+			'Role_id' => Auth::user()->role_id == '4' ? 'School' : 'Guest',
             'impersonate_guard' => 'web',
 			'student_id' => $request->student_id,
 			'student_name' => $student->student_name,
@@ -4706,7 +4707,7 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
         $user = Auth::guard($guard)->loginUsingId($schoolId);
 
-        session()->forget(['Auth_id', 'impersonate_guard', 'student_id', 'student_name', 'clsss', 'section', 'rollno','term_id']);
+        session()->forget(['Auth_id', 'Role_id','impersonate_guard', 'student_id', 'student_name', 'clsss', 'section', 'rollno','term_id']);
         $request->session()->regenerate();
         $cookie = cookie(
             'my_cookie_dot',
@@ -4719,11 +4720,18 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
             false,
             'None'
         );
-
-        return response()->json([
-            'success' => true,
-            'redirect_url' => route('managestudent')
-        ])->cookie($cookie);
+		
+		if($user->role_id == '4'){
+			return response()->json([
+				'success' => true,
+				'redirect_url' => route('managestudent')
+			])->cookie($cookie);
+		}else{
+			return response()->json([
+				'success' => true,
+				'redirect_url' => route('guest.home')
+			])->cookie($cookie);
+		}
     }
 
 }

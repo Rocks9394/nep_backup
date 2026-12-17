@@ -129,10 +129,6 @@
                 @else
                     <p>School: {{ $SchoolDetails->school_name }} @if($SchoolDetails->school_code)| {{ $SchoolDetails->school_code }}@endif</p>
                 @endif
-                @else
-                <a href="{{ route('guest.home') }}">
-                    <img src="{{ asset('resources/images/gofor-fit-logo.png') }}" style="height:42px; padding:0;">
-                </a>
             @endif
             </div>
 
@@ -277,7 +273,7 @@
                 You are logged in as 
                 <strong>{{ session('student_name') }}</strong> 
                 ({{ session('clsss') }}-{{ session('section') }} | RollNo: {{session('rollno')}})                
-                <button id="leaveImpersonation" class="btn btn-sm btn-outline-custom" style="">Return to School</button>
+                <button id="leaveImpersonation" class="btn btn-sm btn-outline-custom" style="">Return to {{ session('Role_id') }}</button>
             </div>
         @endif
 
