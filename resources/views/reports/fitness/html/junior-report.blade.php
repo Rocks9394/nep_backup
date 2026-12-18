@@ -18,7 +18,6 @@
 
 
 <body>
-    @php  $GetSchoolLogo = Helper::GetSchoolLogo();  @endphp
     <table cellpadding="0" cellspacing="0" style="width: 21cm; border-collapse: collapse; margin-left: auto; margin-right: auto; font-family: Roboto Condensed, sans-serif; font-size: 12px; border: 0px; background-color: #fff;">
     
         <!-- Cover Page -->
@@ -74,7 +73,7 @@
                                             </tr>
                                             <tr>
                                                 <td>
-                                                    <img src="{{ asset('assets/uploads/logos/' . $GetSchoolLogo->logo) }}" alt="" style="width: auto; object-fit: contain; padding: 0px 0px 5px 46px; height: 100px;">
+                                                    <img src="{{ asset('assets/uploads/logos/' . $studentsData->logo) }}" alt="" style="width: auto; object-fit: contain; padding: 0px 0px 5px 46px; height: 100px;">
                                                     <!-- <img src="{{ asset('assets/reports/gems-school-logo.png')}}" alt="" style="padding: 0px 0px 5px 46px; height: 100px;"> -->
                                                 </td>
                                             </tr>
@@ -241,7 +240,7 @@
                                     <td style="position: relative; vertical-align: top; width: 360px; height: 100%; " >                               
                                         @if(!empty($studentsData->logo))                                        
                                             <div style="position: absolute; top: 25px; left:22px; display: flex; align-items: center; z-index: 1;">
-                                                <img src="{{ asset('assets/uploads/logos/' . $GetSchoolLogo->logo) }}" alt="" style="width: auto; height: 50px; object-fit: contain;">
+                                                <img src="{{ asset('assets/uploads/logos/' . $studentsData->logo) }}" alt="" style="width: auto; height: 50px; object-fit: contain;">
                                             </div>
                                         @else
                                             <div style="position: absolute; top: 25px; left:22px; display: flex; align-items: center; z-index: 1;">
@@ -619,7 +618,7 @@
                                     <td style="position: relative; vertical-align: top; width: 360px; height: 100%; " >                               
                                         @if(!empty($studentsData->logo))                                        
                                             <div style="position: absolute; top: 25px; right:25px; display: flex; align-items: center; z-index: 1;">
-                                                <img src="{{ asset('assets/uploads/logos/' . $GetSchoolLogo->logo) }}" alt="" style="width: auto; height: 50px; object-fit: contain;">
+                                                <img src="{{ asset('assets/uploads/logos/' . $studentsData->logo) }}" alt="" style="width: auto; height: 50px; object-fit: contain;">
                                             </div>
                                         @else
                                             <div style="position: absolute; top: 25px; right:25px; display: flex; align-items: center; z-index: 1;">
@@ -838,7 +837,7 @@
                                    <td style="position: relative; vertical-align: top; width: 360px; height: 100%; " >                               
                                         @if(!empty($studentsData->logo))                                        
                                             <div style="position: absolute; top: 25px; left:22px; display: flex; align-items: center; z-index: 1;">
-                                                <img src="{{ asset('assets/uploads/logos/' . $GetSchoolLogo->logo) }}" alt="" style="width: auto; height: 50px; object-fit: contain;">
+                                                <img src="{{ asset('assets/uploads/logos/' . $studentsData->logo) }}" alt="" style="width: auto; height: 50px; object-fit: contain;">
                                             </div>
                                         @else
                                             <div style="position: absolute; top: 25px; left:22px; display: flex; align-items: center; z-index: 1; width: 120px; overflow: hidden;">

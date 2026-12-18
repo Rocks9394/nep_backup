@@ -22,7 +22,6 @@
 
 <body>
   <!-- Page 1 : Cover Page -->
-  @php  $GetSchoolLogo = Helper::GetSchoolLogo();  @endphp
     <table cellpadding="0" cellspacing="0" style="width: 21cm; border-collapse: collapse; margin-left: auto; margin-right: auto; font-family: Roboto Condensed, sans-serif; font-size: 12px; border: 0px; background-color: #fff;">
         <tr>
             <td>

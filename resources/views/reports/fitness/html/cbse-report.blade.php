@@ -54,7 +54,6 @@
 </head>
 
 <body class="text-center">
-    @php  $GetSchoolLogo = Helper::GetSchoolLogo();  @endphp
     <table cellpadding="0" cellspacing="0" style="width: 29.7cm; margin: 0 auto; background-color: #fff;">
 
         <!-- COVER PAGE -->
@@ -142,7 +141,7 @@
                                         </div>
                                     </td>
                                     <td style="padding:30px;">
-                                        <img src="{{ asset('public/assets/uploads/logos/' . $GetSchoolLogo->logo) }}"
+                                        <img src="{{ asset('public/assets/uploads/logos/' . $studentsData->logo) }}"
                                             style="height:100px; object-fit:contain;">
 
                                         <div style="height:20px;"></div>
