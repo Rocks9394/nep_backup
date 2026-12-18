@@ -365,6 +365,17 @@ class LoginController extends Controller
 	    Cookie::queue('student_remember_token', $rememberToken, 60 * 24 * 30);
 	}
 
+	private function queueGoogleLoginTypeCookie(int $roleId): void
+	{
+		$loginType = match ($roleId) {
+			3 => 'Trainer',
+			10 => 'Guest',
+			default => throw new \InvalidArgumentException('Unsupported Google login role.'),
+		};
+
+		Cookie::queue('user_type', $loginType, 60 * 24 * 30);
+	}
+
 	// Guest User Login 
 
 	private function handleGuestLogin(Request $request, $remember, $role) {
@@ -493,6 +504,7 @@ class LoginController extends Controller
 
 				Auth::login($user);
 				request()->session()->regenerate();
+				$this->queueGoogleLoginTypeCookie($selectedRoleId);
 
 				Helper::auditLog('login', 'Google');
 
@@ -605,6 +617,7 @@ class LoginController extends Controller
 				Auth::login($existingUser);
 
 				$request->session()->regenerate();
+				$this->queueGoogleLoginTypeCookie($selectedRoleId);
 
 				session()->forget('pending_google_parent');
 
@@ -653,6 +666,7 @@ class LoginController extends Controller
 			Auth::login($user);
 
 			$request->session()->regenerate();
+			$this->queueGoogleLoginTypeCookie($selectedRoleId);
 
 			session()->forget('pending_google_parent');
 

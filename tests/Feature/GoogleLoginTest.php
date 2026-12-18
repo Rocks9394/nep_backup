@@ -102,7 +102,8 @@ class GoogleLoginTest extends TestCase
         $this->assertSame(0, DB::table('users')->count());
 
         $this->post(route('google.register'))
-            ->assertRedirect(route('guest.home'));
+            ->assertRedirect(route('guest.home'))
+            ->assertCookie('user_type', 'Guest');
 
         $user = DB::table('users')->where('email', 'new-user@example.com')->first();
         $this->assertNotNull($user);
@@ -128,7 +129,8 @@ class GoogleLoginTest extends TestCase
             ->assertDontSee('name="role_id"');
 
         $this->post(route('google.register'))
-            ->assertRedirect(route('filldart.dashboard'));
+            ->assertRedirect(route('filldart.dashboard'))
+            ->assertCookie('user_type', 'Trainer');
 
         $trainer = DB::table('users')->where('email', 'new-trainer@example.com')->first();
 
@@ -153,7 +155,8 @@ class GoogleLoginTest extends TestCase
 
         $this->withSession(['google_login_role_id' => 3])
             ->get(route('google.callback'))
-            ->assertRedirect(route('filldart.dashboard'));
+            ->assertRedirect(route('filldart.dashboard'))
+            ->assertCookie('user_type', 'Trainer');
 
         $this->assertAuthenticatedAs(User::where('email', 'trainer@example.com')->first());
         $this->assertSame(1, DB::table('users')->count());
@@ -199,7 +202,8 @@ class GoogleLoginTest extends TestCase
 
         $this->withSession(['google_login_role_id' => 10])
             ->get(route('google.callback'))
-            ->assertRedirect(route('guest.home'));
+            ->assertRedirect(route('guest.home'))
+            ->assertCookie('user_type', 'Guest');
 
         $this->assertAuthenticatedAs(User::where('email', 'guest@example.com')->first());
         $this->assertSame(1, DB::table('users')->count());

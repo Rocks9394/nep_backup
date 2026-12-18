@@ -236,13 +236,13 @@
                 document.addEventListener('DOMContentLoaded', function () {
                     const navEntries = performance.getEntriesByType("navigation");
                     if (navEntries.length > 0 && navEntries[0].type === "reload") {
-                        window.location.replace("/student-dashboard");
+                        window.location.replace("/student");
                         return;
                     }
                     
                     history.pushState({ page: 1 }, "", "");
                     window.addEventListener("popstate", function (event) {
-                        window.location.replace("/student-dashboard");
+                        window.location.replace("/student");
                     });
                 });
             </script>
