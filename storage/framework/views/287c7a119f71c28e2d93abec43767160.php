@@ -361,7 +361,7 @@
 
             <?php else: ?>
                 <div>
-                    <a href="<?php echo e(route('learn.sports')); ?>" class="box">
+                    <a href="<?php echo e(route('members.details')); ?>" class="box">
                         <div><img class="img-fluid" alt="" src="<?php echo e(asset('uploads/icons/top-performers.svg')); ?>"></div>
                         <span>Members Details</span>
                     </a>

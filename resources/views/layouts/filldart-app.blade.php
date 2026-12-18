@@ -272,8 +272,8 @@
             <div style="background-color: #292775; color: #fff; padding: 5px; text-align: center;">
                 You are logged in as 
                 <strong>{{ session('student_name') }}</strong> 
-                ({{ session('clsss') }}-{{ session('section') }} | RollNo: {{session('rollno')}})                
-                <button id="leaveImpersonation" class="btn btn-sm btn-outline-custom" style="">Return to {{ session('Role_id') }}</button>
+                ({{ session('clsss') }}-{{ session('section') }} | RollNo: {{session('rollno')}})&nbsp;                
+                <button id="leaveImpersonation" class="btn btn-sm btn-outline-custom" style="border: 1px solid #ff7800;">Return to {{ session('Role_id') }}</button>
             </div>
         @endif
 

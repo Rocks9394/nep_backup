@@ -22,6 +22,14 @@ class GuestController extends Controller
         abort_unless((int) $user->role_id === 10, 403);
 
         $title = 'Home';
+
+        return view('fill-darts.guest-home', compact('title'));
+    }
+    public function membersDetails(Request $request){
+
+        $user = Auth::guard('web')->user();
+
+        $title = 'Members Details';
         $guestStudents = DB::table('guest_student_mapping as gsm')
             ->join('students as s', 's.id', '=', 'gsm.student_id')
             ->join('schools', 'schools.id', '=', 's.school_id')
@@ -39,11 +47,14 @@ class GuestController extends Controller
             )
             ->orderBy('s.student_name')
             ->get();
-
+            
         // echo"<pre>";print_r($guestStudents);exit();
 
-        return view('fill-darts.guest-home', compact('title', 'guestStudents'));
+        return view('fill-darts.members-details', compact('title', 'guestStudents'));
+
     }
+
+
 
     public function guestStudentMapping(Request $request): JsonResponse
     {

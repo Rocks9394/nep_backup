@@ -659,6 +659,12 @@ class LoginController extends Controller
 				$user->update([
 					'self_registrationId' => $self_registrationId
 				]);
+			}else{
+				$serial = str_pad($user->id, 6, '0', STR_PAD_LEFT);
+				$self_registrationId = 'GFFGU' . $serial;
+				$user->update([
+					'self_registrationId' => $self_registrationId
+				]);
 			}
 
 
