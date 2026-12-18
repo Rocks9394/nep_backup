@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class GuestController extends Controller
 {
@@ -19,12 +20,172 @@ class GuestController extends Controller
     public function home(): View
     {
         $user = Auth::guard('web')->user();
-        abort_unless((int) $user->role_id === 10, 403);
+
+        abort_unless($user && in_array((int) $user->role_id, [10, 3], true), 403);
 
         $title = 'Home';
+        $today = Carbon::today();
+        $startDate = $today->copy()->subDays(6);
 
-        return view('fill-darts.guest-home', compact('title'));
+        $savedGoals = DB::table('user_fitness_goals')
+            ->where('user_id', $user->id)
+            ->first();
+
+        $goals = (object) [
+            'steps_goal' => (int) ($savedGoals->steps_goal ?? 8000),
+            'water_goal_ml' => (int) ($savedGoals->water_goal_ml ?? 2500),
+            'calories_goal' => (int) ($savedGoals->calories_goal ?? 400),
+            'active_minutes_goal' => (int) ($savedGoals->active_minutes_goal ?? 45)
+        ];
+
+        $logs = DB::table('user_fitness_daily_logs')
+            ->where('user_id', $user->id)
+            ->whereBetween('log_date', [$startDate->toDateString(), $today->toDateString()])
+            ->get()
+            ->keyBy(fn ($item) => Carbon::parse($item->log_date)->toDateString());
+
+        $weeklyLogs = collect();
+
+        for ($i = 0; $i < 7; $i++) {
+            $date = $startDate->copy()->addDays($i);
+            $dateKey = $date->toDateString();
+            $log = $logs->get($dateKey);
+
+            $weeklyLogs->push((object) [
+                'date' => $dateKey,
+                'day' => $date->format('l'),
+                'short_day' => $date->format('D'),
+                'steps' => (int) ($log->steps ?? 0),
+                'water_intake_ml' => (int) ($log->water_intake_ml ?? 0),
+                'calories_burned' => (int) ($log->calories_burned ?? 0),
+                'active_minutes' => (int) ($log->active_minutes ?? 0)
+            ]);
+        }
+
+        $weeklyTotals = [
+            'steps' => $weeklyLogs->sum('steps'),
+            'water' => $weeklyLogs->sum('water_intake_ml'),
+            'calories' => $weeklyLogs->sum('calories_burned'),
+            'active_minutes' => $weeklyLogs->sum('active_minutes')
+        ];
+
+        $weeklyAverages = [
+            'steps' => round($weeklyTotals['steps'] / 7),
+            'water' => round($weeklyTotals['water'] / 7),
+            'calories' => round($weeklyTotals['calories'] / 7),
+            'active_minutes' => round($weeklyTotals['active_minutes'] / 7)
+        ];
+
+        $todayLog = $weeklyLogs->firstWhere('date', $today->toDateString());
+
+        $goalProgress = [
+            'steps' => $goals->steps_goal > 0 ? min(100, round(($todayLog->steps / $goals->steps_goal) * 100)) : 0,
+            'water' => $goals->water_goal_ml > 0 ? min(100, round(($todayLog->water_intake_ml / $goals->water_goal_ml) * 100)) : 0,
+            'calories' => $goals->calories_goal > 0 ? min(100, round(($todayLog->calories_burned / $goals->calories_goal) * 100)) : 0,
+            'active_minutes' => $goals->active_minutes_goal > 0 ? min(100, round(($todayLog->active_minutes / $goals->active_minutes_goal) * 100)) : 0
+        ];
+
+        $weekLabel = $startDate->format('d M') . ' - ' . $today->format('d M Y');
+
+        return view('fill-darts.guest-home', compact(
+            'title',
+            'weeklyLogs',
+            'weeklyTotals',
+            'weeklyAverages',
+            'goals',
+            'todayLog',
+            'goalProgress',
+            'weekLabel'
+        ));
     }
+    public function storeManualHealthData(Request $request){
+       
+        $user = Auth::guard('web')->user();
+
+        abort_unless($user && in_array((int) $user->role_id, [10, 3], true), 403);
+
+        $validated = $request->validate([
+            'log_date' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:' . now()->subDays(6)->toDateString()],
+            'steps' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'water_intake_ml' => ['nullable', 'integer', 'min:0', 'max:20000'],
+            'calories_burned' => ['nullable', 'integer', 'min:0', 'max:20000'],
+            'active_minutes' => ['nullable', 'integer', 'min:0', 'max:1440']
+        ]);
+
+        $metrics = [
+            'steps' => $validated['steps'] ?? null,
+            'water_intake_ml' => $validated['water_intake_ml'] ?? null,
+            'calories_burned' => $validated['calories_burned'] ?? null,
+            'active_minutes' => $validated['active_minutes'] ?? null
+        ];
+
+        $hasValue = collect($metrics)->contains(fn ($value) => $value !== null && $value > 0);
+
+        if (!$hasValue) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please enter at least one health metric.'
+            ], 422);
+        }
+
+        DB::transaction(function () use ($user, $validated, $metrics) {
+            $date = $validated['log_date'];
+
+            DB::table('user_fitness_daily_logs')->insertOrIgnore([
+                'user_id' => $user->id,
+                'log_date' => $date,
+                'steps' => 0,
+                'water_intake_ml' => 0,
+                'calories_burned' => 0,
+                'active_minutes' => 0,
+                'created_at' => now(),
+                'updated_at' => now()
+            ]);
+
+            $dailyLog = DB::table('user_fitness_daily_logs')
+                ->where('user_id', $user->id)
+                ->where('log_date', $date)
+                ->lockForUpdate()
+                ->first();
+
+            $activityMetrics = [
+                'steps' => 'steps',
+                'water_intake_ml' => 'water',
+                'calories_burned' => 'calories',
+                'active_minutes' => 'active_minutes'
+            ];
+
+            foreach ($metrics as $column => $value) {
+                if ($value === null || $value <= 0) {
+                    continue;
+                }
+
+                DB::table('user_fitness_daily_logs')
+                    ->where('id', $dailyLog->id)
+                    ->increment($column, $value, ['updated_at' => now()]);
+
+                DB::table('user_fitness_activity_logs')->insert([
+                    'user_id' => $user->id,
+                    'log_date' => $date,
+                    'metric_type' => $activityMetrics[$column],
+                    'value' => $value,
+                    'update_type' => 'increment',
+                    'source' => 'manual',
+                    'device_name' => null,
+                    'external_event_id' => null,
+                    'recorded_at' => now(),
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]);
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Health data saved successfully.'
+        ]);
+    }
+
     public function membersDetails(Request $request){
 
         $user = Auth::guard('web')->user();
@@ -59,7 +220,7 @@ class GuestController extends Controller
     public function guestStudentMapping(Request $request): JsonResponse
     {
         $user = Auth::guard('web')->user();
-        abort_unless((int) $user->role_id === 10, 403);
+        abort_unless($user && in_array((int) $user->role_id, [10, 3], true), 403);
 
         $validated = $request->validate([
             'student_id' => ['bail', 'required', 'integer', 'exists:students,id'],
@@ -96,7 +257,7 @@ class GuestController extends Controller
     public function removeGuestStudentMapping(int $studentId): JsonResponse
     {
         $user = Auth::guard('web')->user();
-        abort_unless((int) $user->role_id === 10, 403);
+        abort_unless($user && in_array((int) $user->role_id, [10, 3], true), 403);
 
         $removed = DB::table('guest_student_mapping')
             ->where('guest_id', $user->id)
@@ -114,7 +275,7 @@ class GuestController extends Controller
     public function searchStudent(Request $request): JsonResponse
     {
         $user = Auth::guard('web')->user();
-        abort_unless((int) $user->role_id === 10, 403);
+        abort_unless($user && in_array((int) $user->role_id, [10, 3], true), 403);
 
         $validated = $request->validate([
             'user_id' => ['bail', 'required', 'string', 'max:100'],

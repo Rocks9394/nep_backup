@@ -249,8 +249,8 @@
             <div style="background-color: #292775; color: #fff; padding: 5px; text-align: center;">
                 You are logged in as 
                 <strong><?php echo e(session('student_name')); ?></strong> 
-                (<?php echo e(session('clsss')); ?>-<?php echo e(session('section')); ?> | RollNo: <?php echo e(session('rollno')); ?>)                
-                <button id="leaveImpersonation" class="btn btn-sm btn-outline-custom" style="">Return to <?php echo e(session('Role_id')); ?></button>
+                (<?php echo e(session('clsss')); ?>-<?php echo e(session('section')); ?> | RollNo: <?php echo e(session('rollno')); ?>)&nbsp;                
+                <button id="leaveImpersonation" class="btn btn-sm btn-outline-custom" style="border: 1px solid #ff7800;">Return to <?php echo e(session('Role_id')); ?></button>
             </div>
         <?php endif; ?>
 

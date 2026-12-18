@@ -512,6 +512,7 @@ Route::get('/auth/google/confirm', [LoginController::class, 'confirmGoogleRegist
 Route::post('/auth/google/register', [LoginController::class, 'registerGoogleParent'])->name('google.register');
 
 Route::get('/guest-home',[GuestController::class, 'home'])->name('guest.home');
+Route::post('/guest-health/manual-entry', [GuestController::class, 'storeManualHealthData'])->name('guest.health.manual-entry');
 Route::get('/members-details',[GuestController::class, 'membersDetails'])->name('members.details');
 Route::post('/guest/student-search', [GuestController::class, 'searchStudent'])->name('guest.student.search');
 Route::post('/guest/student-mapping', [GuestController::class, 'guestStudentMapping'])->name('guest.student.mapping');
