@@ -12,8 +12,11 @@
 		if(!empty(Auth::User()->role_id))
 		{
 			 $data = Auth::User();
-			if($data->role_id == 3 || $data->role_id == 4)
+			if($data->role_id == 3 || $data->role_id == 4){
 				$redirectUrl =  'filldart.dashboard';
+      }elseif($data->role_id == 10){
+          $redirectUrl =  'guest.home';
+      }
 
 		}elseif(!empty(Auth::guard('sstudent')->user()))
 		{    
