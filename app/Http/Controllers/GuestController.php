@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\TrainerSchoolMappingRequested;
 use Auth;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -355,14 +356,36 @@ class GuestController extends Controller
             return response()->json(['message' => $message], 409);
         }
 
-        DB::table('school_trainers')->insert([
-            'trainer_id' => $user->id,
-            'school_id' => $validated['school_id'],
-            'status' => 0,
-            'created_at' => now(),
-            'updated_at' => now(),
-            'mapped_on' => now(),
-        ]);
+        $schoolUserIds = DB::table('school_reference')
+            ->where('school_id', $validated['school_id'])
+            ->where('status', 1)
+            ->pluck('school_user_id');
+        $schoolUsers = User::query()->whereIn('id', $schoolUserIds)->get();
+
+        if ($schoolUsers->isEmpty()) {
+            return response()->json([
+                'message' => 'This school does not have an active school account to receive mapping requests.',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($schoolUsers, $user, $validated): void {
+            DB::table('school_trainers')->insert([
+                'trainer_id' => $user->id,
+                'school_id' => $validated['school_id'],
+                'status' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+                'mapped_on' => now(),
+            ]);
+
+            foreach ($schoolUsers as $schoolUser) {
+                $schoolUser->notify(new TrainerSchoolMappingRequested(
+                    (int) $user->id,
+                    (string) $user->name,
+                    (int) $validated['school_id'],
+                ));
+            }
+        });
 
         return response()->json([
             'success' => true,

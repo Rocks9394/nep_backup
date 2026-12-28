@@ -22,6 +22,7 @@ use App\Http\Controllers\Auth\PasswordRecoveryControlller;
 use App\Http\Controllers\AnalyticsDashboardController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\GuestController;
+use App\Http\Controllers\NotificationController;
 
 
 use App\Services\EmailVerification\EmailVerificationService;
@@ -524,3 +525,5 @@ Route::delete('/guest/student-mapping/{studentId}', [GuestController::class, 're
 Route::post('/guest/trainer/check-data', [GuestController::class, 'checkTrainerData'])->name('guest.trainer.check-data');
 Route::post('/guest/trainer-school-mapping', [GuestController::class, 'requestTrainerSchoolMapping'])->name('guest.trainer.school-mapping');
 Route::get('/guest/trainer-school-mapping/requests', [GuestController::class, 'trainerSchoolMappingRequests'])->name('guest.trainer.school-mapping.requests');
+Route::get('/notifications/unread', [NotificationController::class, 'index'])->name('notifications.unread');
+Route::patch('/notifications/{notificationId}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');

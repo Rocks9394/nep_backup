@@ -70,6 +70,94 @@
             color: #333 !important;
             gap: 10px;
         }
+        .notifications-center {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .notifications-button {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            border: none;
+            background: #fff;
+            color: #434386;
+        }
+        .notifications-count {
+            position: absolute;
+            top: 2px;
+            right: 1px;
+            display: flex;
+            min-width: 18px;
+            height: 18px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 2px;
+            border: 1px solid #fff;
+            border-radius: 999px;
+            background: #ff8000;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .notifications-panel {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -230px;
+            z-index: 1100;
+            width: min(340px, calc(100vw - 32px));
+            max-height: 360px;
+            overflow-y: auto;
+            padding: 8px;
+            border: 1px solid #e3e5ee;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+        }
+        .notification-item {
+            position: relative;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            border-radius: 7px;
+            background: #f3f4fb;
+            color: #25283a;
+            text-align: left;
+        }
+        .notification-item + .notification-item {
+            margin-top: 6px;
+        }
+        .notification-item:hover{
+            background: #ff8000;
+            color:  #f3f4fb;
+        }
+
+        .notification-item:hover::after {
+            content: "Mark as read";
+            position: absolute;
+            right: 10px;
+            top: -20px;
+            background: #333;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 999;
+        }
+
+        .notification-flash {
+            width: 250px;
+            position: fixed;
+            top: 50px;
+            right: 5px;
+            z-index: 1300;
+            max-width: min(420px, calc(100vw - 36px));
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+        }
 
 
     </style>
@@ -113,6 +201,7 @@
             <?php  
                 $SchoolDetails = \App\Helpers\Helper::GetSchoolDetails();
                 $currentUser = auth()->guard('web')->user();
+                $notificationRecipient = $currentUser ?? auth()->guard('sstudent')->user();
             ?>
 
             <?php if(!empty($SchoolDetails)): ?>
@@ -146,9 +235,21 @@
                     <img src="<?php echo e(asset('resources/images/gofor-fit-logo.png')); ?>" class="d-inline-block align-top" alt="others">
                 </a>
             <?php endif; ?>
-            
+
             <!-- Right Side DropDown -->
-            <div class="btn-group">
+            <div class="btn-group align-items-center">
+                <?php if($notificationRecipient): ?>
+                <div class="notifications-center me-3">
+                    <button type="button" class="notifications-button" id="notificationsButton" aria-label="Notifications" aria-expanded="false" aria-controls="notificationsPanel">
+                        <i class="fa-solid fa-bell" style ="font-size:22px;" aria-hidden="true"></i>
+                        <span class="notifications-count d-none" id="notificationsCount" aria-label="Unread notifications"></span>
+                    </button>
+                    <div class="notifications-panel d-none" id="notificationsPanel" aria-live="polite">
+                        <p class="small text-muted mb-0" id="notificationsEmpty">No unread notifications.</p>
+                        <div id="notificationItems"></div>
+                    </div>
+                </div>
+                <?php endif; ?>
                 <div class="user-cred order-md-12">
                     <ul class="navbar-nav">
 
@@ -213,6 +314,9 @@
             </div>
         </div>
     </nav>
+        <?php if($notificationRecipient): ?>
+        <div class="alert alert-info notification-flash d-none" id="notificationFlash" role="alert"></div>
+        <?php endif; ?>
         <noscript>
             <div style="background-color: #ffcc00; color: #000; padding: 20px; text-align: center;">
                 ⚠️ JavaScript is disabled in your browser. Please <a href="https://www.google.com/httpservice/retry/enablejs" target="_blank" style="text-decoration:none;">Enable JavaScript</a> to continue using this site.
@@ -295,6 +399,107 @@
             });
         });
     </script>
+
+     <?php if($notificationRecipient): ?>
+    <script>
+        $(function () {
+            const notificationsUrl = <?php echo json_encode(route('notifications.unread'), 15, 512) ?>;
+            const readUrlTemplate = <?php echo json_encode(route('notifications.read', ['notificationId' => '__notification__']), 512) ?>;
+            const csrfToken = $('meta[name="csrf-token"]').attr('content');
+            const seenNotificationIds = new Set();
+            let initialNotificationLoad = true;
+            let flashTimer;
+
+            function showNotification(message) {
+                const flash = $('#notificationFlash').text(message).removeClass('d-none');
+                clearTimeout(flashTimer);
+                flashTimer = setTimeout(function () {
+                    flash.addClass('d-none');
+                }, 3000);
+            }
+
+            function renderNotifications(response) {
+                const items = $('#notificationItems').empty();
+                const notifications = response.notifications || [];
+                const newNotifications = [];
+
+                const unreadCount = Number(response.unread_count) || 0;
+                $('#notificationsCount')
+                    .text(unreadCount)
+                    .toggleClass('d-none', unreadCount === 0)
+                    .attr('aria-label', unreadCount + ' unread notifications');
+                $('#notificationsButton').attr(
+                    'aria-label',
+                    unreadCount > 0 ? 'Notifications, ' + unreadCount + ' unread' : 'Notifications'
+                );
+                $('#notificationsEmpty').toggleClass('d-none', notifications.length > 0);
+
+                notifications.forEach(function (notification) {
+                    const item = $('<button>', {
+                        type: 'button',
+                        class: 'notification-item'
+                    })
+                        .attr('aria-label', notification.message + '. Mark as read')
+                        .text(notification.message);
+
+                    item.on('click', function () {
+                        $.ajax({
+                            url: readUrlTemplate.replace('__notification__', encodeURIComponent(notification.id)),
+                            type: 'PATCH',
+                            data: { _token: csrfToken },
+                            dataType: 'json'
+                        })
+                            .done(function () {
+                                refreshNotifications(false);
+                            })
+                            .fail(function () {
+                                showNotification('Unable to mark this notification as read. Please try again.');
+                            });
+                    });
+
+                    items.append(item);
+
+                    if (!seenNotificationIds.has(notification.id)) {
+                        seenNotificationIds.add(notification.id);
+                        newNotifications.push(notification);
+                    }
+                });
+
+                if (initialNotificationLoad && notifications.length > 0) {
+                    showNotification(notifications[0].message);
+                } else if (newNotifications.length > 0) {
+                    showNotification(newNotifications[0].message);
+                }
+                initialNotificationLoad = false;
+            }
+
+            function refreshNotifications(showErrors) {
+                $.getJSON(notificationsUrl)
+                    .done(renderNotifications)
+                    .fail(function () {
+                        if (showErrors) {
+                            showNotification('Unable to load notifications.');
+                        }
+                    });
+            }
+
+            $('#notificationsButton').on('click', function () {
+                const list = $('#notificationsPanel');
+                const isExpanded = $(this).attr('aria-expanded') === 'true';
+                $(this).attr('aria-expanded', String(!isExpanded));
+                list.toggleClass('d-none', isExpanded);
+                if (!isExpanded) {
+                    refreshNotifications(true);
+                }
+            });
+
+            refreshNotifications(true);
+            setInterval(function () {
+                refreshNotifications(false);
+            }, 5000);
+        });
+    </script>
+    <?php endif; ?>
 </body>
 
 </html><?php /**PATH /var/www/nep/resources/views/layouts/filldart-app.blade.php ENDPATH**/ ?>

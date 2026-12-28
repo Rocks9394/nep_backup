@@ -43,6 +43,7 @@ use App\Jobs\PromoteStudentsByIdsJob;
 use App\Models\Sport; 
 use App\Models\ViewDart;
 use App\Models\Teacher;
+use App\Notifications\TrainerSchoolMappingStatusChanged;
 use App\Models\State;
 use App\Models\District;
 
@@ -3848,35 +3849,49 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
 		if($request->ajax()){
 
-			$request->validate([
-		        'trainer_id' => 'required|exists:users,id'
+			$validated = $request->validate([
+		        'trainer_id' => ['required', 'integer', 'exists:users,id'],
 		    ]);
 
-		    $school_id = DB::table('school_reference')->where('school_user_id', auth()->id())->value('school_id');
-		    $exists = DB::table('school_trainers')->where('trainer_id', $request->trainer_id)->where('school_id', $school_id)->where('status', 0)->exists();
+		    abort_unless($school_id, 403);
+		    $school = School::findOrFail($school_id);
+		    $trainer = User::where('role_id', 3)->findOrFail($validated['trainer_id']);
+		    $mapping = DB::table('school_trainers')
+		        ->where('trainer_id', $trainer->id)
+		        ->where('school_id', $school_id)
+		        ->first();
 
-
-		    if ($exists) {
-		    	DB::table('school_trainers')->where('trainer_id', $request->trainer_id)->where('school_id', $school_id)
-	                ->update([
-	                    'status' => 1,
-	                    'updated_at' => now(),
-	                    'mapped_on' => now(),
-	                ]);
-
-	            return response()->json(['message' => 'Trainer mapped successfully!'], 200);
+		    if ($mapping && (int) $mapping->status === 1) {
+		        return response()->json(['message' => 'Trainer is already mapped to this school.'], 200);
 		    }
 
-		   
-		    DB::table('school_trainers')->insert([
-		        'trainer_id' => $request->trainer_id,
-		        'school_id' => $school_id,
-		        'status' => 1,
-		        'created_at' => now(),
-		        'updated_at' => now(),
-		        'mapped_on'  => now(),
-		    ]);
-			
+		    DB::transaction(function () use ($mapping, $school, $school_id, $trainer): void {
+		        if ($mapping) {
+		            DB::table('school_trainers')
+		                ->where('trainer_id', $trainer->id)
+		                ->where('school_id', $school_id)
+		                ->update([
+		                    'status' => 1,
+		                    'updated_at' => now(),
+		                    'mapped_on' => now(),
+		                ]);
+		        } else {
+		            DB::table('school_trainers')->insert([
+		                'trainer_id' => $trainer->id,
+		                'school_id' => $school_id,
+		                'status' => 1,
+		                'created_at' => now(),
+		                'updated_at' => now(),
+		                'mapped_on' => now(),
+		            ]);
+		        }
+
+		        $trainer->notify(new TrainerSchoolMappingStatusChanged(
+		            (int) $school->id,
+		            (string) $school->school_name,
+		            'mapped',
+		        ));
+		    });
 
 			return response()->json(['message' => 'Trainer mapped successfully!'], 200);
 		}
@@ -3896,21 +3911,32 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
 	    if ($request->ajax()) {
 
-	        $request->validate([
-	            'trainer_id' => 'required|exists:users,id',
+	        $validated = $request->validate([
+	            'trainer_id' => ['required', 'integer', 'exists:users,id'],
 	        ]);
 
-	        $trainerId = $request->trainer_id;
+	        abort_unless($school_id, 403);
+	        $school = School::findOrFail($school_id);
+	        $trainer = User::where('role_id', 3)->findOrFail($validated['trainer_id']);
+	        $trainerId = $trainer->id;
 	        $exists = DB::table('school_trainers')->where('trainer_id', $trainerId)->where('school_id', $school_id)->where('status', 1)->exists();
 
 	        if ($exists) {
-	          
-	            DB::table('school_trainers')->where('trainer_id', $trainerId)->where('school_id', $school_id)
-	                ->update([
-	                    'status' => 0,
-	                    'updated_at' => now(),
-	                    'unmapped_on' => now(),
-	                ]);
+
+	            DB::transaction(function () use ($school, $school_id, $trainer, $trainerId): void {
+	                DB::table('school_trainers')->where('trainer_id', $trainerId)->where('school_id', $school_id)
+	                    ->update([
+	                        'status' => 0,
+	                        'updated_at' => now(),
+	                        'unmapped_on' => now(),
+	                    ]);
+
+	                $trainer->notify(new TrainerSchoolMappingStatusChanged(
+	                    (int) $school->id,
+	                    (string) $school->school_name,
+	                    'unmapped',
+	                ));
+	            });
 
 	            return response()->json(['message' => 'Trainer unmapped successfully!'], 200);
 	        } else {
@@ -3923,10 +3949,36 @@ ORDER BY r.date DESC, r.created_at DESC LIMIT 7;
 
 		if($request->ajax()){
 
-			$trainer_id = $request->trainer_id;
-			$school_id = DB::table('school_reference')->where('school_user_id', auth()->id())->value('school_id');
-			
-			DB::table('school_trainers')->where('school_id', $school_id)->where('trainer_id', $trainer_id)->delete();
+			$validated = $request->validate([
+				'trainer_id' => ['required', 'integer', 'exists:users,id'],
+			]);
+			$school_id = DB::table('school_reference')
+				->where('school_user_id', auth()->id())
+				->where('status', 1)
+				->value('school_id');
+
+			abort_unless($school_id, 403);
+			$school = School::findOrFail($school_id);
+			$trainer = User::where('role_id', 3)->findOrFail($validated['trainer_id']);
+			$mapping = DB::table('school_trainers')
+				->where('school_id', $school_id)
+				->where('trainer_id', $trainer->id)
+				->first();
+
+			abort_unless($mapping, 404);
+
+			DB::transaction(function () use ($school, $school_id, $trainer): void {
+				DB::table('school_trainers')
+					->where('school_id', $school_id)
+					->where('trainer_id', $trainer->id)
+					->delete();
+
+				$trainer->notify(new TrainerSchoolMappingStatusChanged(
+					(int) $school->id,
+					(string) $school->school_name,
+					'unmapped',
+				));
+			});
 
 		    return response()->json(['message' => 'Trainer Removed successfully!'], 200);
 		}
