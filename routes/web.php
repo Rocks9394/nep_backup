@@ -56,9 +56,13 @@ Route::get('/', function (Request $request) {
 
 
 Auth::routes([ 'login' => false, 'reset' => false]);
-Route::get('/login', [LoginController::class, 'newLoginForm'])->name('login'); //Ok
-Route::post('/login-test', [LoginController::class, 'authenticate'])->name('auth.login.new'); 
+//Route::get('/login', [LoginController::class, 'newLoginForm'])->name('login'); //Ok
+//Route::post('/login-test', [LoginController::class, 'authenticate'])->name('auth.login.new'); 
 // Route::get('/login-test', [LoginController::class, 'newLoginForm'])->name('login.test');
+
+Route::get('/login', [App\Http\Controllers\Auth\LoginPreviewController::class, 'showForm'])->middleware('guest')->name('login');
+Route::post('/login', [App\Http\Controllers\Auth\LoginPreviewController::class, 'authenticate'])->middleware(['guest', 'throttle:30,1,login'])->name('login.submit');
+Route::post('/login-test', fn () => redirect()->route('login'))->name('auth.login.new');
 
 /* Forget Passsword Route */
 Route::post('password/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.update');

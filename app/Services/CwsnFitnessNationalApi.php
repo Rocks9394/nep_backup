@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 use UnexpectedValueException;
@@ -23,6 +24,13 @@ class CwsnFitnessNationalApi
     private const ENDPOINT_PATH = '/api/national-cwsn-fitness-data';
 
     private const CACHE_KEY_PREFIX = 'analytics-dashboard.national-cwsn-fitness-summary.';
+
+    /**
+     * NATIONAL DATA REFRESH (added 23-12-2026): the summary of a year and test ('all', or one test id since the CHART
+     * LINES change) saved by refresh() (the hourly analytics:refresh-national-data command), kept until the next
+     * successful refresh of that year and test replaces it.
+     */
+    private const SAVED_CACHE_KEY_PREFIX = 'analytics-dashboard.national-cwsn-fitness-summary.saved.';
 
     /**
      * The cached summary is fresh for an hour, then served stale for up to a day
@@ -72,6 +80,55 @@ class CwsnFitnessNationalApi
 
             throw $exception;
         }
+    }
+
+    /**
+     * NATIONAL DATA REFRESH (added 23-12-2026): the national CWSN summary of a year, for all tests ('all') or (CHART
+     * LINES, 23-12-2026) one test id such as '36', read from what is already saved; it never contacts the site.
+     * Uses the copy saved by refresh(), else the copy fetchSummary() cached earlier, else null (the national
+     * comparison and the CWSN chart then show the national figure as unavailable).
+     *
+     * @return array{total_results: int|float|string, categories: array<string, array{count: int|float|string, percentage: int|float|string}>}|null
+     */
+    public function cachedSummary(string $academicYear, string $testId = 'all'): ?array
+    {
+        $key = sha1($academicYear.'|'.$testId);
+
+        foreach ([self::SAVED_CACHE_KEY_PREFIX.$key, self::CACHE_KEY_PREFIX.$key] as $cacheKey) {
+            $summary = Cache::get($cacheKey);
+
+            if (is_array($summary) && is_numeric($summary['total_results'] ?? null)) {
+                return $summary;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * NATIONAL DATA REFRESH (added 23-12-2026): asks the site for a year's summary, for all tests or (CHART LINES,
+     * 23-12-2026) one test id, and saves it for cachedSummary(). Returns it, or null when the site fails; the last
+     * saved copy is then kept.
+     *
+     * @return array{total_results: int|float|string, categories: array<string, array{count: int|float|string, percentage: int|float|string}>}|null
+     */
+    public function refresh(string $academicYear, string $testId = 'all'): ?array
+    {
+        try {
+            $summary = $this->requestSummary($academicYear, $testId);
+        } catch (Throwable $exception) {
+            Log::warning('National CWSN fitness refresh failed; the last saved copy is kept.', [
+                'academic_year' => $academicYear,
+                'test_id' => $testId,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return null;
+        }
+
+        Cache::forever(self::SAVED_CACHE_KEY_PREFIX.sha1($academicYear.'|'.$testId), $summary);
+
+        return $summary;
     }
 
     /**

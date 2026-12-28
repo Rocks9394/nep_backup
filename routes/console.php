@@ -61,3 +61,15 @@ Schedule::command('rankings:build --previous')
     ->onOneServer()
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
+
+/*
+ * NATIONAL HEALTH REFRESH (added 23-12-2026): saves the national BMI distribution from the CISCE site every hour,
+ * so the analytics dashboard reads the saved copy and never waits on the site when a page opens.
+ */
+Schedule::command('analytics:refresh-national-health')
+    ->hourly()
+    ->timezone('Asia/Kolkata')
+    ->withoutOverlapping(3600)
+    ->onOneServer()
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/scheduler.log'));

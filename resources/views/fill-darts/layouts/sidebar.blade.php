@@ -189,7 +189,7 @@
     <div class="mobile-menu-content">
         <div class="d-flex flex-column justify-content-md-center text-center">
 
-            @if((Auth::user()->role_id == '3' && $hasSchools) && (Auth::user()->role_id == '3' && $getActiveTerm))
+            @if(Auth::user()->role_id == '3' && !empty($hasSchools) && !empty($getActiveTerm))
 
                 <!-- A. PLANNING & LEARNING -->
                 <div>

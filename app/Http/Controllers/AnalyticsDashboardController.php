@@ -10,13 +10,13 @@ use App\Services\NationalHealthDistributionApi;
 use App\Services\Rankings\SchoolRankingCalculator;
 use App\Services\Rankings\SchoolRankingReader;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
-use RuntimeException;
 
 class AnalyticsDashboardController extends Controller
 {
@@ -57,6 +57,12 @@ class AnalyticsDashboardController extends Controller
         'rankings' => [
             'label' => 'School rankings',
             'description' => 'School health and fitness indicators compared with benchmarks.',
+            'icon' => 'analytics-icon-award',
+        ],
+        // TOP PERFORMERS (added 21-12-2026): the school's best students by average fitness percentile
+        'toppers' => [
+            'label' => 'Top performers',
+            'description' => 'The school\'s best boys and girls by average fitness percentile, compared with children of the same age and gender.',
             'icon' => 'analytics-icon-award',
         ],
         'geography' => [
@@ -142,6 +148,8 @@ class AnalyticsDashboardController extends Controller
     private const GROUP_SECTIONS = [
         'fitness' => 'normal',
         'cwsn' => 'cwsn',
+        // TOP PERFORMERS (added 21-12-2026): only regular students are ranked, so CWSN-only schools don't see it
+        'toppers' => 'normal',
     ];
 
     /**
@@ -199,7 +207,9 @@ class AnalyticsDashboardController extends Controller
             'skill' => ['nullable', 'string', Rule::in($fitnessSkills)],
         ]);
 
-        return response()->json($nationalFitnessApi->fetchDistribution(
+        // CHART LINES (23-12-2026): the copy saved hourly by analytics:refresh-national-data, not the CISCE site;
+        // with no saved copy it is empty (sample_size 0) and the chart hides the national line, as when the site failed.
+        return response()->json($nationalFitnessApi->cachedDistribution(
             $validated['academic_year'],
             $validated['skill'] ?? null
         ));
@@ -217,19 +227,14 @@ class AnalyticsDashboardController extends Controller
             'test_id' => ['required', Rule::in([...array_map('strval', CwsnFitnessNationalApi::TEST_IDS), 'all'])],
         ]);
 
-        try {
-            return response()->json([
-                'national' => $nationalApi->fetchSummary($validated['academic_year'], (string) $validated['test_id']),
-                'national_error' => null,
-            ]);
-        } catch (ConnectionException|RuntimeException $exception) {
-            report($exception);
+        // CHART LINES (23-12-2026): the copy saved hourly by analytics:refresh-national-data, not the CISCE site;
+        // with no saved copy the chart shows the same "unavailable" note as when the site failed.
+        $summary = $nationalApi->cachedSummary($validated['academic_year'], (string) $validated['test_id']);
 
-            return response()->json([
-                'national' => null,
-                'national_error' => 'National CWSN data is unavailable; showing school results only.',
-            ]);
-        }
+        return response()->json([
+            'national' => $summary,
+            'national_error' => $summary === null ? 'National CWSN data is unavailable; showing school results only.' : null,
+        ]);
     }
 
     /**
@@ -291,10 +296,11 @@ class AnalyticsDashboardController extends Controller
     /**
      * The national share of results with normal BMI, at L5–L7 and (for CWSN) in HFZ, or null for an indicator whose API has no data.
      *
-     * Only used before the year's rankings have ever been built (see nationalComparison). It asks the CISCE APIs:
+     * Only used before the year's rankings have ever been built (see nationalComparison). It reads the copies of the
+     * CISCE APIs saved hourly by analytics:refresh-national-data (NATIONAL DATA REFRESH, 23-12-2026); a missing copy is null:
      * - health:       the share of the 2nd BMI category (normal);
      * - fitness:      the shares of L5 + L6 + L7 added up (positions 4–6 of the L1–L7 percentages);
-     * - cwsn_fitness: the HFZ share of all CWSN tests; when that API fails, it is logged and left null.
+     * - cwsn_fitness: the HFZ share of all CWSN tests.
      *
      * Example: ['health' => ['percentage' => 31.2, 'sample_size' => 450000], 'fitness' => [...], 'cwsn_fitness' => null]
      *
@@ -306,15 +312,11 @@ class AnalyticsDashboardController extends Controller
         CwsnFitnessNationalApi $nationalCwsnApi,
         string $academicYear
     ): array {
-        $healthDistribution = $nationalHealthApi->fetchDistribution();
-        $fitnessDistribution = $nationalFitnessApi->fetchDistribution($academicYear);
-
-        try {
-            $cwsnSummary = $nationalCwsnApi->fetchSummary($academicYear, 'all');
-        } catch (ConnectionException|RuntimeException $exception) {
-            report($exception);
-            $cwsnSummary = null;
-        }
+        // NATIONAL DATA REFRESH (23-12-2026): read the copies saved every hour by analytics:refresh-national-data
+        // instead of asking the CISCE site, which kept the national comparison on "Loading" for 10-60 seconds when slow or down.
+        $healthDistribution = $nationalHealthApi->cachedDistribution();
+        $fitnessDistribution = $nationalFitnessApi->cachedDistribution($academicYear);
+        $cwsnSummary = $nationalCwsnApi->cachedSummary($academicYear);
 
         return [
             'health' => $healthDistribution['sample_size'] > 0
@@ -393,9 +395,15 @@ class AnalyticsDashboardController extends Controller
                 ? $this->dashboardDataService->forSchoolYear((int) $schoolDetails->id, $selectedAcademicYear, $selectedTerms)
                 : null;
             $studentGroups = $this->studentGroupsToShow($dashboardData);
-            $chartsWithData = $this->chartsWithData($dashboardData, $studentGroups);
+            // GETTING STARTED (21-12-2026): a school without an academic year has no results, so its empty sections
+            // (and the rankings table, which can't load without a year) are hidden like those of any school without results.
+            $chartsWithData = $schoolDetails && $dashboardData === null
+                ? array_fill_keys(array_keys($this->chartsWithData(null, $studentGroups)), false)
+                : $this->chartsWithData($dashboardData, $studentGroups);
+            $gettingStarted = $this->gettingStarted($schoolDetails, $academicYears, $selectedAcademicYear, $dashboardData, $chartsWithData);
+            $hiddenForNewSchool = $this->pagesHiddenForNewSchool($gettingStarted, $dashboardData);
 
-            if (! $this->sectionIsShown($section, $studentGroups, $chartsWithData)) {
+            if (! $this->sectionIsShown($section, $studentGroups, $chartsWithData) || in_array($section, $hiddenForNewSchool, true)) {
                 return redirect()->route('filldart.analytic-dashboard.preview', $termQuery);
             }
         }
@@ -404,6 +412,11 @@ class AnalyticsDashboardController extends Controller
 
         foreach (self::PAGES as $key => $page) {
             if (! $this->sectionIsShown($key, $studentGroups, $chartsWithData)) {
+                continue;
+            }
+
+            // GETTING STARTED (21-12-2026): pages that can only be empty for a new school are left out of the menu
+            if (in_array($key, $hiddenForNewSchool ?? [], true)) {
                 continue;
             }
 
@@ -494,7 +507,116 @@ class AnalyticsDashboardController extends Controller
             'showNormalSections' => $studentGroups['normal'],
             'showCwsnSections' => $studentGroups['cwsn'],
             'chartsWithData' => $chartsWithData,
+            // GETTING STARTED (21-12-2026): the new-school steps, or null once the school has results
+            'gettingStarted' => $gettingStarted ?? null,
+            // GETTING STARTED (21-12-2026): no students yet, so sections about students (CWSN profile) are hidden too
+            'noStudentsYet' => (int) ($dashboardData['students']['total'] ?? 0) === 0,
         ]);
+    }
+
+    /**
+     * GETTING STARTED (added 21-12-2026): pages left out of the menu (and redirected to the overview) for a new school,
+     * as they could only show empty messages: Top performers until the school has results, and the CWSN page until it
+     * has students.
+     *
+     * @param  array<string, mixed>|null  $gettingStarted
+     * @param  array<string, mixed>|null  $dashboardData
+     * @return list<string>
+     */
+    private function pagesHiddenForNewSchool(?array $gettingStarted, ?array $dashboardData): array
+    {
+        if ($gettingStarted === null) {
+            return [];
+        }
+
+        return (int) ($dashboardData['students']['total'] ?? 0) === 0 ? ['toppers', 'cwsn'] : ['toppers'];
+    }
+
+    /**
+     * GETTING STARTED (added 21-12-2026): the 3 steps a new school takes before its dashboard fills in, or null once
+     * the school has health, fitness or CWSN results for the selected year (and for users without a school).
+     *
+     * Each step is "done", "next" (the first one not done) or "waiting", worked out from data the page already loads:
+     * 1. a term is set up (the school has an academic year), 2. students are registered, 3. results are recorded.
+     * Steps 1 and 2 link to the existing term setup and Manage students pages; tests are recorded by trainers in the app.
+     *
+     * @param  Collection<int, array{academic_year: string, term_names: array<int, string>}>  $academicYears
+     * @param  array<string, mixed>|null  $dashboardData
+     * @param  array<string, bool>  $chartsWithData
+     * @return array{done: int, total: int, steps: list<array{key: string, title: string, text: string, state: string, action_label: ?string, action_url: ?string}>}|null
+     */
+    private function gettingStarted(?object $schoolDetails, Collection $academicYears, ?string $selectedAcademicYear, ?array $dashboardData, array $chartsWithData): ?array
+    {
+        $hasResults = $chartsWithData['health'] || $chartsWithData['fitness_skills']
+            || $chartsWithData['fitness_levels'] || $chartsWithData['cwsn_fitness'];
+
+        if ($schoolDetails === null || $hasResults) {
+            return null;
+        }
+
+        $selectedYear = $academicYears->firstWhere('academic_year', $selectedAcademicYear);
+        $studentCount = (int) ($dashboardData['students']['total'] ?? 0);
+        $termNames = implode(', ', $selectedYear['term_names'] ?? []);
+
+        $steps = [
+            [
+                'key' => 'term',
+                'title' => 'Set up a term',
+                'done' => $selectedYear !== null,
+                'text' => $selectedYear !== null
+                    ? trim($termNames.' '.$selectedAcademicYear).' is set up.'
+                    : 'Add the academic year and its terms, so results can be recorded against them.',
+                'action_label' => 'Set up a term',
+                'action_url' => Route::has('terms.exam') ? route('terms.exam') : null,
+            ],
+            [
+                'key' => 'students',
+                'title' => 'Add your students',
+                'done' => $studentCount > 0,
+                'text' => $studentCount > 0
+                    ? number_format($studentCount).' '.($studentCount === 1 ? 'student is' : 'students are').' registered.'
+                    : 'No students yet. Add them one by one or upload your class lists.',
+                'action_label' => 'Add students',
+                'action_url' => Route::has('managestudent') ? route('managestudent') : null,
+            ],
+            [
+                'key' => 'tests',
+                'title' => 'Record fitness & BMI tests',
+                'done' => false,
+                'text' => 'Your GoForFit trainers record the tests in the app. Results appear here once they are recorded.',
+                'action_label' => null,
+                'action_url' => null,
+            ],
+        ];
+
+        $nextFound = false;
+
+        foreach ($steps as &$step) {
+            if ($step['done']) {
+                $step['state'] = 'done';
+            } elseif (! $nextFound) {
+                $step['state'] = 'next';
+                $nextFound = true;
+            } else {
+                $step['state'] = 'waiting';
+            }
+
+            // Only the next step offers its button
+            if ($step['state'] !== 'next') {
+                $step['action_label'] = null;
+                $step['action_url'] = null;
+            }
+
+            unset($step['done']);
+        }
+
+        unset($step);
+
+        return [
+            'done' => count(array_filter($steps, fn (array $step): bool => $step['state'] === 'done')),
+            'total' => count($steps),
+            'steps' => $steps,
+        ];
     }
 
     /**

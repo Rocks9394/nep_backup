@@ -321,8 +321,50 @@
                 @endunless
 
 
+                {{-- GETTING STARTED (added 21-12-2026): the 3 steps a new school takes before its dashboard fills in.
+                     State from AnalyticsDashboardController::gettingStarted(); null (no panel) once the school has results. --}}
+                @if ($showAllDashboardSections && ($gettingStarted ?? null) !== null)
+                <section class="panel getting-started" aria-labelledby="gettingStartedTitle">
+                    <div class="getting-started-strip" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                    <div class="getting-started-heading">
+                        <div>
+                            <span class="panel-kicker">GETTING STARTED</span>
+                            <h2 id="gettingStartedTitle">Welcome to your fitness dashboard{{ ! empty($schoolDetails->school_name) ? ', '.$schoolDetails->school_name : '' }}</h2>
+                            <p>Your charts fill in as soon as the first results are recorded. {{ $gettingStarted['total'] }} steps to get there:</p>
+                        </div>
+                        <div class="getting-started-progress">
+                            <div><span>Progress</span><strong>{{ $gettingStarted['done'] }} of {{ $gettingStarted['total'] }} done</strong></div>
+                            <div class="getting-started-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $gettingStarted['total'] }}" aria-valuenow="{{ $gettingStarted['done'] }}" aria-label="Setup progress">
+                                <span style="width: {{ round($gettingStarted['done'] / max($gettingStarted['total'], 1) * 100, 1) }}%"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <ol class="getting-started-steps">
+                        @foreach ($gettingStarted['steps'] as $stepIndex => $step)
+                        <li class="getting-started-step getting-started-step--{{ $step['state'] }}">
+                            <div class="getting-started-step-top">
+                                <span class="getting-started-badge" aria-hidden="true">{{ $step['state'] === 'done' ? '✓' : $stepIndex + 1 }}</span>
+                                <span class="getting-started-state">{{ ['done' => 'Done', 'next' => 'Next step', 'waiting' => 'After step '.$stepIndex][$step['state']] }}</span>
+                            </div>
+                            <h3><span class="visually-hidden">Step {{ $stepIndex + 1 }}: </span>{{ $step['title'] }}</h3>
+                            <p>{{ $step['text'] }}</p>
+                            @if ($step['action_url'])
+                            <a class="getting-started-action" href="{{ $step['action_url'] }}">{{ $step['action_label'] }}</a>
+                            @endif
+                        </li>
+                        @endforeach
+                    </ol>
+                    <div class="panel-insight graph-interpretation">
+                        <span class="insight-check" aria-hidden="true">i</span>
+                        <span>Health, fitness, rankings and student toppers appear here once results are in. Meanwhile, the state map below shows how schools across India are doing.</span>
+                    </div>
+                </section>
+                @endif
+
                 @if ($showAllDashboardSections)
                 @php
+                    // GETTING STARTED (21-12-2026): with no students yet the cards show "–" in place of 0 and 0.0%
+                    $noStudentsYet = (int) ($dashboardData['students']['total'] ?? 0) === 0;
                     $hasAssessmentGroupCounts = (($dashboardData['assessment']['groups']['normal']['registered'] ?? 0) + ($dashboardData['assessment']['groups']['cwsn']['registered'] ?? 0)) > 0;
                 @endphp
                 <section class="metric-grid" id="overview" aria-label="School overview metrics">
@@ -334,13 +376,17 @@
                         </div>
                          <p></p>
 
-                        <div class="metric-value">{{ number_format($dashboardData['students']['total'] ?? 0) }}</div>
+                        <div class="metric-value">{{ $noStudentsYet ? '–' : number_format($dashboardData['students']['total'] ?? 0) }}</div>
                           <p></p>
+                         @if ($noStudentsYet)
+                         <div class="metric-foot"><span>No students yet</span></div>
+                         @else
                          <div class="metric-foot">
                             <span>{{ number_format($dashboardData['students']['boys'] ?? 0) }} Boys </span>
                             <span class="metric-separator">|</span> 
                             <span>{{ number_format($dashboardData['students']['girls'] ?? 0) }} Girls</span>
                         </div>
+                         @endif
                         
                         @if ($hasBothStudentGroups)
                         <div class="metric-foot">
@@ -360,7 +406,7 @@
                         </div>
                         <p></p>
 
-                        <div class="metric-value">{{ number_format($dashboardData['assessment']['completed'] ?? 0) }}</div>
+                        <div class="metric-value">{{ $noStudentsYet ? '–' : number_format($dashboardData['assessment']['completed'] ?? 0) }}</div>
                           <p></p>
                         
 
@@ -373,7 +419,7 @@
                         </div>
                         @endif
                         <div class="metric-foot">
-                            <span>{{ number_format($dashboardData['assessment']['completion_percentage'] ?? 0, 1) }}% of reported registrations</span>
+                            <span>{{ $noStudentsYet ? 'Shown once tests start' : number_format($dashboardData['assessment']['completion_percentage'] ?? 0, 1).'% of reported registrations' }}</span>
                         </div>
 
                     </article>
@@ -385,7 +431,7 @@
                         </div>
                         <p></p>
 
-                        <div class="metric-value">{{ number_format($dashboardData['assessment']['ongoing'] ?? 0) }}</div>
+                        <div class="metric-value">{{ $noStudentsYet ? '–' : number_format($dashboardData['assessment']['ongoing'] ?? 0) }}</div>
                           <p></p>
                         
                         
@@ -397,7 +443,7 @@
                         </div>
                         @endif
 
-                        <div class="metric-foot"><span>{{ number_format($dashboardData['assessment']['ongoing_percentage'] ?? 0, 1) }}% of reported registrations</span></div>
+                        <div class="metric-foot"><span>{{ $noStudentsYet ? 'Shown once tests start' : number_format($dashboardData['assessment']['ongoing_percentage'] ?? 0, 1).'% of reported registrations' }}</span></div>
 
                     </article>
 
@@ -407,7 +453,7 @@
                             <span class="metric-trend trend-neutral">Yet to start</span>
                         </div>
                         <p></p>
-                        <div class="metric-value">{{ number_format($dashboardData['assessment']['yet_to_start'] ?? 0) }}</div>
+                        <div class="metric-value">{{ $noStudentsYet ? '–' : number_format($dashboardData['assessment']['yet_to_start'] ?? 0) }}</div>
                           <p></p>
                         
                         @if ($hasAssessmentGroupCounts && $hasBothStudentGroups)
@@ -418,7 +464,7 @@
                         </div>
                         @endif
 
-                        <div class="metric-foot"><span>{{ number_format($dashboardData['assessment']['yet_to_start_percentage'] ?? 0, 1) }}% of reported registrations</span></div>
+                        <div class="metric-foot"><span>{{ $noStudentsYet ? 'Shown once tests start' : number_format($dashboardData['assessment']['yet_to_start_percentage'] ?? 0, 1).'% of reported registrations' }}</span></div>
                     </article>
                 </section>
                 @endif
@@ -759,7 +805,8 @@
                 </section>
                 @endif
 
-                @if ($showCwsnSections && ($showAllDashboardSections || $activeSection === 'cwsn'))
+                {{-- GETTING STARTED (21-12-2026): hidden while a new school has no students to show yet --}}
+                @if ($showCwsnSections && ! (($gettingStarted ?? null) !== null && ($noStudentsYet ?? false)) && ($showAllDashboardSections || $activeSection === 'cwsn'))
                 <section class="dashboard-grid dashboard-grid--single cwsn-profile-section" aria-label="CWSN students">
                     <article class="panel cwsn-panel" id="cwsn">
                         <div class="panel-heading">
@@ -1224,7 +1271,10 @@
                 </section>
                 @endif
 
-                @if ($showAllDashboardSections && $hasChart('class_performance'))
+                {{-- HIDDEN (21-12-2026): the "Class health & fitness results" section is switched off at the school's request.
+                     Its code is kept; set $showClassHealthFitnessResults to true to show it again. Class detail below is not affected. --}}
+                @php $showClassHealthFitnessResults = false; @endphp
+                @if ($showClassHealthFitnessResults && $showAllDashboardSections && $hasChart('class_performance'))
                 <section class="class-performance-grid class-performance-grid--single" aria-label="Class health and fitness performance">
                     @if ($hasChart('class_performance'))
                     <article class="panel class-performance-panel">
@@ -1498,10 +1548,439 @@
                         </div>
                         <div class="panel-insight">
                             <span class="insight-check" aria-hidden="true">i</span>
-                            <span>CWSN students in Classes 5 and above are placed in fitness zones (HFZ, AFZ or NI) instead of levels. Toppers need at least {{ $dashboardData['class_details']['minimum_results'] ?? 3 }} fitness results.</span>
+                            {{-- CLASS TOPPERS BY PERCENTILE (21-12-2026): toppers note now explains the percentile ranking --}}
+                            <span>CWSN students in Classes 5 and above are placed in fitness zones (HFZ, AFZ or NI) instead of levels. Toppers are ranked by average fitness percentile over all their class's tests; CWSN toppers need at least {{ $dashboardData['class_details']['minimum_results'] ?? 3 }} fitness results.</span>
                         </div>
                     </article>
                 </section>
+                @endif
+
+                {{-- TOP PERFORMERS (added 21-12-2026): the school's best boys and girls by average fitness percentile.
+                     Data: AnalyticsDashboardDataService::topPerformers(); percentiles: FitnessPercentileCalculator.
+                     CWSN students are not ranked here, as their tests have no percentile cut-offs. --}}
+                @php
+                    $topPerformers = $dashboardData['top_performers'] ?? null;
+                    $topPerformerGroups = array_filter(
+                        $topPerformers['groups'] ?? [],
+                        fn (array $group): bool => collect($group['terms'])->flatMap(fn (array $genders): array => $genders)->sum('ranked') > 0
+                    );
+                    // TOP PERFORMERS (21-12-2026): the Junior/Senior filter is offered only when both have ranked students;
+                    // otherwise "All classes" already shows everyone.
+                    if (count(array_diff_key($topPerformerGroups, ['all' => true])) < 2) {
+                        $topPerformerGroups = array_intersect_key($topPerformerGroups, ['all' => true]);
+                    }
+                    $topPerformerTerms = $topPerformers['terms'] ?? [];
+                    $firstTopPerformerGroup = array_key_first($topPerformerGroups);
+                @endphp
+                {{-- GETTING STARTED (21-12-2026): hidden for a new school, which can't have ranked students yet --}}
+                @if ($showNormalSections && $topPerformers !== null && ($gettingStarted ?? null) === null && ($showAllDashboardSections || $activeSection === 'toppers'))
+                <section class="panel toppers-panel" id="toppers" aria-labelledby="toppersTitle" data-toppers>
+                    <div class="panel-heading toppers-heading">
+                        <div>
+                            <span class="panel-kicker">STUDENT TOPPERS</span>
+                            <h2 id="toppersTitle">Top performers of the school</h2>
+                            <p>Ranked by average percentile across the class's fitness tests. Each percentile compares the student with children of the same age and gender.</p>
+                        </div>
+                        @if ($topPerformerGroups !== [])
+                        {{-- TOP PERFORMERS (21-12-2026): same drop-downs as Class performance, label above each --}}
+                        <div class="performance-filters toppers-filters">
+                            @if (count($topPerformerGroups) > 1)
+                            <label class="performance-filter" for="toppersGroupSelect">
+                                <span>Classes</span>
+                                <select id="toppersGroupSelect" data-toppers-group>
+                                    @foreach ($topPerformerGroups as $groupKey => $group)
+                                    <option value="{{ $groupKey }}" @selected($groupKey === $firstTopPerformerGroup)>{{ $group['label'] }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            @endif
+                            @if (count($topPerformerTerms) > 1)
+                            <label class="performance-filter" for="toppersTermSelect">
+                                <span>Term</span>
+                                <select id="toppersTermSelect" data-toppers-term>
+                                    @foreach ($topPerformerTerms as $term)
+                                    <option value="{{ $term['key'] }}">{{ $term['label'] }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            @endif
+                        </div>
+                        @endif
+                    </div>
+
+                    @if ($topPerformerGroups === [])
+                    <p class="toppers-empty">No student has a result for every fitness test of their class yet. Students appear here once all their class's tests are recorded.</p>
+                    @endif
+
+                    @foreach ($topPerformerGroups as $groupKey => $group)
+                    @foreach ($group['terms'] as $termKey => $genders)
+                    <div class="toppers-view" data-toppers-view data-group="{{ $groupKey }}" data-term="{{ $termKey }}" @if ($groupKey !== $firstTopPerformerGroup || $termKey !== 'all') hidden @endif>
+                        <div class="toppers-grid">
+                            @foreach (['boys' => 'Boys', 'girls' => 'Girls'] as $gender => $genderLabel)
+                            @php $list = $genders[$gender] ?? ['ranked' => 0, 'students' => []]; @endphp
+                            <div class="toppers-list">
+                                <div class="toppers-list-head">
+                                    <h3><span class="toppers-dot toppers-dot--{{ $gender }}" aria-hidden="true"></span>{{ $genderLabel }}</h3>
+                                    @if ($list['ranked'] > 0)
+                                    <span>Top {{ count($list['students']) }} of {{ number_format($list['ranked']) }} ranked</span>
+                                    @endif
+                                </div>
+                                @if ($list['students'] === [])
+                                <p class="toppers-empty">No {{ strtolower($genderLabel) }} have a result for all {{ $groupKey === 'all' ? 'their class\'s' : count($group['tests']) }} tests yet.</p>
+                                @else
+                                <div class="toppers-table-wrap">
+                                    <table class="toppers-table">
+                                        <caption class="visually-hidden">Top {{ strtolower($genderLabel) }} in {{ $group['label'] }} by average percentile</caption>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col" class="toppers-col-rank">Rank</th>
+                                                <th scope="col">Student</th>
+                                                <th scope="col">Class</th>
+                                                <th scope="col">Age</th>
+                                                <th scope="col">Avg percentile</th>
+                                                <th scope="col" class="toppers-col-level">Level</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($list['students'] as $student)
+                                            <tr @class(['is-first' => $student['rank'] === 1])>
+                                                <td class="toppers-col-rank"><span class="toppers-rank toppers-rank--{{ min($student['rank'], 4) }}" aria-label="Rank {{ $student['rank'] }}">{{ $student['rank'] }}</span></td>
+                                                <th scope="row">
+                                                    {{-- Click (or Enter) on the name shows the student's percentile for each test --}}
+                                                    <details class="toppers-details">
+                                                        <summary>{{ $student['name'] }}</summary>
+                                                        <table class="toppers-breakdown">
+                                                            <caption class="visually-hidden">{{ $student['name'] }}: percentile for each test</caption>
+                                                            <thead><tr><th scope="col">Test</th><th scope="col">Score</th><th scope="col">Level</th><th scope="col">Percentile</th></tr></thead>
+                                                            <tbody>
+                                                                @foreach ($student['tests'] as $test)
+                                                                <tr><th scope="row">{{ $test['name'] }}</th><td>{{ $test['score'] }}</td><td>{{ $test['level'] }}</td><td>{{ number_format($test['percentile'], 1) }}</td></tr>
+                                                                @endforeach
+                                                            </tbody>
+                                                            <tfoot><tr><th scope="row">Average</th><td></td><td></td><td>{{ number_format($student['percentile'], 1) }}</td></tr></tfoot>
+                                                        </table>
+                                                    </details>
+                                                </th>
+                                                <td><span class="toppers-class">{{ $student['class_name'] }}</span></td>
+                                                <td class="toppers-age">{{ $student['age'] ?? '–' }}</td>
+                                                <td>
+                                                    <div class="toppers-score">
+                                                        <strong>{{ number_format($student['percentile'], 1) }}</strong>
+                                                        <span class="toppers-bar" role="presentation"><span style="width: {{ $student['percentile'] }}%"></span></span>
+                                                    </div>
+                                                </td>
+                                                <td class="toppers-col-level"><span class="toppers-level">{{ $student['level'] }}</span></td>
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                                @endif
+                            </div>
+                            @endforeach
+                        </div>
+                        {{-- TOP PERFORMERS (21-12-2026): what the lists mean, written from the data of this class range and term --}}
+                        @php
+                            $leaders = [];
+
+                            foreach (['boys' => ['boy', 'his', 'boys'], 'girls' => ['girl', 'her', 'girls']] as $gender => [$singular, $pronoun, $plural]) {
+                                $genderStudents = $genders[$gender]['students'] ?? [];
+
+                                if ($genderStudents !== []) {
+                                    $leaders[] = [
+                                        'student' => $genderStudents[0],
+                                        'joint' => ($genderStudents[1]['rank'] ?? null) === 1,
+                                        'singular' => $singular,
+                                        'pronoun' => $pronoun,
+                                        'plural' => $plural,
+                                    ];
+                                }
+                            }
+                        @endphp
+                        @if ($leaders !== [])
+                        <div class="panel-insight graph-interpretation toppers-interpretation">
+                            <span class="insight-check" aria-hidden="true">i</span>
+                            <span>
+                                @foreach ($leaders as $leader)
+                                <strong>{{ $leader['student']['name'] }}</strong> ({{ $leader['student']['class_name'] }}) {{ $leader['joint'] ? 'jointly tops' : 'tops' }} the {{ $leader['plural'] }} at <strong>{{ number_format($leader['student']['percentile'], 1) }}</strong>, ahead of about {{ number_format($leader['student']['percentile']) }}% of {{ $leader['plural'] }} {{ $leader['pronoun'] }} age.
+                                @endforeach
+                            </span>
+                        </div>
+                        @endif
+                    </div>
+                    @endforeach
+                    @endforeach
+                </section>
+                <script>
+                    // TOP PERFORMERS (added 21-12-2026): the class and term drop-downs show one list at a time.
+                    (function () {
+                        const panel = document.querySelector('[data-toppers]');
+
+                        if (! panel) {
+                            return;
+                        }
+
+                        const groupSelect = panel.querySelector('[data-toppers-group]');
+                        const termSelect = panel.querySelector('[data-toppers-term]');
+                        const firstGroup = panel.querySelector('[data-toppers-view]')?.dataset.group ?? '';
+
+                        const show = function () {
+                            const group = groupSelect ? groupSelect.value : firstGroup;
+                            const term = termSelect ? termSelect.value : 'all';
+
+                            panel.querySelectorAll('[data-toppers-view]').forEach(function (view) {
+                                view.hidden = view.dataset.group !== group || view.dataset.term !== term;
+                            });
+                        };
+
+                        groupSelect?.addEventListener('change', show);
+                        termSelect?.addEventListener('change', show);
+                    })();
+                </script>
+                @endif
+
+                {{-- CONSISTENT PERFORMERS (added 21-12-2026): students who stayed strong in each compared term, ranked by their
+                     lowest term average percentile. Data: AnalyticsDashboardDataService::consistentPerformers().
+                     COMBINED LIST (22-12-2026): one scrolling table per Terms option with every ranked student, boys and girls
+                     together; the Classes and Gender drop-downs hide rows and switch each row to its rank for that filter.
+                     Shown with Top performers (same page); CWSN students are not ranked, as their tests have no percentile cut-offs. --}}
+                @php
+                    $consistentPerformers = $dashboardData['consistent_performers'] ?? null;
+                    $consistentWindows = $consistentPerformers['windows'] ?? [];
+                    $consistentGroups = $consistentPerformers['groups'] ?? [];
+                    $consistentLists = $consistentPerformers['lists'] ?? [];
+                    $consistentHasStudents = (bool) ($consistentPerformers['ranked'] ?? false);
+                    // ALL TERMS (22-12-2026): open on the service's default option ("All terms", or the longest one that ranks students)
+                    $firstConsistentWindow = $consistentPerformers['default_window'] ?? ($consistentWindows[0]['key'] ?? null);
+                    $consistentWindowTerms = array_column($consistentWindows, 'terms', 'key');
+                    $consistentRingLength = 2 * M_PI * 15;
+                    $consistentGenders = ['all' => 'All students', 'boys' => 'Boys', 'girls' => 'Girls'];
+                    // Words for each Gender filter: [one, many]
+                    $consistentNouns = ['all' => ['student', 'students'], 'boys' => ['boy', 'boys'], 'girls' => ['girl', 'girls']];
+                @endphp
+                {{-- GETTING STARTED (21-12-2026): hidden for a new school, as for Top performers --}}
+                @if ($showNormalSections && $consistentPerformers !== null && ($gettingStarted ?? null) === null && ($showAllDashboardSections || $activeSection === 'toppers'))
+                <section class="panel toppers-panel consistent-panel" id="consistent" aria-labelledby="consistentTitle" data-consistent data-gender-filter="all">
+                    <div class="panel-heading toppers-heading">
+                        <div>
+                            <span class="panel-kicker">STUDENT CONSISTENCY</span>
+                            <h2 id="consistentTitle">Consistent performers</h2>
+                            <p>Students who stayed strong in every term, including last year's terms after promotion. Ranked by their lowest term percentile, so one good term isn't enough.</p>
+                        </div>
+                        @if ($consistentHasStudents)
+                        <div class="performance-filters toppers-filters">
+                            @if (count($consistentGroups) > 1)
+                            <label class="performance-filter" for="consistentGroupSelect">
+                                <span>Classes</span>
+                                <select id="consistentGroupSelect" data-consistent-group>
+                                    @foreach ($consistentGroups as $groupKey => $groupLabel)
+                                    <option value="{{ $groupKey }}" @selected($groupKey === 'all')>{{ $groupLabel }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            @endif
+                            @if (count($consistentWindows) > 1)
+                            <label class="performance-filter" for="consistentWindowSelect">
+                                <span>Terms</span>
+                                <select id="consistentWindowSelect" data-consistent-window>
+                                    @foreach ($consistentWindows as $window)
+                                    <option value="{{ $window['key'] }}" @selected($window['key'] === $firstConsistentWindow)>{{ $window['label'] }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            @endif
+                            {{-- COMBINED LIST (22-12-2026): Gender filter; "All students" ranks boys and girls together --}}
+                            <label class="performance-filter" for="consistentGenderSelect">
+                                <span>Gender</span>
+                                <select id="consistentGenderSelect" data-consistent-gender>
+                                    @foreach ($consistentGenders as $genderKey => $genderLabel)
+                                    <option value="{{ $genderKey }}" @selected($genderKey === 'all')>{{ $genderLabel }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        </div>
+                        @endif
+                    </div>
+
+                    @if (! $consistentHasStudents)
+                    <p class="toppers-empty">No student has results for all their class's fitness tests in two or more terms yet. Students appear here once they are tested in at least two terms.</p>
+                    @else
+                    @foreach ($consistentWindows as $window)
+                    @php
+                        $windowKey = (string) $window['key'];
+                        $windowTerms = $consistentWindowTerms[$window['key']] ?? [];
+                        $windowList = $consistentLists[$window['key']] ?? ['counts' => [], 'students' => []];
+                        $termsText = count($windowTerms) === 2 ? 'both terms' : 'all '.count($windowTerms).' terms';
+                        $allCount = $windowList['counts']['all-all'] ?? 0;
+                    @endphp
+                    <div class="toppers-view consistent-view" data-consistent-view data-window="{{ $windowKey }}" @if ($windowKey !== (string) $firstConsistentWindow) hidden @endif>
+                        {{-- REMOVED COUNT LINE (22-12-2026): "N students ranked · tested in both terms" is no longer shown; the
+                             counts stay on data-counts, as the script still needs them for the empty note. --}}
+                        <span hidden data-consistent-count data-counts="{{ json_encode($windowList['counts']) }}"></span>
+                        <p class="toppers-empty" data-consistent-empty @if ($allCount > 0) hidden @endif>No students have results for all their class's fitness tests in each of these terms yet.</p>
+                        @if ($windowList['students'] !== [])
+                        <div class="toppers-table-wrap consistent-scroll" data-consistent-table>
+                            <table class="toppers-table consistent-table">
+                                <caption class="visually-hidden">Most consistent students, {{ implode(' and ', $windowTerms) }}</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="toppers-col-rank">Rank</th>
+                                        <th scope="col">Student</th>
+                                        <th scope="col" class="consistent-col-class">Class</th>
+                                        <th scope="col" class="consistent-col-gender">Gender</th>
+                                        <th scope="col" class="consistent-col-age">Age</th>
+                                        @foreach ($windowTerms as $termLabel)
+                                        <th scope="col">{{ $termLabel }}</th>
+                                        @endforeach
+                                        <th scope="col" class="consistent-col-change">Change</th>
+                                        <th scope="col" class="consistent-col-lowest">Lowest term</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($windowList['students'] as $student)
+                                    <tr @class(['is-first' => $student['rank'] === 1]) data-consistent-row data-group="{{ $student['group'] }}" data-gender="{{ $student['gender'] }}" data-ranks="{{ json_encode($student['ranks']) }}">
+                                        <td class="toppers-col-rank"><span class="toppers-rank toppers-rank--{{ min($student['rank'], 4) }}" aria-label="Rank {{ $student['rank'] }}" data-consistent-rank>{{ $student['rank'] }}</span></td>
+                                        <th scope="row" class="consistent-name">
+                                            {{ $student['name'] }}
+                                            {{-- MOBILE (22-12-2026): on phones the Class column is hidden and the class shows here instead --}}
+                                            <small class="consistent-name-class">{{ $student['class_name'] }}</small>
+                                            {{-- CROSS-YEAR (21-12-2026): moved from Class 3 to Class 4 within these terms, so the terms used different tests --}}
+                                            @if ($student['tests_changed'] ?? false)
+                                            <br><small title="Classes 1–3 take plate tapping and flamingo balance; Classes 4–12 take five other tests. Each percentile is still compared with children of the same age and gender.">Different tests after moving to Class 4</small>
+                                            @endif
+                                        </th>
+                                        <td class="consistent-col-class"><span class="toppers-class">{{ $student['class_name'] }}</span></td>
+                                        <td class="consistent-col-gender"><span class="consistent-gender consistent-gender--{{ $student['gender'] }}">{{ $student['gender'] === 'boys' ? 'Boy' : 'Girl' }}</span></td>
+                                        <td class="toppers-age consistent-col-age">{{ $student['age'] ?? '–' }}</td>
+                                        @foreach ($student['terms'] as $termIndex => $termPercentile)
+                                        <td>
+                                            {{-- A ring per term, filled to the term's average percentile; hover shows the class the
+                                                 student was in for that term (CROSS-YEAR, 21-12-2026) --}}
+                                            <span class="consistent-term" title="{{ $student['term_classes'][$termIndex] ?? $student['class_name'] }} · {{ $windowTerms[$termIndex] ?? '' }}: {{ number_format($termPercentile, 1) }}">
+                                                <svg class="consistent-ring" viewBox="0 0 36 36" aria-hidden="true">
+                                                    <circle class="consistent-ring-track" cx="18" cy="18" r="15"></circle>
+                                                    <circle class="consistent-ring-fill" cx="18" cy="18" r="15" stroke-dasharray="{{ round($termPercentile / 100 * $consistentRingLength, 1) }} {{ round($consistentRingLength, 1) }}" transform="rotate(-90 18 18)"></circle>
+                                                </svg>
+                                                <strong>{{ number_format($termPercentile, 1) }}</strong>
+                                            </span>
+                                        </td>
+                                        @endforeach
+                                        <td class="consistent-col-change">
+                                            @if ($student['change'] > 0)
+                                            <span class="consistent-change consistent-change--up"><span aria-hidden="true">▲</span> +{{ number_format($student['change'], 1) }}</span>
+                                            @elseif ($student['change'] < 0)
+                                            <span class="consistent-change consistent-change--down"><span aria-hidden="true">▼</span> {{ number_format($student['change'], 1) }}</span>
+                                            @else
+                                            <span class="consistent-change">No change</span>
+                                            @endif
+                                        </td>
+                                        <td class="consistent-col-lowest"><span class="consistent-lowest" title="Level {{ $student['level'] }}">{{ number_format($student['lowest'], 1) }}</span></td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        @endif
+                        {{-- What the list means, one sentence per Classes x Gender filter; the script shows the one for the current filters --}}
+                        @foreach (array_keys($windowList['counts']) as $filterKey)
+                        @php
+                            [$filterGroup, $filterGender] = explode('-', $filterKey);
+                            $leaders = array_values(array_filter($windowList['students'], fn (array $listed): bool => ($listed['ranks'][$filterKey] ?? null) === 1));
+                            $leader = $leaders[0] ?? null;
+                        @endphp
+                        @if ($leader !== null)
+                        <div class="panel-insight graph-interpretation toppers-interpretation" data-consistent-insight="{{ $filterKey }}" @if ($filterKey !== 'all-all') hidden @endif>
+                            <span class="insight-check" aria-hidden="true">i</span>
+                            <span>
+                                {{-- SIMPLE INTERPRETATION (changed 21-12-2026): plain words, no "percentile" --}}
+                                @php
+                                    [$noun, $nouns] = $consistentNouns[$filterGender];
+                                    $leaderChange = $leader['change'];
+                                @endphp
+                                <strong>{{ $leader['name'] }}</strong> ({{ $leader['class_name'] }}) is {{ count($leaders) > 1 ? 'one of the most consistent '.$nouns : 'the most consistent '.$noun }}. {{ $leader['gender'] === 'boys' ? 'His' : 'Her' }} score never went below <strong>{{ number_format($leader['lowest'], 1) }}</strong> in {{ $termsText }}{{ $leaderChange > 0 ? ', and it went up by '.number_format($leaderChange, 1).'.' : ($leaderChange < 0 ? ', even though it dropped by '.number_format(abs($leaderChange), 1).' in the latest term.' : ', and it stayed the same.') }}
+                                Consistent performers do well every term, not just once. The higher the lowest score, the steadier the student.
+                            </span>
+                        </div>
+                        @endif
+                        @endforeach
+                    </div>
+                    @endforeach
+                    @endif
+                </section>
+                <script>
+                    // CONSISTENT PERFORMERS (added 21-12-2026; COMBINED LIST 22-12-2026): the Terms drop-down shows one table; the
+                    // Classes and Gender drop-downs hide rows and give each row its rank for that filter (from data-ranks).
+                    (function () {
+                        const panel = document.querySelector('[data-consistent]');
+
+                        if (! panel) {
+                            return;
+                        }
+
+                        const groupSelect = panel.querySelector('[data-consistent-group]');
+                        const windowSelect = panel.querySelector('[data-consistent-window]');
+                        const genderSelect = panel.querySelector('[data-consistent-gender]');
+                        const words = { all: ['student', 'students'], boys: ['boy', 'boys'], girls: ['girl', 'girls'] };
+
+                        const show = function () {
+                            const group = groupSelect ? groupSelect.value : 'all';
+                            const gender = genderSelect ? genderSelect.value : 'all';
+                            const filterKey = group + '-' + gender;
+                            const firstView = panel.querySelector('[data-consistent-view]');
+                            const termWindow = windowSelect ? windowSelect.value : (firstView?.dataset.window ?? '');
+
+                            // The Gender column is left out when one gender is shown: every row would say the same.
+                            panel.dataset.genderFilter = gender;
+
+                            panel.querySelectorAll('[data-consistent-view]').forEach(function (view) {
+                                view.hidden = view.dataset.window !== termWindow;
+
+                                if (view.hidden) {
+                                    return;
+                                }
+
+                                view.querySelectorAll('[data-consistent-row]').forEach(function (row) {
+                                    const rank = JSON.parse(row.dataset.ranks || '{}')[filterKey];
+                                    const rankBadge = row.querySelector('[data-consistent-rank]');
+
+                                    row.hidden = rank === undefined;
+                                    row.classList.toggle('is-first', rank === 1);
+
+                                    if (rank !== undefined && rankBadge) {
+                                        rankBadge.textContent = rank;
+                                        rankBadge.className = 'toppers-rank toppers-rank--' + Math.min(rank, 4);
+                                        rankBadge.setAttribute('aria-label', 'Rank ' + rank);
+                                    }
+                                });
+
+                                const countLine = view.querySelector('[data-consistent-count]');
+                                const count = JSON.parse(countLine?.dataset.counts || '{}')[filterKey] || 0;
+
+                                const emptyNote = view.querySelector('[data-consistent-empty]');
+
+                                if (emptyNote) {
+                                    emptyNote.hidden = count > 0;
+                                    emptyNote.textContent = 'No ' + words[gender][1] + " have results for all their class's fitness tests in each of these terms yet.";
+                                }
+
+                                const table = view.querySelector('[data-consistent-table]');
+
+                                if (table) {
+                                    table.hidden = count === 0;
+                                    table.scrollTop = 0;
+                                }
+
+                                view.querySelectorAll('[data-consistent-insight]').forEach(function (insight) {
+                                    insight.hidden = insight.dataset.consistentInsight !== filterKey;
+                                });
+                            });
+                        };
+
+                        groupSelect?.addEventListener('change', show);
+                        windowSelect?.addEventListener('change', show);
+                        genderSelect?.addEventListener('change', show);
+                    })();
+                </script>
                 @endif
 
                 @if ($showAllDashboardSections || $activeSection === 'geography')

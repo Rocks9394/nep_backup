@@ -20,6 +20,12 @@ class NationalHealthDistributionApi
     private const FAILURE_CACHE_KEY = 'analytics-dashboard.national-health-distribution.failed';
 
     /**
+     * NATIONAL HEALTH REFRESH (added 23-12-2026): the copy saved by refresh() (the hourly
+     * analytics:refresh-national-data command). Kept until the next successful refresh replaces it.
+     */
+    private const SAVED_CACHE_KEY = 'analytics-dashboard.national-health-distribution.saved';
+
+    /**
      * The cached distribution is fresh for an hour, then served stale for up to a day
      * while it is refreshed in the background after the response is sent.
      */
@@ -64,6 +70,51 @@ class NationalHealthDistributionApi
 
             return $this->emptyDistribution();
         }
+    }
+
+    /**
+     * NATIONAL HEALTH REFRESH (added 23-12-2026): the national BMI distribution for the dashboard page, read from
+     * what is already saved; it never contacts the site, so opening the page does not wait on it.
+     *
+     * Uses the copy saved by refresh(), else the copy fetchDistribution() cached earlier, else an empty
+     * distribution (the Health chart then hides the national curve, as when the site fails).
+     *
+     * @return array{percentages: array<int, float>, sample_size: int}
+     */
+    public function cachedDistribution(): array
+    {
+        foreach ([self::SAVED_CACHE_KEY, self::CACHE_KEY] as $cacheKey) {
+            $distribution = Cache::get($cacheKey);
+
+            if (is_array($distribution) && ($distribution['sample_size'] ?? 0) > 0) {
+                return $distribution;
+            }
+        }
+
+        return $this->emptyDistribution();
+    }
+
+    /**
+     * NATIONAL HEALTH REFRESH (added 23-12-2026): asks the site and saves the result for cachedDistribution().
+     *
+     * Returns the saved distribution, or null when the site fails or sends no BMI results; the last saved copy
+     * is then kept, so the page goes on showing it.
+     *
+     * @return array{percentages: array<int, float>, sample_size: int}|null
+     */
+    public function refresh(): ?array
+    {
+        try {
+            $distribution = $this->requestDistribution();
+        } catch (Throwable $exception) {
+            Log::warning('National health distribution refresh failed; the last saved copy is kept.', ['error' => $exception->getMessage()]);
+
+            return null;
+        }
+
+        Cache::forever(self::SAVED_CACHE_KEY, $distribution);
+
+        return $distribution;
     }
 
     /**

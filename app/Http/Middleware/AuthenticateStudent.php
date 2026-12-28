@@ -9,36 +9,22 @@ use Illuminate\Support\Facades\Cookie;
 use App\Models\Sstudent;
 use Illuminate\Support\Facades\Log;
 
-
-
-
-
 class AuthenticateStudent
 {
-
-
-    public function handle(Request $request, Closure $next, ...$guards)
-    {
+    public function handle(Request $request, Closure $next, ...$guards) {
         
         $isSchoolAdmin = Auth::guard('web')->check();
         $isStudent = Auth::guard('sstudent')->check();
         
-
         if ($isSchoolAdmin || $isStudent) {
             return $next($request);
         }
 
-        $rememberToken = $request->cookie('student_remember_token');
-        if ($rememberToken) {
-            $student = Sstudent::where('remember_token', $rememberToken)->first();
-            if ($student) {
-                Auth::guard('sstudent')->login($student);
-                $request->session()->regenerate();
-                return $next($request);
-            }
+        if ($request->hasCookie('student_remember_token')) {
+            Cookie::queue(Cookie::forget('student_remember_token'));
         }
 
-        return redirect()->route('login.test');
+        return redirect()->route('login');
     }
 
 

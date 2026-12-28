@@ -18,6 +18,13 @@ class NationalFitnessDistributionApi
     private const CACHE_KEY_PREFIX = 'analytics-dashboard.national-fitness-distribution.';
 
     /**
+     * NATIONAL DATA REFRESH (added 23-12-2026): the distribution of a year and test (all tests, or one skill since the
+     * CHART LINES change) saved by refresh() (the hourly analytics:refresh-national-data command), kept until the next
+     * successful refresh of that year and test replaces it.
+     */
+    private const SAVED_CACHE_KEY_PREFIX = 'analytics-dashboard.national-fitness-distribution.saved.';
+
+    /**
      * The cached distribution is fresh for an hour, then served stale for up to a day
      * while it is refreshed in the background after the response is sent.
      */
@@ -70,6 +77,59 @@ class NationalFitnessDistributionApi
 
             return $this->emptyDistribution();
         }
+    }
+
+    /**
+     * NATIONAL DATA REFRESH (added 23-12-2026): the national L1–L7 distribution of a year, for all tests or (CHART
+     * LINES, 23-12-2026) one skill such as "Push Ups", read from what is already saved; it never contacts the site.
+     * Uses the copy saved by refresh(), else the copy fetchDistribution() cached earlier, else an empty distribution
+     * (the national comparison then shows the figure as unavailable, and the Fitness chart hides its national line).
+     *
+     * @return array{percentages: array<int, float>, sample_size: int}
+     */
+    public function cachedDistribution(string $academicYear, ?string $skill = null): array
+    {
+        $key = sha1($academicYear.'|'.(filled($skill) ? $skill : ''));
+
+        foreach ([self::SAVED_CACHE_KEY_PREFIX.$key, self::CACHE_KEY_PREFIX.$key] as $cacheKey) {
+            $distribution = Cache::get($cacheKey);
+
+            if (is_array($distribution) && ($distribution['sample_size'] ?? 0) > 0) {
+                return $distribution;
+            }
+        }
+
+        return $this->emptyDistribution();
+    }
+
+    /**
+     * NATIONAL DATA REFRESH (added 23-12-2026): asks the site for a year's distribution, for all tests or (CHART LINES,
+     * 23-12-2026) one skill, and saves it for cachedDistribution(). Returns it (sample_size 0 when the site has no
+     * results for it, which is not saved), or null when the site fails; the last saved copy is then kept.
+     *
+     * @return array{percentages: array<int, float>, sample_size: int}|null
+     */
+    public function refresh(string $academicYear, ?string $skill = null): ?array
+    {
+        $skill = filled($skill) ? $skill : null;
+
+        try {
+            $distribution = $this->requestDistribution($academicYear, $skill);
+        } catch (Throwable $exception) {
+            Log::warning('National fitness distribution refresh failed; the last saved copy is kept.', [
+                'academic_year' => $academicYear,
+                'skill' => $skill,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return null;
+        }
+
+        if ($distribution['sample_size'] > 0) {
+            Cache::forever(self::SAVED_CACHE_KEY_PREFIX.sha1($academicYear.'|'.($skill ?? '')), $distribution);
+        }
+
+        return $distribution;
     }
 
     /**

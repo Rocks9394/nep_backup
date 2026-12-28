@@ -111,6 +111,27 @@ class AnalyticsDashboardDataService
      */
     private const UPPER_CLASS_FITNESS_TESTS = [19, 20, 21, 22, 23];
 
+    /**
+     * TOP PERFORMERS (added 21-12-2026): how many boys and how many girls each top performers list shows.
+     */
+    private const TOP_PERFORMERS_SIZE = 5;
+
+    /**
+     * TOP PERFORMERS (added 21-12-2026): names and score units of the fitness tests that get a percentile,
+     * by the test id stored in SeniorTestResults.
+     *
+     * @var array<int, array{name: string, unit: string}>
+     */
+    private const PERCENTILE_TESTS = [
+        16 => ['name' => 'Plate tapping', 'unit' => 'msec'],
+        17 => ['name' => 'Flamingo balance', 'unit' => 'number'],
+        19 => ['name' => '50m dash', 'unit' => 'msec'],
+        20 => ['name' => '600m run/walk', 'unit' => 'msec'],
+        21 => ['name' => 'Partial curl-up', 'unit' => 'number'],
+        22 => ['name' => 'Sit and reach', 'unit' => 'mm'],
+        23 => ['name' => 'Push-ups', 'unit' => 'number'],
+    ];
+
     public function __construct(
         private NationalHealthDistributionApi $nationalHealthDistributionApi,
         private SchoolIndicatorTotals $schoolIndicatorTotals = new SchoolIndicatorTotals,
@@ -129,6 +150,7 @@ class AnalyticsDashboardDataService
      *     class_performance: array<int, array{name: string, groups: array<string, array{health: ?float, fitness: ?float, health_level: string, fitness_level: string, health_counts: array<string, int>, fitness_counts: array<string, int>, health_students: int, fitness_students: int, healthy_students: int, fit_students: int, fitness_tests: array<int, array{counts: array<string, int>, students: int, complete_students: int, fit_students: int, change: ?float, students_change: ?float}>, enrolled_students: int, tested_students: int, complete_students: int, required_fitness_tests: ?int, healthy_students_change: ?float, fit_students_change: ?float, health_change: ?float, fitness_change: ?float}>}>,
      *     class_performance_summary: array{averages: array<string, array{health: ?float, fitness: ?float}>, fitness_tests: array<int, array{id: int, name: string}>, previous_term: ?string, current_term: ?string},
      *     leaderboard: array{minimum_results: int, groups: array<string, array{eligible: int, school: array<int, array<string, mixed>>, classes: array<int, array<string, mixed>>}>},
+     *     top_performers: array{size: int, terms: array<int, array{key: string, label: string}>, groups: array<string, array{label: string, tests: array<int, string>, terms: array<string, array<string, array{ranked: int, students: array<int, array<string, mixed>>}>>}>},
      *     school_comparison: array{health: array{percentage: ?float, positive: int, sample_size: int}, fitness: array{percentage: ?float, positive: int, sample_size: int}, cwsn_fitness: array{percentage: ?float, positive: int, sample_size: int}},
      *     geography: array{available: bool, updated_at: ?string, sources: array<string, int>, school_state: ?string, school_name: ?string, state_names: array<string, string>, minimum_schools: int, minimum_results: int, bands: array<int, int>, indicators: array<string, array<string, mixed>>}
      */
@@ -712,14 +734,19 @@ class AnalyticsDashboardDataService
             array_flip($termIds),
             array_column($classPerformance, 'name')
         );
+        // TOP PERFORMERS (21-12-2026): fitness percentiles, read once for Top performers and the Class detail toppers
+        $percentileResults = $this->percentileResults($schoolId, $academicYear, $terms);
         $classDetails = $this->buildClassDetails(
             $classStudentLevels,
             $studentHealthLevelsByTerm,
             $studentGenders,
-            array_flip($termIds)
+            array_flip($termIds),
+            $percentileResults
         );
 
-        $nationalHealthDistribution = $this->nationalHealthDistributionApi->fetchDistribution();
+        // NATIONAL HEALTH REFRESH (23-12-2026): read the saved copy (refreshed hourly by analytics:refresh-national-data)
+        // instead of fetchDistribution(), which made the page wait on the CISCE site, up to 10-60 seconds when it was slow or down.
+        $nationalHealthDistribution = $this->nationalHealthDistributionApi->cachedDistribution();
         $schoolTotals = $this->schoolIndicatorTotals->forAcademicYear($academicYear, $schoolId)[$schoolId] ?? null;
         $schoolComparison = [];
 
@@ -798,6 +825,11 @@ class AnalyticsDashboardDataService
             'class_performance' => $classPerformance,
             'class_performance_summary' => $classPerformanceSummary,
             'leaderboard' => $leaderboard,
+            // TOP PERFORMERS (added 21-12-2026): students ranked by average fitness percentile
+            'top_performers' => $this->topPerformers($percentileResults),
+            // CONSISTENT PERFORMERS (21-12-2026): students strong in each of the last 2 (or 3) terms
+            // CROSS-YEAR (21-12-2026): the terms can reach back into the 2 previous academic years
+            'consistent_performers' => $this->consistentPerformers($this->consistencyResults($schoolId, $academicYear, $terms, $percentileResults)),
             'class_details' => $classDetails,
             'school_comparison' => $schoolComparison,
             'geography' => $stateMap,
@@ -1472,13 +1504,19 @@ class AnalyticsDashboardDataService
      * most common category of their latest term's health results. The school row gives the share of fit
      * students in the whole school per gender, for comparing a class with it. Classes are in school order.
      *
+     * CLASS TOPPERS BY PERCENTILE (changed 21-12-2026): regular students' toppers are ranked by average fitness
+     * percentile over all their class's tests, the same measure as the Top performers section (the latest result
+     * of each test in the year). CWSN toppers keep their share of results in the healthy fitness zone (HFZ), as
+     * their tests have no percentile cut-offs.
+     *
      * @param  array<int, array{id: int, name: string, class_name: string, group: string, levels: array<string, array<string, int>>}>  $studentLevels
      * @param  array<int, array<int, array<string, int>>>  $studentHealthLevelsByTerm
      * @param  array<int, ?string>  $studentGenders  Student id => 'boys', 'girls' or null.
      * @param  array<int, int>  $termOrder  Term id => position, earliest term first.
+     * @param  array{term_ids: array<int, int>, students: array<int, array<string, mixed>>}  $percentileResults  from percentileResults()
      * @return array{minimum_results: int, groups: array<string, array{school: array<string, ?float>, classes: array<int, array{class_name: string, genders: array<string, array<string, mixed>>}>}>}
      */
-    private function buildClassDetails(array $studentLevels, array $studentHealthLevelsByTerm, array $studentGenders, array $termOrder): array
+    private function buildClassDetails(array $studentLevels, array $studentHealthLevelsByTerm, array $studentGenders, array $termOrder, array $percentileResults = ['term_ids' => [], 'students' => []]): array
     {
         $countedLevels = array_flip([...self::FITNESS_LEVEL_ORDER, ...self::CWSN_FITNESS_OUTCOME_ORDER]);
         $students = [];
@@ -1490,12 +1528,31 @@ class AnalyticsDashboardDataService
             $bmiCategory = $this->latestBmiCategory($studentHealthLevelsByTerm[$studentId] ?? [], $termOrder);
             $fitnessLevel = $this->medianFitnessLevel($fitnessLevels);
 
+            // CLASS TOPPERS BY PERCENTILE (21-12-2026): a regular student is a topper candidate with an average
+            // percentile over all their class's tests; "fitness" carries it so the existing ranking and bar use it.
+            $average = $student['group'] === 'normal' && isset($percentileResults['students'][$studentId])
+                ? $this->averagePercentile($percentileResults['students'][$studentId], 'all', $percentileResults['term_ids'])
+                : null;
+            $percentileTopper = $average === null ? null : [
+                'id' => $student['id'],
+                'name' => $student['name'],
+                'class_name' => $student['class_name'],
+                'fitness' => $average['percentile'],
+                'percentile' => $average['percentile'],
+                'tests' => $average['tests'],
+                'good_results' => 0,
+                'top_results' => 0,
+                'healthy' => $bmiCategory === null ? null : $bmiCategory === 'Healthy',
+                'level' => $average['level'],
+                'rank' => 0,
+            ];
+
             $students[$student['group']][$student['class_name']][] = [
                 'gender' => $studentGenders[$studentId] ?? null,
                 'level' => $fitnessLevel,
                 'fit' => $results > 0 && $this->isFitFromLevels($fitnessLevels),
                 'bmi' => $bmiCategory,
-                'topper' => $results < self::STUDENT_TOPPER_MINIMUM_RESULTS ? null : [
+                'topper' => $student['group'] === 'normal' ? $percentileTopper : ($results < self::STUDENT_TOPPER_MINIMUM_RESULTS ? null : [
                     'id' => $student['id'],
                     'name' => $student['name'],
                     'class_name' => $student['class_name'],
@@ -1506,7 +1563,7 @@ class AnalyticsDashboardDataService
                     'healthy' => $bmiCategory === null ? null : $bmiCategory === 'Healthy',
                     'level' => $fitnessLevel,
                     'rank' => 0,
-                ],
+                ]),
             ];
         }
 
@@ -2130,6 +2187,619 @@ class AnalyticsDashboardDataService
             'positive' => $positive,
             'sample_size' => $total,
         ];
+    }
+
+    /**
+     * TOP PERFORMERS (added 21-12-2026): every regular student's fitness results with an estimated percentile,
+     * read once and shared by the Top performers section and the Class detail toppers.
+     *
+     * Each result gets its percentile from FitnessPercentileCalculator, using the student's age on the test date
+     * and their gender. One result is kept per student, test and term (the latest). CWSN students are left out:
+     * their tests have no percentile cut-offs.
+     *
+     * @param  Collection<int, object>  $terms
+     * @return array{term_ids: array<int, int>, term_options: array<int, array{key: string, label: string}>, students: array<int, array{name: string, class_name: string, group: string, gender: string, results: array<int, array<int, array{name: string, score: string, level: string, percentile: float, age: ?int}>>}>}
+     */
+    private function percentileResults(int $schoolId, string $academicYear, Collection $terms): array
+    {
+        $orderedTerms = $terms->sortBy('term_start_date')->values();
+        $termIds = $orderedTerms->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        // YEAR LABEL (22-12-2026): the first Term option names the academic year picked at the top of the dashboard
+        // (e.g. "2025-2026 (all terms)") instead of the fixed text "Whole academic year".
+        $termOptions = [['key' => 'all', 'label' => $academicYear.' (all terms)']];
+        $termNameCounts = $orderedTerms->countBy(fn (object $term): string => (string) $term->term_name)->all();
+
+        foreach ($orderedTerms as $term) {
+            $label = (string) $term->term_name;
+
+            // Two terms with the same name (e.g. "Full-Term") are told apart by their start month.
+            if (($termNameCounts[$label] ?? 0) > 1 && $term->term_start_date) {
+                $label .= ' ('.Carbon::parse($term->term_start_date)->format('M Y').')';
+            }
+
+            $termOptions[] = ['key' => 'term-'.(int) $term->id, 'label' => $label];
+        }
+
+        $rows = $termIds === []
+            ? collect()
+            : DB::table('SeniorTestResults as r')
+                ->join('students as s', 's.id', '=', 'r.StudentID')
+                ->leftJoin('class as c', 'c.id', '=', 's.class_id')
+                ->where('r.SchoolID', $schoolId)
+                ->where('s.school_id', $schoolId)
+                ->where('s.academic_year', $academicYear)
+                ->whereIn('s.status', ['active', 'promoted'])
+                ->where('s.is_pwd', '0')
+                ->whereIn('r.TermId', $termIds)
+                ->whereIn('r.TestTypeID', array_keys(self::PERCENTILE_TESTS))
+                ->whereIn('r.level', ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'])
+                ->orderBy('r.ResultId')
+                ->select(
+                    's.id as student_id',
+                    // CONSISTENT PERFORMERS (21-12-2026): the uid links a promoted student's rows across years
+                    's.student_uid',
+                    's.student_name',
+                    's.gender',
+                    's.dob',
+                    DB::raw('COALESCE(c.name, CONCAT("Class ", s.class_id)) as class_name'),
+                    'r.TermId as term_id',
+                    'r.TestTypeID as test_id',
+                    'r.Score as score',
+                    'r.level',
+                    'r.CreatedOnDevice as tested_on_device',
+                    'r.created_at as tested_at'
+                )
+                ->get();
+
+        $calculator = $rows->isEmpty() ? null : FitnessPercentileCalculator::fromDatabase();
+        $students = [];
+
+        // One result per student, test and term: rows come oldest first, so a later result replaces an earlier one.
+        foreach ($rows as $row) {
+            $gender = $this->genderKey($row->gender ?? null);
+            $grade = $this->classGrade((string) $row->class_name);
+
+            if ($gender === null || $grade === null || $grade < 1 || $grade > 12 || ! is_numeric($row->score)) {
+                continue;
+            }
+
+            $testedAt = $row->tested_on_device ?: $row->tested_at;
+            $age = $row->dob && $testedAt
+                ? (int) Carbon::parse($row->dob)->diffInYears(Carbon::parse($testedAt))
+                : null;
+            $testId = (int) $row->test_id;
+            $percentile = $calculator?->percentile($testId, (float) $row->score, (string) $row->level, $age, $gender);
+
+            if ($percentile === null) {
+                continue;
+            }
+
+            $studentId = (int) $row->student_id;
+            $students[$studentId] ??= [
+                // CONSISTENT PERFORMERS (21-12-2026): same uid in every academic year of the student
+                'uid' => (string) $row->student_uid,
+                'name' => (string) $row->student_name,
+                'class_name' => (string) $row->class_name,
+                'group' => $grade <= 3 ? 'junior' : 'senior',
+                'gender' => $gender,
+                'results' => [],
+            ];
+            $students[$studentId]['results'][$testId][(int) $row->term_id] = [
+                'name' => self::PERCENTILE_TESTS[$testId]['name'],
+                'score' => $this->formatValue((int) round((float) $row->score), self::PERCENTILE_TESTS[$testId]['unit']),
+                'level' => (string) $row->level,
+                'percentile' => $percentile,
+                'age' => $age,
+            ];
+        }
+
+        return ['term_ids' => $termIds, 'term_options' => $termOptions, 'students' => $students];
+    }
+
+    /**
+     * TOP PERFORMERS (added 21-12-2026): one student's average percentile over the fitness tests of their class
+     * (5 for Classes 4–12, 2 for Classes 1–3), or null when any of those tests has no result. For the whole year
+     * ("all"), each test's result comes from the latest term that has one; otherwise from the given term.
+     *
+     * @param  array{name: string, class_name: string, group: string, gender: string, results: array<int, array<int, array<string, mixed>>>}  $student
+     * @param  array<int, int>  $termIds  the academic year's term ids, oldest first
+     * @return array{name: string, class_name: string, age: ?int, percentile: float, level: string, tests: array<int, array{name: string, score: string, level: string, percentile: float}>, rank: int}|null
+     */
+    private function averagePercentile(array $student, string $termKey, array $termIds): ?array
+    {
+        $tests = $student['group'] === 'junior' ? self::LOWER_CLASS_FITNESS_TESTS : self::UPPER_CLASS_FITNESS_TESTS;
+        $testResults = [];
+
+        foreach ($tests as $testId) {
+            $byTerm = $student['results'][$testId] ?? [];
+            $result = null;
+
+            if ($termKey === 'all') {
+                foreach (array_reverse($termIds) as $termId) {
+                    if (isset($byTerm[$termId])) {
+                        $result = $byTerm[$termId];
+                        break;
+                    }
+                }
+            } else {
+                $result = $byTerm[(int) substr($termKey, 5)] ?? null;
+            }
+
+            if ($result === null) {
+                return null;
+            }
+
+            $testResults[] = $result;
+        }
+
+        $average = round(array_sum(array_column($testResults, 'percentile')) / count($testResults), 1);
+        $ages = array_filter(array_column($testResults, 'age'), fn (?int $age): bool => $age !== null);
+
+        return [
+            'name' => $student['name'],
+            'class_name' => $student['class_name'],
+            'age' => $ages === [] ? null : max($ages),
+            'percentile' => $average,
+            'level' => FitnessPercentileCalculator::levelForPercentile($average),
+            'tests' => array_map(fn (array $result): array => [
+                'name' => $result['name'],
+                'score' => $result['score'],
+                'level' => $result['level'],
+                'percentile' => $result['percentile'],
+            ], $testResults),
+            'rank' => 0,
+        ];
+    }
+
+    /**
+     * TOP PERFORMERS (added 21-12-2026): the school's best boys and girls by average fitness percentile,
+     * for all classes together, Junior (Classes 1–3) and Senior (Classes 4–12), for the whole academic
+     * year and for each term.
+     *
+     * A student is ranked only with a percentile for every fitness test their class takes. Percentiles compare
+     * each student with children of their own age and gender, so "All classes" ranks juniors and seniors
+     * together. Students with the same average share a rank (1, 1, 3).
+     *
+     * @param  array{term_ids: array<int, int>, term_options: array<int, array{key: string, label: string}>, students: array<int, array<string, mixed>>}  $percentileResults
+     * @return array{size: int, terms: array<int, array{key: string, label: string}>, groups: array<string, array{label: string, tests: array<int, string>, terms: array<string, array<string, array{ranked: int, students: array<int, array<string, mixed>>}>>}>}
+     */
+    private function topPerformers(array $percentileResults): array
+    {
+        $termIds = $percentileResults['term_ids'];
+        $termOptions = $percentileResults['term_options'];
+        $groupDetails = [
+            'all' => ['label' => 'All classes', 'tests' => []],
+            'junior' => ['label' => 'Junior (Classes 1–3)', 'tests' => self::LOWER_CLASS_FITNESS_TESTS],
+            'senior' => ['label' => 'Senior (Classes 4–12)', 'tests' => self::UPPER_CLASS_FITNESS_TESTS],
+        ];
+        $candidates = [];
+
+        foreach ($termOptions as $option) {
+            foreach (array_keys($groupDetails) as $groupKey) {
+                $candidates[$groupKey][$option['key']] = ['boys' => [], 'girls' => []];
+            }
+
+            foreach ($percentileResults['students'] as $student) {
+                $average = $this->averagePercentile($student, $option['key'], $termIds);
+
+                if ($average !== null) {
+                    $candidates[$student['group']][$option['key']][$student['gender']][] = $average;
+                    $candidates['all'][$option['key']][$student['gender']][] = $average;
+                }
+            }
+        }
+
+        $groups = [];
+
+        foreach ($groupDetails as $groupKey => $group) {
+            $groupTerms = [];
+
+            foreach ($termOptions as $option) {
+                foreach ($candidates[$groupKey][$option['key']] as $gender => $genderStudents) {
+                    $ranked = $this->rankByPercentile($genderStudents);
+
+                    $groupTerms[$option['key']][$gender] = [
+                        'ranked' => count($ranked),
+                        'students' => array_slice($ranked, 0, self::TOP_PERFORMERS_SIZE),
+                    ];
+                }
+            }
+
+            $groups[$groupKey] = [
+                'label' => $group['label'],
+                'tests' => array_map(fn (int $testId): string => self::PERCENTILE_TESTS[$testId]['name'], $group['tests']),
+                'terms' => $groupTerms,
+            ];
+        }
+
+        // Only terms with ranked students are offered; with one such term, "Whole academic year" already shows it.
+        $termsWithStudents = array_values(array_filter($termOptions, function (array $option) use ($groups): bool {
+            foreach ($groups as $group) {
+                foreach ($group['terms'][$option['key']] ?? [] as $genderList) {
+                    if ($genderList['ranked'] > 0) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }));
+        $termOptions = count($termsWithStudents) > 2 ? $termsWithStudents : [$termOptions[0]];
+        $keptKeys = array_column($termOptions, 'key');
+
+        foreach ($groups as &$group) {
+            $group['terms'] = array_intersect_key($group['terms'], array_flip($keptKeys));
+        }
+
+        unset($group);
+
+        return [
+            'size' => self::TOP_PERFORMERS_SIZE,
+            'terms' => $termOptions,
+            'groups' => $groups,
+        ];
+    }
+
+    /**
+     * CONSISTENT PERFORMERS, CROSS-YEAR (added 21-12-2026): each student's fitness percentiles on one timeline
+     * of terms that reaches back into the 2 previous academic years, so a school with one "Full-Term" a year can
+     * still compare a student's last year with this year.
+     *
+     * Promotion gives a student a new row (and id) each year with the same student_uid, so the rows are linked by
+     * school and student_uid. Every term keeps the class the student was in at the time, as that class decides
+     * which tests count (2 for Classes 1–3, 5 for Classes 4–12). Only students with a row in the selected year are
+     * kept; a student_uid found on two rows of the same year is skipped, as it can't be told which row is whose.
+     *
+     * @param  Collection<int, object>  $terms  the selected year's terms
+     * @param  array{term_ids: array<int, int>, term_options: array<int, array{key: string, label: string}>, students: array<int, array<string, mixed>>}  $currentResults  percentileResults() of the selected year
+     * @return array{academic_year: string, terms: array<int, array{label: string, academic_year: string}>, students: array<string, array{name: string, class_name: string, group: string, gender: string, terms: array<int, array{group: string, class_name: string, results: array<int, array<string, mixed>>}>}>}
+     */
+    private function consistencyResults(int $schoolId, string $academicYear, Collection $terms, array $currentResults): array
+    {
+        $startYear = (int) substr($academicYear, 0, 4);
+        $earlierYears = $startYear > 0
+            ? [($startYear - 2).'-'.($startYear - 1), ($startYear - 1).'-'.$startYear]
+            : [];
+        $earlierTerms = $earlierYears === []
+            ? collect()
+            : DB::table('term_masters')
+                ->select('id', 'term_name', 'academic_year', 'term_start_date', 'term_end_date')
+                ->where('school_id', $schoolId)
+                ->whereIn('academic_year', $earlierYears)
+                ->get();
+
+        // The earlier years' results, read the same way as the selected year's.
+        $yearResults = [$academicYear => $currentResults];
+
+        foreach ($earlierYears as $year) {
+            $yearTerms = $earlierTerms->where('academic_year', $year)->values();
+
+            if ($yearTerms->isNotEmpty()) {
+                $yearResults[$year] = $this->percentileResults($schoolId, $year, $yearTerms);
+            }
+        }
+
+        // One timeline of terms, oldest first, and each student's terms linked across years by student_uid.
+        $timelineTerms = $this->timelineTerms($terms
+            ->map(fn (object $term): object => (object) [...(array) $term, 'academic_year' => $term->academic_year ?? $academicYear])
+            ->concat($earlierTerms));
+        $students = $this->linkStudentYears($yearResults, $academicYear);
+
+        return [
+            'academic_year' => $academicYear,
+            'terms' => $timelineTerms,
+            'students' => $students,
+        ];
+    }
+
+    /**
+     * CONSISTENT PERFORMERS, CROSS-YEAR (added 21-12-2026): the school's terms of several years in one list, oldest
+     * first, keyed by term id. Each label carries its year ("Full-Term 2025-26"); two terms with the same name in one
+     * year also get their start month ("Full-Term 2026-27 (Apr)").
+     *
+     * @param  Collection<int, object>  $terms  term_masters rows with academic_year
+     * @return array<int, array{label: string, academic_year: string}>
+     */
+    private function timelineTerms(Collection $terms): array
+    {
+        $timeline = $terms->sortBy('term_start_date')->values();
+        $nameCounts = $timeline->countBy(fn (object $term): string => $term->academic_year.'|'.$term->term_name)->all();
+        $timelineTerms = [];
+
+        foreach ($timeline as $term) {
+            $year = (string) $term->academic_year;
+            $label = $term->term_name.' '.substr($year, 0, 5).substr($year, -2);
+
+            if (($nameCounts[$year.'|'.$term->term_name] ?? 0) > 1 && $term->term_start_date) {
+                $label .= ' ('.Carbon::parse($term->term_start_date)->format('M').')';
+            }
+
+            $timelineTerms[(int) $term->id] = ['label' => $label, 'academic_year' => $year];
+        }
+
+        return $timelineTerms;
+    }
+
+    /**
+     * CONSISTENT PERFORMERS, CROSS-YEAR (added 21-12-2026): links each student's rows of different academic years by
+     * student_uid (promotion makes a new row with the same uid), keeping per term the class the student was in.
+     * Only students with a row in the selected year are kept; a student_uid on two rows of the same year is skipped.
+     *
+     * @param  array<string, array{students: array<int, array<string, mixed>>}>  $yearResults  percentileResults() by academic year
+     * @return array<string, array{name: string, class_name: string, group: string, gender: string, terms: array<int, array{group: string, class_name: string, results: array<int, array<string, mixed>>}>}>
+     */
+    private function linkStudentYears(array $yearResults, string $academicYear): array
+    {
+        // student_uids that appear on more than one row in the same year can't be linked safely.
+        $rowsPerUid = [];
+
+        foreach ($yearResults as $year => $results) {
+            foreach ($results['students'] as $student) {
+                $rowsPerUid[$year][$student['uid']] = ($rowsPerUid[$year][$student['uid']] ?? 0) + 1;
+            }
+        }
+
+        $students = [];
+
+        foreach ($yearResults as $year => $results) {
+            foreach ($results['students'] as $student) {
+                $uid = $student['uid'];
+
+                if ($uid === '' || $rowsPerUid[$year][$uid] > 1) {
+                    continue;
+                }
+
+                foreach ($student['results'] as $testId => $byTerm) {
+                    foreach ($byTerm as $termId => $result) {
+                        $students[$uid]['terms'][$termId]['group'] = $student['group'];
+                        $students[$uid]['terms'][$termId]['class_name'] = $student['class_name'];
+                        $students[$uid]['terms'][$termId]['results'][$testId] = $result;
+                    }
+                }
+
+                // The selected year's row gives the name, current class and gender shown in the lists.
+                if ($year === $academicYear) {
+                    $students[$uid] += [
+                        'name' => $student['name'],
+                        'class_name' => $student['class_name'],
+                        'group' => $student['group'],
+                        'gender' => $student['gender'],
+                    ];
+                }
+            }
+        }
+
+        return array_filter($students, fn (array $student): bool => isset($student['name']));
+    }
+
+    /**
+     * CONSISTENT PERFORMERS (added 21-12-2026; cross-year 21-12-2026): the school's boys and girls who stayed strong
+     * in every one of the compared terms. COMBINED LIST (22-12-2026): one list per Terms option with every ranked student,
+     * each with a rank for every Classes (all, junior, senior) x Gender (all, boys, girls) filter.
+     *
+     * The terms come from consistencyResults(): from all the terms with complete results on the school's timeline
+     * (the default) down to the last 2 (changed 22-12-2026; before, only the last 2 or 3),
+     * which can reach into earlier academic years, but the newest one must be in the selected year. A student
+     * qualifies only with a percentile for every fitness test of the class they were in, in each of those terms.
+     * Students are ranked by their lowest term average percentile, so one good term is not enough; the average over
+     * the terms breaks ties, and students level on both share a rank (1, 1, 3). The Classes filter uses the student's
+     * current class. CWSN students are left out, as in Top performers.
+     *
+     * @param  array{academic_year: string, terms: array<int, array{label: string, academic_year: string}>, students: array<string, array<string, mixed>>}  $consistencyResults
+     * @return array{ranked: bool, default_window: ?string, groups: array<string, string>, windows: array<int, array{key: string, label: string, terms: array<int, string>}>, lists: array<string, array{counts: array<string, int>, students: array<int, array<string, mixed>>}>}
+     */
+    private function consistentPerformers(array $consistencyResults): array
+    {
+        $timelineTerms = $consistencyResults['terms'];
+        $groupLabels = [
+            'all' => 'All classes',
+            'junior' => 'Junior (Classes 1–3)',
+            'senior' => 'Senior (Classes 4–12)',
+        ];
+
+        // Each student's average percentile in every term where they took all the tests of the class they were in.
+        $termAverages = [];
+        $termsWithResults = [];
+
+        foreach ($consistencyResults['students'] as $uid => $student) {
+            foreach ($student['terms'] as $termId => $term) {
+                $average = $this->averagePercentile([
+                    'name' => $student['name'],
+                    'class_name' => $term['class_name'],
+                    'group' => $term['group'],
+                    'gender' => $student['gender'],
+                    'results' => array_map(fn (array $result): array => [$termId => $result], $term['results']),
+                ], 'term-'.$termId, [$termId]);
+
+                if ($average !== null) {
+                    $termAverages[$uid][$termId] = $average + ['group' => $term['group']];
+                    $termsWithResults[$termId] = true;
+                }
+            }
+        }
+
+        // Terms with complete results, oldest first. The newest must be in the selected year, or nothing is shown.
+        $completeTerms = array_values(array_filter(
+            array_keys($timelineTerms),
+            fn (int $termId): bool => isset($termsWithResults[$termId])
+        ));
+        $newestTerm = $completeTerms === [] ? null : end($completeTerms);
+        $windows = [];
+
+        if ($newestTerm !== null && $timelineTerms[$newestTerm]['academic_year'] === $consistencyResults['academic_year']) {
+            // ALL TERMS (22-12-2026): one option per length, longest first: every complete term up to the selected year
+            // ("All 3 terms"), then "Last 2 terms"; before, only the last 2 and the last 3 terms were offered.
+            for ($termCount = count($completeTerms); $termCount >= 2; $termCount--) {
+                $windowTerms = array_slice($completeTerms, -$termCount);
+                $windows[] = [
+                    'key' => (string) $termCount,
+                    // YEAR LABEL (22-12-2026): the option names the selected academic year, e.g. "Last 2 terms (up to 2026-2027)".
+                    'label' => ($termCount === count($completeTerms) ? 'All ' : 'Last ').$termCount.' terms (up to '.$consistencyResults['academic_year'].')',
+                    'term_ids' => $windowTerms,
+                    'terms' => array_map(fn (int $termId): string => $timelineTerms[$termId]['label'], $windowTerms),
+                ];
+            }
+        }
+
+        // COMBINED LIST (22-12-2026): one list per Terms option with every ranked student, boys and girls together
+        // (before: top 5 boys and top 5 girls per class range). Each student carries a rank for each Classes x Gender
+        // filter ("all-all", "senior-girls", ...), so the page filters rows without a list per filter.
+        $lists = [];
+
+        foreach ($windows as $window) {
+            $candidates = [];
+
+            foreach ($consistencyResults['students'] as $uid => $student) {
+                $averages = array_map(fn (int $termId): ?array => $termAverages[$uid][$termId] ?? null, $window['term_ids']);
+
+                // Missing a class test in any term of the window: not ranked.
+                if (in_array(null, $averages, true)) {
+                    continue;
+                }
+
+                $percentiles = array_column($averages, 'percentile');
+                $ages = array_filter(array_column($averages, 'age'), fn (?int $age): bool => $age !== null);
+                $candidates[(string) $uid] = [
+                    'uid' => (string) $uid,
+                    'name' => $student['name'],
+                    'class_name' => $student['class_name'],
+                    'gender' => $student['gender'],
+                    'group' => $student['group'],
+                    'age' => $ages === [] ? null : max($ages),
+                    'terms' => $percentiles,
+                    // The class the student was in for each term, e.g. Class 1 last year and Class 2 this year
+                    'term_classes' => array_column($averages, 'class_name'),
+                    // Moved from Class 3 to Class 4 within the window: the terms were measured on different tests
+                    'tests_changed' => count(array_unique(array_column($averages, 'group'))) > 1,
+                    'change' => round(end($percentiles) - $percentiles[0], 1),
+                    'lowest' => min($percentiles),
+                    'average' => round(array_sum($percentiles) / count($percentiles), 1),
+                    'level' => FitnessPercentileCalculator::levelForPercentile(min($percentiles)),
+                    'rank' => 0,
+                    'ranks' => [],
+                ];
+            }
+
+            $counts = [];
+
+            foreach (array_keys($groupLabels) as $groupKey) {
+                foreach (['all', 'boys', 'girls'] as $gender) {
+                    $filterKey = $groupKey.'-'.$gender;
+                    $ranked = $this->rankByConsistency(array_values(array_filter(
+                        $candidates,
+                        fn (array $candidate): bool => ($groupKey === 'all' || $candidate['group'] === $groupKey)
+                            && ($gender === 'all' || $candidate['gender'] === $gender)
+                    )));
+                    $counts[$filterKey] = count($ranked);
+
+                    foreach ($ranked as $rankedStudent) {
+                        $candidates[$rankedStudent['uid']]['ranks'][$filterKey] = $rankedStudent['rank'];
+                    }
+                }
+            }
+
+            // Every ranked student, in the order of the "All classes, All students" ranking.
+            $students = array_values($candidates);
+            usort($students, fn (array $first, array $second): int => $first['ranks']['all-all'] <=> $second['ranks']['all-all']
+                ?: strcasecmp($first['name'], $second['name']));
+
+            foreach ($students as &$listed) {
+                $listed['rank'] = $listed['ranks']['all-all'];
+            }
+            unset($listed);
+
+            $lists[$window['key']] = ['counts' => $counts, 'students' => $students];
+        }
+
+        // The Classes filter is offered only when both Junior and Senior have ranked students in some Terms option.
+        $groups = ['all' => $groupLabels['all']];
+
+        foreach (['junior', 'senior'] as $groupKey) {
+            foreach ($lists as $list) {
+                if ($list['counts'][$groupKey.'-all'] > 0) {
+                    $groups[$groupKey] = $groupLabels[$groupKey];
+
+                    break;
+                }
+            }
+        }
+
+        if (count($groups) < 3) {
+            $groups = ['all' => $groupLabels['all']];
+        }
+
+        // ALL TERMS (22-12-2026): the page opens on "All terms"; when no one is ranked there, on the longest option
+        // that ranks someone, so the section does not open empty while shorter comparisons have students.
+        $defaultWindow = $windows[0]['key'] ?? null;
+
+        foreach ($windows as $window) {
+            if ($lists[$window['key']]['counts']['all-all'] > 0) {
+                $defaultWindow = $window['key'];
+
+                break;
+            }
+        }
+
+        return [
+            'ranked' => array_sum(array_map(fn (array $list): int => $list['counts']['all-all'], $lists)) > 0,
+            'default_window' => $defaultWindow,
+            'groups' => $groups,
+            'windows' => array_map(fn (array $window): array => [
+                'key' => $window['key'],
+                'label' => $window['label'],
+                'terms' => $window['terms'],
+            ], $windows),
+            'lists' => $lists,
+        ];
+    }
+
+    /**
+     * CONSISTENT PERFORMERS (added 21-12-2026): students sorted best first by their lowest term percentile, then
+     * by their average over the terms, each with a competition rank (1, 1, 3). Names only order students who
+     * share a rank.
+     *
+     * @param  array<int, array<string, mixed>>  $students
+     * @return array<int, array<string, mixed>>
+     */
+    private function rankByConsistency(array $students): array
+    {
+        usort($students, fn (array $first, array $second): int => ($second['lowest'] <=> $first['lowest'])
+            ?: ($second['average'] <=> $first['average'])
+            ?: strcasecmp($first['name'], $second['name']));
+
+        foreach ($students as $position => &$student) {
+            $previous = $students[$position - 1] ?? null;
+            $student['rank'] = $previous !== null && $student['lowest'] === $previous['lowest'] && $student['average'] === $previous['average']
+                ? $previous['rank']
+                : $position + 1;
+        }
+
+        unset($student);
+
+        return $students;
+    }
+
+    /**
+     * TOP PERFORMERS (added 21-12-2026): students sorted best first by average percentile, each with a
+     * competition rank (1, 1, 3). Names only order students who share a rank.
+     *
+     * @param  array<int, array<string, mixed>>  $students
+     * @return array<int, array<string, mixed>>
+     */
+    private function rankByPercentile(array $students): array
+    {
+        usort($students, fn (array $first, array $second): int => ($second['percentile'] <=> $first['percentile'])
+            ?: strcasecmp($first['name'], $second['name']));
+
+        foreach ($students as $position => &$student) {
+            $student['rank'] = $position > 0 && $student['percentile'] === $students[$position - 1]['percentile']
+                ? $students[$position - 1]['rank']
+                : $position + 1;
+        }
+
+        unset($student);
+
+        return $students;
     }
 
     private function percentage(int $part, int $total): float
