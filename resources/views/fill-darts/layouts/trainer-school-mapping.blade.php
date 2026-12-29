@@ -1,11 +1,12 @@
 <div class="card border-0 shadow-sm mx-auto">
     <div class="card-body d-flex align-items-center justify-content-between gap-3 flex-wrap p-4">
         <div class="text-primary flex-shrink-0">
-            <i class="fa-solid fa-school fa-2x" aria-hidden="true"></i>
+            <i class="fa-solid fa-school fa-4x" aria-hidden="true" style="color: #434386"></i>
         </div>
         <div class="flex-grow-1">
+            <h2 class="mb-2">Welcome {{ Auth::user()->name }}!</h2>
             <h3 class="mb-2">Request School Mapping</h3>
-            <p class="text-muted mb-0">Choose your school to send a trainer mapping request.</p>
+            <p class="text-muted mb-0">Select your school or share your Reg. ID <b>({{ Auth::user()->self_registrationId }})</b> with school for trainer mapping.</p>
             <div id="trainerSchoolMappingFeedback" class="d-none text-danger" role="alert"></div>
         </div>
         <button type="button" class="btn btn-primary px-4 flex-shrink-0" id="trainerSchoolMappingCheckButton">
