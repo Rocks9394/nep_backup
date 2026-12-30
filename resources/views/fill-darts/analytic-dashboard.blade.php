@@ -124,9 +124,13 @@
             <circle cx="12" cy="12" r="3"></circle>
             <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"></path>
         </symbol>
+
         <symbol id="analytics-icon-lock" viewBox="0 0 24 24">
             <rect x="4" y="10" width="16" height="11" rx="2"></rect>
             <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"></path>
+        </symbol>
+        <symbol id="analytics-icon-switch" viewBox="0 0 24 24">
+            <path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"></path>
         </symbol>
         <symbol id="analytics-icon-logout" viewBox="0 0 24 24">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"></path>
@@ -140,6 +144,14 @@
             $schoolLogo = $schoolDetails?->logo
                 ? asset('assets/uploads/logos/' . $schoolDetails->logo)
                 : asset('assets/uploads/logos/default_school-logo.png');
+
+            $profileSettingsUrl = (int) (auth()->user()?->role_id) === 4 ? route('update.profile') : route('editprofile');
+            $profileTitle = match ((int) (auth()->user()?->role_id)) {
+                3 => 'School Assessor',
+                8 => 'School Delegate',
+                default => 'School administrator',
+            };
+
         @endphp
         <aside class="analytics-sidebar" id="analyticsSidebar" aria-label="Dashboard sidebar">
             <div class="sidebar-brand">
@@ -183,18 +195,37 @@
                 <div class="profile-menu-wrapper sidebar-profile">
                     <span class="profile-avatar" aria-hidden="true">SA</span>
                     <span class="sidebar-profile-copy">
-                        <strong>School administrator</strong>
+                        <strong>{{ $profileTitle }}</strong>
                         <small>{{ $schoolName }}</small>
                     </span>
-                    <button class="profile-toggle sidebar-profile-toggle" id="profileMenuToggle" type="button" aria-label="Open administrator profile menu" aria-expanded="false" aria-controls="profileMenu">
+                    <button class="profile-toggle sidebar-profile-toggle" id="profileMenuToggle" type="button" aria-label="Open {{ $profileTitle }} profile menu" aria-expanded="false" aria-controls="profileMenu">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg>
                     </button>
-                    <div class="profile-menu" id="profileMenu" role="group" aria-label="Administrator profile options" hidden>
+                    <div class="profile-menu" id="profileMenu" role="group" aria-label="{{ $profileTitle }} profile options" hidden>
                             <div class="profile-menu-heading">
                                 <span class="profile-avatar" aria-hidden="true">SA</span>
-                                <span><strong>School administrator</strong><small>Account settings</small></span>
+                                <span><strong>{{ $profileTitle }}</strong><small>Account settings</small></span>
                             </div>
-                            <a class="profile-menu-item" href="{{ route('update.profile') }}">
+                            
+                            @if (($trainerSchools ?? collect())->count() > 1)
+                            <form class="profile-menu-schools" method="GET" action="{{ url()->current() }}">
+                                
+
+                                <label class="profile-menu-item profile-menu-school-label" for="profileSchoolSelect">
+                                    <svg aria-hidden="true"><use href="#analytics-icon-switch"></use></svg>
+                                    <span>Switch school</span>
+                                </label>
+                                <select class="profile-menu-select" id="profileSchoolSelect" name="school" onchange="this.form.submit()">
+                                        @foreach ($trainerSchools as $trainerSchool)
+                                        <option value="{{ $trainerSchool->id }}" @selected((int) $trainerSchool->id === (int) ($schoolDetails->id ?? 0))>
+                                            {{ $trainerSchool->school_name }}{{ $trainerSchool->school_code ? ' ('.$trainerSchool->school_code.')' : '' }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                            </form>
+                            @endif
+
+                            <a class="profile-menu-item" href="{{ $profileSettingsUrl }}">
                                 <svg aria-hidden="true"><use href="#analytics-icon-settings"></use></svg>
                                 <span>Profile settings</span>
                             </a>

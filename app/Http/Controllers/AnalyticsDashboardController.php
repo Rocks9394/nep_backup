@@ -15,7 +15,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
 class AnalyticsDashboardController extends Controller
@@ -106,11 +105,13 @@ class AnalyticsDashboardController extends Controller
             'label' => 'School Management',
             'aria_label' => 'School management menu',
             'items' => [
-                ['label' => 'Manage Students', 'icon' => 'analytics-icon-users', 'route' => 'managestudent'],
-                ['label' => 'Manage Trainers', 'icon' => 'analytics-icon-users', 'route' => 'mapping.trainer'],
-                ['label' => 'Map Sports', 'icon' => 'analytics-icon-map', 'route' => 'mapping.sports'],
-                ['label' => 'Students Sport Mapping', 'icon' => 'analytics-icon-map', 'route' => 'students-sports-mapping'],
-                ['label' => 'Delegate Portal Access', 'icon' => 'analytics-icon-users', 'route' => 'view.school.admin'],
+                ['label' => 'Manage Students', 'icon' => 'analytics-icon-users', 'route' => 'managestudent', 'tick' => 'managestudent'],
+                ['label' => 'Manage Trainers', 'icon' => 'analytics-icon-users', 'route' => 'mapping.trainer', 'tick' => 'mapping.trainer'],
+                ['label' => 'Map Sports', 'icon' => 'analytics-icon-map', 'route' => 'mapping.sports', 'tick' => 'mapping.sports'],
+                // the page itself checks the "Manage Students" tick (module_access:managestudent in routes/web.php)
+                ['label' => 'Students Sport Mapping', 'icon' => 'analytics-icon-map', 'route' => 'students-sports-mapping', 'tick' => 'managestudent'],
+                // never in a delegate's tick list, so delegates never see it
+                ['label' => 'Delegate Portal Access', 'icon' => 'analytics-icon-users', 'route' => 'view.school.admin', 'tick' => 'view.school.admin'],
             ],
         ],
         [
@@ -118,7 +119,7 @@ class AnalyticsDashboardController extends Controller
             'aria_label' => 'Learning and activities menu',
             'items' => [
                 ['label' => 'Learn Sports', 'icon' => 'analytics-icon-activity', 'route' => 'learn.sports'],
-                ['label' => 'Activity Planner', 'icon' => 'analytics-icon-activity', 'route' => 'activity.according.to.class'],
+                ['label' => 'Activity Planner', 'icon' => 'analytics-icon-activity', 'route' => 'activity.according.to.class', 'tick' => 'activity.according.to.class'],
                 ['label' => 'Battery of Tests', 'icon' => 'analytics-icon-heart', 'route' => 'test.videos'],
                 ['label' => 'Training Manual', 'icon' => 'analytics-icon-award', 'route' => 'admin.manual', 'target' => '_blank'],
                 ['label' => 'Get Active', 'icon' => 'analytics-icon-activity', 'route' => 'getactive'],
@@ -128,14 +129,51 @@ class AnalyticsDashboardController extends Controller
             'label' => 'Assessments & Reports',
             'aria_label' => 'Assessments and reports menu',
             'items' => [
-                ['label' => 'Upload Test Data', 'icon' => 'analytics-icon-activity', 'route' => 'upload.test.data'],
-                ['label' => 'View DART', 'icon' => 'analytics-icon-grid', 'route' => 'viewschooldart'],
-                ['label' => 'Assessment Reports', 'icon' => 'analytics-icon-award', 'route' => 'fitness.report'],
+                ['label' => 'Upload Test Data', 'icon' => 'analytics-icon-activity', 'route' => 'upload.test.data', 'tick' => 'upload.test.data'],
+                ['label' => 'View DART', 'icon' => 'analytics-icon-grid', 'route' => 'viewschooldart', 'tick' => 'viewschooldart'],
+                ['label' => 'Assessment Reports', 'icon' => 'analytics-icon-award', 'route' => 'fitness.report', 'tick' => 'fitness.report'],
                 ['label' => 'Activity Gallery', 'icon' => 'analytics-icon-map', 'route' => 'activity.gallary', 'badge' => 'Admin', 'admin_only' => true],
                 ['label' => 'Skill Report', 'icon' => 'analytics-icon-activity', 'route' => 'skill.reports', 'badge' => 'Admin', 'admin_only' => true],
-                ['label' => 'Test Summary (Upto Class-3)', 'icon' => 'analytics-icon-check', 'route' => 'lowerclasstestsummary'],
-                ['label' => 'Test Summary (Class-4 & Above)', 'icon' => 'analytics-icon-check', 'route' => 'higherclasstestsummary'],
+                ['label' => 'Test Summary (Upto Class-3)', 'icon' => 'analytics-icon-check', 'route' => 'lowerclasstestsummary', 'tick' => 'lowerclasstestsummary'],
+                ['label' => 'Test Summary (Class-4 & Above)', 'icon' => 'analytics-icon-check', 'route' => 'higherclasstestsummary', 'tick' => 'higherclasstestsummary'],
+                ['label' => 'CWSN Summary (Class-5 & Above)', 'icon' => 'analytics-icon-accessibility', 'route' => 'trainer.cwsn.status', 'tick' => 'trainer.cwsn.status'],
+            ],
+        ],
+    ];
+
+    /**
+     * TRAINER MENU (added 29-12-2026): what a School Assessor (trainer) sees below Fitness and Activity Analytics:
+     * the tools from their old dashboard, their test status pages and the learning resources.
+     */
+    private const TRAINER_MENU_GROUPS = [
+        [
+            'label' => 'Trainer Tools',
+            'aria_label' => 'Trainer tools menu',
+            'items' => [
+                ['label' => 'Take Test', 'icon' => 'analytics-icon-heart', 'route' => 'all-test'],
+                ['label' => 'Fill DART', 'icon' => 'analytics-icon-check', 'route' => 'fill.dart'],
+                ['label' => 'View DART', 'icon' => 'analytics-icon-grid', 'route' => 'view-trainer'],
+                ['label' => 'Map Students', 'icon' => 'analytics-icon-map', 'route' => 'map.sports'],
+                ['label' => 'Activity Planner', 'icon' => 'analytics-icon-activity', 'route' => 'activity.according.to.class'],
+            ],
+        ],
+        [
+            'label' => 'Test Status',
+            'aria_label' => 'Test status menu',
+            'items' => [
+                ['label' => 'Fitness Test Status (Upto Class-3)', 'icon' => 'analytics-icon-check', 'route' => 'lowerclasstestsummary'],
+                ['label' => 'Fitness Test Status (Class-4 & Above)', 'icon' => 'analytics-icon-check', 'route' => 'higherclasstestsummary'],
                 ['label' => 'CWSN Summary (Class-5 & Above)', 'icon' => 'analytics-icon-accessibility', 'route' => 'trainer.cwsn.status'],
+            ],
+        ],
+        [
+            'label' => 'Learning Resources',
+            'aria_label' => 'Learning resources menu',
+            'items' => [
+                ['label' => 'Learn Sports', 'icon' => 'analytics-icon-activity', 'route' => 'learn.sports'],
+                ['label' => 'Battery of Tests', 'icon' => 'analytics-icon-heart', 'route' => 'test.videos'],
+                ['label' => 'Training Manual', 'icon' => 'analytics-icon-award', 'route' => 'admin.manual', 'target' => '_blank'],
+                ['label' => 'Get Active', 'icon' => 'analytics-icon-activity', 'route' => 'getactive'],
             ],
         ],
     ];
@@ -464,11 +502,22 @@ class AnalyticsDashboardController extends Controller
         ];
         $canSeeAdminItems = in_array((int) auth()->id(), [974, 995], true);
 
-        foreach (self::OTHER_MENU_GROUPS as $group) {
+        $roleId = (int) auth()->user()->role_id;
+        $tickedModules = $roleId === 8
+            ? (json_decode(auth()->user()->usermeta->module_access ?? '[]', true) ?: [])
+            : [];
+
+        $otherMenuGroups = $roleId === 3 ? self::TRAINER_MENU_GROUPS : self::OTHER_MENU_GROUPS;
+
+        foreach ($otherMenuGroups as $group) {
             $items = [];
 
             foreach ($group['items'] as $item) {
                 if (($item['admin_only'] ?? false) && ! $canSeeAdminItems) {
+                    continue;
+                }
+
+                if ($roleId === 8 && isset($item['tick']) && ! in_array($item['tick'], $tickedModules, true)) {
                     continue;
                 }
 
@@ -480,6 +529,10 @@ class AnalyticsDashboardController extends Controller
                     'badge' => $item['badge'] ?? null,
                     'target' => $item['target'] ?? null,
                 ];
+            }
+
+            if ($items === []) {
+                continue;
             }
 
             $menuGroups[] = [
@@ -498,6 +551,7 @@ class AnalyticsDashboardController extends Controller
             'isActivityDashboard' => $isActivityDashboard,
             'menuGroups' => $menuGroups,
             'schoolDetails' => $schoolDetails,
+            'trainerSchools' => $this->trainerSchools(),
             'academicTerms' => $academicTerms,
             'academicYears' => $academicYears,
             'selectedAcademicYear' => $selectedAcademicYear,
@@ -558,16 +612,26 @@ class AnalyticsDashboardController extends Controller
         $studentCount = (int) ($dashboardData['students']['total'] ?? 0);
         $termNames = implode(', ', $selectedYear['term_names'] ?? []);
 
+        $roleId = (int) auth()->user()?->role_id;
+        $isPrincipal = $roleId === 4;
+        $tickedModules = $roleId === 8
+            ? (json_decode(auth()->user()->usermeta->module_access ?? '[]', true) ?: [])
+            : [];
+        $canManageStudents = $isPrincipal || in_array('managestudent', $tickedModules, true);
+
         $steps = [
+
             [
                 'key' => 'term',
                 'title' => 'Set up a term',
                 'done' => $selectedYear !== null,
                 'text' => $selectedYear !== null
                     ? trim($termNames.' '.$selectedAcademicYear).' is set up.'
-                    : 'Add the academic year and its terms, so results can be recorded against them.',
+                    : ($isPrincipal
+                        ? 'Add the academic year and its terms on your School Profile, so results can be recorded against them.'
+                        : 'Your school sets up the academic year and its terms on its School Profile.'),
                 'action_label' => 'Set up a term',
-                'action_url' => Route::has('terms.exam') ? route('terms.exam') : null,
+                'action_url' => $isPrincipal ? route('update.profile') : null,
             ],
             [
                 'key' => 'students',
@@ -575,10 +639,13 @@ class AnalyticsDashboardController extends Controller
                 'done' => $studentCount > 0,
                 'text' => $studentCount > 0
                     ? number_format($studentCount).' '.($studentCount === 1 ? 'student is' : 'students are').' registered.'
-                    : 'No students yet. Add them one by one or upload your class lists.',
+                    : ($canManageStudents
+                        ? 'No students yet. Add them one by one or upload your class lists.'
+                        : 'No students yet. Your school adds them in Manage Students.'),
                 'action_label' => 'Add students',
-                'action_url' => Route::has('managestudent') ? route('managestudent') : null,
+                'action_url' => $canManageStudents ? route('managestudent') : null,
             ],
+
             [
                 'key' => 'tests',
                 'title' => 'Record fitness & BMI tests',
@@ -695,19 +762,27 @@ class AnalyticsDashboardController extends Controller
         $user = auth()->user();
 
         if ((int) $user->role_id === 3) {
-            $schoolId = request()->session()->get('SelectSchoolId');
 
-            if (! $schoolId) {
-                $schoolId = DB::table('school_trainers')
-                    ->where('trainer_id', $user->id)
-                    ->where('status', 1)
-                    ->value('school_id');
+            $assignedSchoolIds = DB::table('school_trainers')->where('trainer_id', $user->id)->where('status', 1)
+                ->orderBy('id')->pluck('school_id')->map(fn ($id): int => (int) $id);
+
+            $sessionSchoolId = (int) request()->session()->get('SelectSchoolId');
+            $requestedSchoolId = (int) request()->query('school');
+
+            if ($assignedSchoolIds->contains($requestedSchoolId)) {
+                $schoolId = $requestedSchoolId;
+            } elseif ($assignedSchoolIds->contains($sessionSchoolId)) {
+                $schoolId = $sessionSchoolId;
+            } else {
+                $schoolId = $assignedSchoolIds->first();
             }
+
+            if ($schoolId && $schoolId !== $sessionSchoolId) {
+                request()->session()->put('SelectSchoolId', $schoolId);
+            }
+
         } else {
-            $schoolId = DB::table('school_reference')
-                ->where('school_user_id', $user->id)
-                ->where('status', 1)
-                ->value('school_id');
+            $schoolId = DB::table('school_reference')->where('school_user_id', $user->id)->where('status', 1)->value('school_id');
         }
 
         if (! $schoolId) {
@@ -718,5 +793,27 @@ class AnalyticsDashboardController extends Controller
             ->select('id', 'school_name', 'school_code', 'logo')
             ->where('id', $schoolId)
             ->first();
+    }
+
+    /**
+     * SCHOOL PICKER (added 29-12-2026): the schools a trainer is actively mapped to, for the top-bar picker.
+     * Empty for everyone else, so only trainers ever see the picker.
+     *
+     * @return Collection<int, object>
+     */
+    private function trainerSchools(): Collection
+    {
+        $user = auth()->user();
+
+        if ((int) $user->role_id !== 3) {
+            return collect();
+        }
+
+        return DB::table('school_trainers')
+            ->join('schools', 'schools.id', '=', 'school_trainers.school_id')
+            ->where('school_trainers.trainer_id', $user->id)
+            ->where('school_trainers.status', 1)
+            ->orderBy('schools.school_name')
+            ->get(['schools.id', 'schools.school_name', 'schools.school_code']);
     }
 }

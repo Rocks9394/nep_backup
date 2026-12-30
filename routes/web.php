@@ -57,13 +57,13 @@ Route::get('/', function (Request $request) {
 
 
 Auth::routes([ 'login' => false, 'reset' => false]);
-Route::get('/login', [LoginController::class, 'newLoginForm'])->name('login'); //Ok
-Route::post('/login-test', [LoginController::class, 'authenticate'])->name('auth.login.new'); 
-Route::get('/login-test', [LoginController::class, 'newLoginForm'])->name('login.test');
+//Route::get('/login', [LoginController::class, 'newLoginForm'])->name('login'); //Ok
+//Route::post('/login-test', [LoginController::class, 'authenticate'])->name('auth.login.new'); 
+// Route::get('/login-test', [LoginController::class, 'newLoginForm'])->name('login.test');
 
-// Route::get('/login', [App\Http\Controllers\Auth\LoginPreviewController::class, 'showForm'])->middleware('guest')->name('login');
-// Route::post('/login', [App\Http\Controllers\Auth\LoginPreviewController::class, 'authenticate'])->middleware(['guest', 'throttle:30,1,login'])->name('login.submit');
-// Route::post('/login-test', fn () => redirect()->route('login'))->name('auth.login.new');
+Route::get('/login', [App\Http\Controllers\Auth\LoginPreviewController::class, 'showForm'])->middleware('guest')->name('login');
+Route::post('/login', [App\Http\Controllers\Auth\LoginPreviewController::class, 'authenticate'])->middleware(['guest', 'throttle:30,1,login'])->name('login.submit');
+Route::post('/login-test', fn () => redirect()->route('login'))->name('auth.login.new');
 
 /* Forget Passsword Route */
 Route::post('password/reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.update');
@@ -89,11 +89,11 @@ Route::post('get-cities', [App\Http\Controllers\Auth\RegisterController::class, 
  * 21-06-2024
  * Principal/School Dashboard
  * */
-Route::get('filldart-dashboard', [FillDartController::class, 'dashboard'])->name('filldart.dashboard');
+Route::get('filldart-dashboard', [FillDartController::class, 'dashboard'])->middleware(['auth', 'trainerschool', 'switch.analytics'])->name('filldart.dashboard');
 
 /* Analytic-Dashboard */
-Route::middleware(['auth', 'trainerschool'])->group(function (): void {
-    Route::get('analytic-dashboard-preview', [AnalyticsDashboardController::class, 'index'])
+Route::middleware(['auth', 'trainerschool', 'can:view-analytics-dashboard'])->group(function (): void {
+    Route::get('analytic-dashboard', [AnalyticsDashboardController::class, 'index'])
         ->name('filldart.analytic-dashboard.preview');
 
     Route::get('analytic-dashboard/{section}', [AnalyticsDashboardController::class, 'show'])
@@ -117,7 +117,7 @@ Route::middleware(['auth', 'trainerschool'])->group(function (): void {
     Route::get('analytic-dashboard/national-comparison', [AnalyticsDashboardController::class, 'nationalComparison'])
         ->name('filldart.analytic-dashboard.national-comparison');
 });
-
+Route::redirect('analytic-dashboard-preview', '/analytic-dashboard');
 
 Route::prefix('school')->group(function(){  
 	
