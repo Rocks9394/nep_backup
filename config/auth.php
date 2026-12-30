@@ -41,6 +41,7 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            'remember' => 60 * 24 * 30, //keeps schools and trainers signed in for 30 days (in minutes)
         ],
         'admin' => [
             'driver' => 'session',
@@ -60,6 +61,7 @@ return [
         'sstudent' => [
             'driver' => 'session',
             'provider' => 'sstudents',
+            'remember' => 60 * 24 * 30,   //keeps schools and trainers signed in for 30 days (in minutes)
         ],
 
         'user-api' => [
