@@ -28,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'trainerschool' => \App\Http\Middleware\TrainerSchoolMiddleware::class,
             'module_access' => \App\Http\Middleware\CheckModuleAccess::class,
             'check.questions' => \App\Http\Middleware\CheckSecurityQuestions::class,
-            'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'switch.analytics' => \App\Http\Middleware\AccessToAnalyticDashboard::class,
         ]);
 
         $middleware->append(NoCacheHeaders::class);
